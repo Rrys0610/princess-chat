@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRINCESS.CHAT - Trực tuyến</title>
+  <link rel="stylesheet" href="/common.css">
+  <style>
+    .filter-pill-bar {
+      margin: 12px auto; width: fit-content; max-width: 96%;
+      background: #16181c; border: 1px solid var(--border); border-radius: 10px;
+      padding: 5px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px;
+    }
+    body.light .filter-pill-bar { background: #f1f5f9; }
+    .filter-tab {
+      background: transparent; border: none; color: var(--text-sub);
+      padding: 7px 12px; border-radius: 7px; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .filter-tab.active { background: #262a31; color: #fff; }
+    body.light .filter-tab.active { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .cnt-pill { background: #374151; color: #fff; font-size: 0.72rem; padding: 1px 6px; border-radius: 10px; }
+
+    .online-row {
+      padding: 12px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .online-row:last-child { border-bottom: none; }
+    .online-left { display: flex; align-items: flex-start; gap: 11px; text-decoration: none; color: inherit; }
+    .online-meta { font-size: 0.84rem; line-height: 1.65; }
+    .pm-icon-btn {
+      width: 38px; height: 32px; background: #12151a; border: 1px solid #374151;
+      border-radius: 5px; color: #e5e7eb; font-size: 1.05rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; text-decoration: none; flex-shrink: 0;
+    }
+    .pm-icon-btn:hover { border-color: var(--orange); color: var(--orange); }
+  </style>
+</head>
+<body>
+  <div class="wap-container">
+    <div id="wap-header"></div>
+
+    <div class="box">
+      <div class="sec-header">
+        <span>👥 <strong id="online-page-count" style="color:var(--text-main);">1</strong> | Người dùng trực tuyến</span>
+        <button class="refresh-link" id="btn-refresh-online">↻ Làm mới</button>
+      </div>
+
+      <div class="filter-pill-bar">
+        <button class="filter-tab active" data-filter="all">Tất cả</button>
+        <button class="filter-tab" data-filter="Nam">Nam</button>
+        <button class="filter-tab" data-filter="Nữ">Nữ</button>
+        <button class="filter-tab" data-filter="friends">Bạn bè <span class="cnt-pill" id="filter-friend-cnt">0</span></button>
+        <button class="filter-tab" data-filter="mood">Tâm trạng ⌄</button>
+      </div>
+
+      <div id="online-list"><div style="padding:24px;text-align:center;color:var(--text-sub);">Đang tải danh sách...</div></div>
+    </div>
+
+    <div id="wap-footer"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/common.js"></script>
+  <script>
+    let onlineUsers = [];
+    let currentFilter = 'all';
+
+    function renderOnlineList() {
+      const listEl = document.getElementById('online-list');
+      const myFriends = currentUser ? (currentUser.friends || []) : [];
+      document.getElementById('filter-friend-cnt').textContent = onlineUsers.filter(u => myFriends.includes(u.memberId)).length;
+
+      let filtered = onlineUsers;
+      if (currentFilter === 'Nam' || currentFilter === 'Nữ') filtered = onlineUsers.filter(u => u.gender === currentFilter);
+      else if (currentFilter === 'friends') filtered = onlineUsers.filter(u => myFriends.includes(u.memberId));
+      else if (currentFilter === 'mood') filtered = onlineUsers.filter(u => !!u.mood);
+
+      document.getElementById('online-page-count').textContent = filtered.length;
+      listEl.innerHTML = '';
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<div style="padding:26px;text-align:center;color:var(--text-sub);">Không có người dùng nào phù hợp bộ lọc này.</div>';
+        return;
+      }
+
+      filtered.forEach(u => {
+        const row = document.createElement('div'); row.className = 'online-row';
+        const left = document.createElement('a'); left.className = 'online-left'; left.href = '/profile?user=' + u.memberId;
+
+        const av = document.createElement('div'); av.className = 'msg-avatar';
+        renderAvatarEl(av, u.username, u.avatar);
+
+        const meta = document.createElement('div'); meta.className = 'online-meta';
+        const line1 = document.createElement('div');
+        line1.style.cssText = 'display:flex;align-items:center;gap:6px;font-weight:700;';
+        const gSpan = document.createElement('span'); gSpan.textContent = genderIcon(u.gender);
+        line1.appendChild(gSpan);
+        if (u.role === 'Admin') {
+          const adm = document.createElement('span'); adm.className = 'role-badge'; adm.textContent = 'Admin';
+          line1.appendChild(adm);
+        }
+        const nSpan = document.createElement('span'); nSpan.textContent = u.username;
+        const onSpan = document.createElement('span'); onSpan.className = 'on-pill'; onSpan.textContent = 'ON';
+        line1.append(nSpan, onSpan);
+        meta.appendChild(line1);
+
+        if (u.mood) {
+          const mLine = document.createElement('div'); mLine.textContent = '💭 ' + u.mood;
+          meta.appendChild(mLine);
+        }
+        const genLine = document.createElement('div');
+        genLine.innerHTML = `<span style="color:var(--green);">▶ Giới tính:</span> ${u.gender || 'Nữ'}`;
+        const locLine = document.createElement('div');
+        locLine.innerHTML = `<span style="color:var(--green);">▶ Vị trí:</span> <span style="color:var(--orange);font-weight:600;"></span>`;
+        locLine.querySelector('span:last-child').textContent = u.location || 'Trang chủ';
+        meta.append(genLine, locLine);
+        left.append(av, meta);
+
+        const pmBtn = document.createElement('a'); pmBtn.className = 'pm-icon-btn'; pmBtn.title = 'Nhắn tin riêng'; pmBtn.textContent = '✉️';
+        pmBtn.href = u.memberId === currentUser.memberId ? '/profile' : ('/mail?user=' + u.memberId);
+
+        row.append(left, pmBtn);
+        listEl.appendChild(row);
+      });
+    }
+
+    async function fetchOnline() {
+      try {
+        const res = await fetch('/api/online', { headers: { Authorization: 'Bearer ' + token } });
+        const data = await res.json();
+        onlineUsers = data.users || [];
+        renderOnlineList();
+      } catch {}
+    }
+
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentFilter = tab.dataset.filter;
+        renderOnlineList();
+      });
+    });
+    document.getElementById('btn-refresh-online').onclick = fetchOnline;
+
+    initWapPage({
+      activeTab: 'online',
+      locationName: 'Trực tuyến',
+      onReady: ({ socket }) => {
+        fetchOnline();
+        socket.on('online update', (info) => {
+          onlineUsers = info.users || [];
+          renderOnlineList();
+        });
+      }
+    });
+  </script>
+</body>
+</html>

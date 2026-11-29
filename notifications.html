@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRINCESS.CHAT - Thông báo</title>
+  <link rel="stylesheet" href="/common.css">
+  <style>
+    .notif-row {
+      padding: 11px 12px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 11px; text-decoration: none; color: inherit;
+    }
+    .notif-row:last-child { border-bottom: none; }
+    .notif-row:hover { background: rgba(255,255,255,0.03); }
+    .notif-text { font-size: 0.9rem; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="wap-container">
+    <div id="wap-header"></div>
+
+    <div class="box">
+      <div class="sec-header">
+        <span>🔔 Thông báo (<span id="notifs-total">0</span>)</span>
+        <button class="refresh-link" id="btn-refresh-notifs">↻ Làm mới</button>
+      </div>
+      <div id="notifs-list"><div style="padding:24px;text-align:center;color:var(--text-sub);">Đang tải thông báo...</div></div>
+    </div>
+
+    <div id="wap-footer"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/common.js"></script>
+  <script>
+    async function loadNotifications() {
+      const listEl = document.getElementById('notifs-list');
+      try {
+        const res = await fetch('/api/notifications', { headers: { Authorization: 'Bearer ' + token } });
+        const data = await res.json();
+        const items = data.notifications || [];
+        document.getElementById('notifs-total').textContent = items.length;
+        updateBadge('badge-notifs', 0);
+
+        listEl.innerHTML = '';
+        if (!items.length) {
+          listEl.innerHTML = '<div style="padding:28px;text-align:center;color:var(--text-sub);">Chưa có thông báo nào.</div>';
+          return;
+        }
+        items.forEach(n => {
+          const row = document.createElement('a'); row.className = 'notif-row'; row.href = '/profile?user=' + n.fromId;
+          const av = document.createElement('div'); av.className = 'msg-avatar';
+          renderAvatarEl(av, n.fromName, n.fromAvatar);
+
+          const txt = document.createElement('div'); txt.className = 'notif-text';
+          const g = document.createElement('span'); g.textContent = genderIcon(n.fromGender) + ' ';
+          txt.appendChild(g);
+          if (n.fromRole === 'Admin') {
+            const adm = document.createElement('span'); adm.className = 'role-badge'; adm.textContent = 'Admin'; adm.style.marginRight = '5px';
+            txt.appendChild(adm);
+          }
+          const nameB = document.createElement('strong'); nameB.style.color = '#f8fafc'; nameB.textContent = n.fromName + ' ';
+          const bodySpan = document.createElement('span'); bodySpan.textContent = n.text + ' ';
+          const timeSpan = document.createElement('span'); timeSpan.style.cssText = 'color:var(--text-sub);font-size:0.82rem;';
+          timeSpan.textContent = '· ' + timeAgo(n.createdAt);
+
+          txt.append(nameB, bodySpan, timeSpan);
+          row.append(av, txt);
+          listEl.appendChild(row);
+        });
+      } catch {
+        listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--red);">Lỗi tải thông báo!</div>';
+      }
+    }
+
+    document.getElementById('btn-refresh-notifs').onclick = loadNotifications;
+
+    initWapPage({
+      activeTab: 'notifs',
+      locationName: 'Thông báo',
+      onReady: ({ socket }) => {
+        loadNotifications();
+        socket.on('new notification', loadNotifications);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRINCESS.CHAT - Hộp thoại Tin nhắn</title>
+  <link rel="stylesheet" href="/common.css">
+  <style>
+    .mail-banner {
+      margin: 10px 12px; padding: 10px 12px; background: #0b0e12;
+      border: 1px solid #262c36; border-radius: 6px; font-size: 0.86rem; line-height: 1.6;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    }
+    .conv-row {
+      padding: 12px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      text-decoration: none; color: inherit; cursor: pointer;
+    }
+    .conv-row:last-child { border-bottom: none; }
+    .conv-row:hover { background: rgba(255,255,255,0.03); }
+    .conv-left { display: flex; align-items: center; gap: 11px; }
+    .thread-box { padding: 12px; }
+    .thread-msgs {
+      height: 370px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px;
+      padding: 10px; background: #07090c; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px;
+    }
+    body.light .thread-msgs { background: #f1f5f9; }
+    .pm-bubble { max-width: 78%; padding: 8px 12px; border-radius: 10px; font-size: 0.9rem; line-height: 1.45; word-break: break-word; }
+    .pm-bubble.me { align-self: flex-end; background: #1d4ed8; color: #fff; }
+    .pm-bubble.other { align-self: flex-start; background: #181c23; border: 1px solid #2e3440; color: #e5e7eb; }
+    body.light .pm-bubble.other { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
+    .pm-time { font-size: 0.7rem; opacity: 0.75; margin-top: 3px; text-align: right; }
+  </style>
+</head>
+<body>
+  <div class="wap-container">
+    <div id="wap-header"></div>
+
+    <div class="box">
+      <div class="sec-header">
+        <span id="mail-header-title">✉️ Hộp thoại chính</span>
+        <a href="/mail" class="refresh-link" id="btn-back-mailbox" style="display:none;">← Danh sách hộp thoại</a>
+      </div>
+
+      <div id="mail-list-view">
+        <div class="mail-banner" id="mail-banner">
+          <div>
+            <div style="color:var(--green);">🔔 Bật thông báo để biết có tin nhắn mới, ngay cả khi đã thoát Princess.Chat.</div>
+            <a href="/profile" style="color:var(--orange);font-weight:600;text-decoration:none;">Vào hồ sơ cài đặt</a>
+          </div>
+          <button style="background:none;border:none;color:var(--red);font-size:1.1rem;cursor:pointer;" onclick="document.getElementById('mail-banner').style.display='none'">✕</button>
+        </div>
+        <div id="mail-conversations"><div style="padding:24px;text-align:center;color:var(--text-sub);">Đang tải hộp thoại...</div></div>
+      </div>
+
+      <div id="mail-thread-view" class="thread-box hidden">
+        <div class="thread-msgs" id="pm-thread-msgs"></div>
+        <form id="pm-form" style="display:flex; gap:8px;">
+          <input id="pm-input" class="m-input" style="margin:0; flex:1;" placeholder="Nhập tin nhắn riêng..." autocomplete="off" required />
+          <button type="submit" class="btn-send">Gửi</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="wap-footer"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/common.js"></script>
+  <script>
+    let activePmPartnerId = null;
+
+    async function showMailboxList() {
+      activePmPartnerId = null;
+      document.getElementById('mail-header-title').textContent = '✉️ Hộp thoại chính';
+      document.getElementById('btn-back-mailbox').style.display = 'none';
+      document.getElementById('mail-list-view').classList.remove('hidden');
+      document.getElementById('mail-thread-view').classList.add('hidden');
+
+      const el = document.getElementById('mail-conversations');
+      try {
+        const res = await fetch('/api/mail/conversations', { headers: { Authorization: 'Bearer ' + token } });
+        const data = await res.json();
+        const convs = data.conversations || [];
+        el.innerHTML = '';
+        if (!convs.length) {
+          el.innerHTML = '<div style="padding:28px;text-align:center;color:var(--text-sub);">Chưa có tin nhắn riêng nào. Bạn có thể vào mục Trực tuyến bấm ✉️ để nhắn tin!</div>';
+          return;
+        }
+        convs.forEach(c => {
+          const row = document.createElement('a'); row.className = 'conv-row'; row.href = '/mail?user=' + c.partnerId;
+          const left = document.createElement('div'); left.className = 'conv-left';
+          const av = document.createElement('div'); av.className = 'msg-avatar';
+          renderAvatarEl(av, c.username, c.avatar);
+
+          const info = document.createElement('div'); info.style.lineHeight = '1.5';
+          const line1 = document.createElement('div');
+          line1.style.cssText = 'display:flex;align-items:center;gap:6px;font-weight:700;font-size:0.93rem;';
+          line1.innerHTML = `<span>${genderIcon(c.gender)}</span>`;
+          if (c.role === 'Admin') line1.innerHTML += `<span class="role-badge">Admin</span>`;
+          const nSpan = document.createElement('span'); nSpan.textContent = c.username;
+          const stPill = document.createElement('span'); stPill.className = c.isOnline ? 'on-pill' : 'off-pill'; stPill.textContent = c.isOnline ? 'ON' : 'OFF';
+          const tSpan = document.createElement('span'); tSpan.style.cssText = 'color:var(--text-sub);font-size:0.8rem;font-weight:400;'; tSpan.textContent = '· ' + timeAgo(c.createdAt);
+          line1.append(nSpan, stPill, tSpan);
+
+          const line2 = document.createElement('div'); line2.style.cssText = 'color:var(--green);font-size:0.86rem;';
+          line2.textContent = (c.isFromMe ? 'Bạn: ' : '') + c.lastText;
+
+          const line3 = document.createElement('div'); line3.style.cssText = 'color:var(--orange);font-size:0.84rem;font-weight:700;';
+          line3.textContent = c.unread > 0 ? `Hộp thoại (${c.unread} mới)` : 'Hộp thoại';
+
+          info.append(line1, line2, line3);
+          left.append(av, info); row.appendChild(left);
+          el.appendChild(row);
+        });
+      } catch {
+        el.innerHTML = '<div style="padding:20px;text-align:center;color:var(--red);">Lỗi tải hộp thoại!</div>';
+      }
+    }
+
+    async function openPmThread(partnerId) {
+      activePmPartnerId = partnerId;
+      document.getElementById('mail-list-view').classList.add('hidden');
+      document.getElementById('mail-thread-view').classList.remove('hidden');
+      document.getElementById('btn-back-mailbox').style.display = 'inline-block';
+
+      const msgsBox = document.getElementById('pm-thread-msgs');
+      msgsBox.innerHTML = '<div style="text-align:center;color:var(--text-sub);margin:auto;">Đang tải tin nhắn...</div>';
+      try {
+        const res = await fetch('/api/mail/thread/' + partnerId, { headers: { Authorization: 'Bearer ' + token } });
+        const data = await res.json();
+        if (!res.ok) { msgsBox.innerHTML = `<div style="color:var(--red);">${data.error}</div>`; return; }
+        document.getElementById('mail-header-title').textContent = `✉️ Nhắn riêng với ${data.partner.username} [ID:${data.partner.memberId}]`;
+        msgsBox.innerHTML = '';
+        (data.messages || []).forEach(appendPmBubble);
+        updateBadge('badge-mails', 0);
+      } catch {
+        msgsBox.innerHTML = '<div style="color:var(--red);">Không thể tải cuộc trò chuyện!</div>';
+      }
+    }
+
+    function appendPmBubble(m) {
+      const msgsBox = document.getElementById('pm-thread-msgs');
+      const div = document.createElement('div');
+      div.className = 'pm-bubble ' + (m.fromId === currentUser.memberId ? 'me' : 'other');
+      const txt = document.createElement('div'); txt.textContent = m.text;
+      const tm = document.createElement('div'); tm.className = 'pm-time'; tm.textContent = timeAgo(m.createdAt);
+      div.append(txt, tm);
+      msgsBox.appendChild(div);
+      msgsBox.scrollTop = msgsBox.scrollHeight;
+    }
+
+    document.getElementById('pm-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activePmPartnerId) return;
+      const inp = document.getElementById('pm-input');
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+      try {
+        const res = await fetch('/api/mail/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ toId: activePmPartnerId, text })
+        });
+        const data = await res.json();
+        if (res.ok && data.message) appendPmBubble(data.message);
+      } catch {}
+    });
+
+    initWapPage({
+      activeTab: 'mail',
+      locationName: 'Tin nhắn',
+      onReady: ({ socket }) => {
+        const params = new URLSearchParams(window.location.search);
+        const targetId = Number(params.get('user'));
+        if (Number.isInteger(targetId) && targetId > 0 && targetId !== currentUser.memberId) {
+          openPmThread(targetId);
+        } else {
+          showMailboxList();
+        }
+
+        socket.on('new mail', (msg) => {
+          if (activePmPartnerId === msg.fromId) {
+            appendPmBubble(msg);
+          } else if (!activePmPartnerId) {
+            showMailboxList();
+          } else {
+            const b = document.getElementById('badge-mails');
+            const cur = b.classList.contains('hidden') ? 0 : (parseInt(b.textContent, 10) || 0);
+            updateBadge('badge-mails', cur + 1);
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
