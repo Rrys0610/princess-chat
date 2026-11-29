@@ -70,13 +70,134 @@ function openInfoModal(title, text) {
   });
 }
 
+// Nén ảnh tải từ máy / camera để lưu nhanh và nhẹ
+function compressImageFile(file, maxW = 800, maxH = 800) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) {
+      reject(new Error('Vui lòng chọn đúng định dạng file hình ảnh!'));
+      return;
+    }
+    const objUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(objUrl);
+      let w = img.width;
+      let h = img.height;
+      const ratio = Math.min(maxW / w, maxH / h, 1);
+      w = Math.max(1, Math.round(w * ratio));
+      h = Math.max(1, Math.round(h * ratio));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      let dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+      if (dataUrl.length > 350000) {
+        dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+      }
+      if (dataUrl.length > 440000) {
+        reject(new Error('Ảnh quá lớn, vui lòng chọn ảnh khác nhẹ hơn.'));
+        return;
+      }
+      resolve(dataUrl);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+      reject(new Error('Không thể đọc file ảnh này!'));
+    };
+    img.src = objUrl;
+  });
+}
+
+// Hộp thoại tải ảnh dùng chung (Chọn từ máy / Chụp ảnh / Dán link)
+function openImagePickerModal({ title = '📷 Tải ảnh lên', maxW = 800, maxH = 800, currentUrl = '', showCaption = false, onConfirm }) {
+  let chosenImage = currentUrl || '';
+  openModal(title, (body) => {
+    body.innerHTML = `
+      <div class="upload-actions">
+        <label class="upload-btn">
+          📁 Chọn từ máy
+          <input type="file" id="pick-file" accept="image/*" style="display:none;" />
+        </label>
+        <label class="upload-btn">
+          📸 Chụp ảnh ngay
+          <input type="file" id="pick-cam" accept="image/*" capture="environment" style="display:none;" />
+        </label>
+      </div>
+      <label style="color:#22c55e;font-weight:600;font-size:0.84rem;">Hoặc dán link ảnh (nếu có):</label>
+      <input class="m-input" id="pick-url" placeholder="https://..." />
+      ${showCaption ? '<label style="color:#22c55e;font-weight:600;font-size:0.84rem;">Lời nhắn kèm ảnh (tùy chọn):</label><input class="m-input" id="pick-caption" placeholder="Nhập nội dung..." />' : ''}
+      <div class="img-preview-box" id="pick-preview-box"><img id="pick-preview-img" alt="Xem trước" /></div>
+      <div id="pick-err" style="color:#f87171;font-size:0.84rem;margin-bottom:8px;"></div>
+      <button class="m-btn" id="pick-ok" style="width:100%;">Xác nhận</button>
+    `;
+
+    const previewBox = document.getElementById('pick-preview-box');
+    const previewImg = document.getElementById('pick-preview-img');
+    const urlInput = document.getElementById('pick-url');
+    const errEl = document.getElementById('pick-err');
+
+    function showPreview(src) {
+      if (src && (/^https?:\/\//i.test(src) || /^data:image\//i.test(src))) {
+        previewImg.src = src;
+        previewBox.style.display = 'block';
+      } else {
+        previewBox.style.display = 'none';
+      }
+    }
+
+    if (chosenImage && /^https?:\/\//i.test(chosenImage)) {
+      urlInput.value = chosenImage;
+    }
+    showPreview(chosenImage);
+
+    async function handleFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      errEl.textContent = 'Đang xử lý ảnh...';
+      try {
+        chosenImage = await compressImageFile(file, maxW, maxH);
+        urlInput.value = '';
+        errEl.textContent = '';
+        showPreview(chosenImage);
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    }
+
+    document.getElementById('pick-file').addEventListener('change', handleFileSelect);
+    document.getElementById('pick-cam').addEventListener('change', handleFileSelect);
+    urlInput.addEventListener('input', () => {
+      chosenImage = urlInput.value.trim();
+      errEl.textContent = '';
+      showPreview(chosenImage);
+    });
+
+    document.getElementById('pick-ok').onclick = () => {
+      if (!chosenImage) {
+        errEl.textContent = 'Vui lòng chọn ảnh từ máy, chụp ảnh hoặc dán link!';
+        return;
+      }
+      if (!/^https?:\/\//i.test(chosenImage) && !/^data:image\//i.test(chosenImage)) {
+        errEl.textContent = 'Đường dẫn ảnh không hợp lệ!';
+        return;
+      }
+      const caption = showCaption ? document.getElementById('pick-caption').value.trim() : '';
+      closeModal();
+      if (onConfirm) onConfirm(chosenImage, caption);
+    };
+  });
+}
+
 function renderSharedLayout(activeTab) {
   const headerEl = document.getElementById('wap-header');
   if (headerEl) {
     headerEl.innerHTML = `
       <div class="box">
         <div class="banner">
-          <a href="/home" class="site-logo">PRINCESS.CHAT</a>
+          <a href="/home" class="site-logo">PRINCES</a>
           <div class="site-slogan">
             <span class="c-pink">Wap</span> <span class="c-green">chát</span> -
             <span class="c-blue">Kết</span> <span class="c-orange">bạn</span> -
@@ -138,7 +259,7 @@ function renderSharedLayout(activeTab) {
         </div>
         <div class="footer-info">
           <div>
-            <div>Copyright © 2026 - Princess.Chat</div>
+            <div>Copyright © 2026 - Princes</div>
             <div>Chát kết bạn, Giải trí, Hẹn hò</div>
             <div>Giao diện:
               <select class="theme-select" id="theme-select">
@@ -146,7 +267,7 @@ function renderSharedLayout(activeTab) {
                 <option value="light">Light</option>
               </select>
             </div>
-            <div style="color:var(--text-sub);font-size:0.8rem;">Version: 3.1.0</div>
+            <div style="color:var(--text-sub);font-size:0.8rem;">Version: 3.2.0</div>
           </div>
           <button class="top-scroll-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Lên đầu trang">↑</button>
         </div>

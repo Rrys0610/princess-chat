@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PRINCESS.CHAT - Đăng nhập & Đăng ký</title>
+  <title>PRINCES - Đăng nhập & Đăng ký</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body, input, button, select, textarea {
       font-family: "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif;
     }
@@ -41,15 +40,27 @@
     }
 
     .site-logo {
+      display: inline-block;
       font-size: 1.95rem;
       font-weight: 700;
       letter-spacing: 1px;
       color: #f8fafc;
-      text-shadow: 0 0 12px rgba(255, 255, 255, 0.55), 0 2px 4px rgba(0, 0, 0, 0.9);
+      text-decoration: none;
+      text-shadow: 0 0 12px rgba(232, 121, 249, 0.65), 0 0 22px rgba(255, 255, 255, 0.35);
       line-height: 1.15;
     }
+    .site-logo:hover { color: #f0abfc; }
 
-    .site-slogan { margin-top: 4px; font-size: 0.92rem; font-weight: 700; }
+    .site-slogan {
+      margin-top: 5px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      animation: sloganBlink 1.8s infinite ease-in-out;
+    }
+    @keyframes sloganBlink {
+      0%, 100% { opacity: 1; filter: brightness(1.15); }
+      50% { opacity: 0.38; filter: brightness(0.8); }
+    }
     .c-blue { color: #38bdf8; }
     .c-pink { color: #e879f9; }
     .c-orange { color: #fb923c; }
@@ -286,7 +297,7 @@
   <div class="wap-container">
     <div class="top-box">
       <div class="banner">
-        <div class="site-logo">PRINCESS.CHAT</div>
+        <a href="/" class="site-logo">PRINCES</a>
         <div class="site-slogan">
           <span class="c-blue">Wap</span> <span class="c-pink">chát</span> -
           <span class="c-orange">Kết</span> <span class="c-green">bạn</span> -
@@ -307,7 +318,7 @@
       <div class="greeting-bar">❤️ Hi, Chào bạn</div>
 
       <div class="auth-wrapper">
-        <div class="welcome-heading">Princess – Chat online, giao lưu và kết bạn</div>
+        <div class="welcome-heading">Princes – Chat online, giao lưu và kết bạn</div>
         <div class="heart-divider">✧˖°💖°˖✧ ── 💖 ── ✧˖°💖°˖✧</div>
 
         <!-- FORM ĐĂNG NHẬP -->
@@ -364,12 +375,20 @@
             <form id="register-form">
               <div class="form-group">
                 <label class="field-label" for="reg-username">Tên tài khoản (3–20 ký tự):</label>
-                <input class="wap-input" id="reg-username" placeholder="Ví dụ: CongChua99" minlength="3" maxlength="20" required />
+                <input class="wap-input" id="reg-username" placeholder="Ví dụ: HoangTu99" minlength="3" maxlength="20" required />
               </div>
 
               <div class="form-group">
                 <label class="field-label" for="reg-email">Địa chỉ Gmail:</label>
                 <input class="wap-input" type="email" id="reg-email" placeholder="tenban@gmail.com" required />
+              </div>
+
+              <div class="form-group">
+                <label class="field-label" for="reg-gender">Giới tính:</label>
+                <select class="wap-input" id="reg-gender">
+                  <option value="Nữ">👩 Nữ</option>
+                  <option value="Nam">👨 Nam</option>
+                </select>
               </div>
 
               <div class="form-group">
@@ -446,7 +465,7 @@
 
     const methodLabels = {
       account: { label: 'Tên tài khoản:', placeholder: 'Nhập tên tài khoản...' },
-      id: { label: 'ID thành viên:', placeholder: 'Nhập số ID (ví dụ: 1001)...' },
+      id: { label: 'ID thành viên:', placeholder: 'Nhập số ID (ví dụ: 1)...' },
       gmail: { label: 'Địa chỉ Gmail:', placeholder: 'Nhập Gmail đã đăng ký...' }
     };
 
@@ -529,6 +548,7 @@
 
       const username = document.getElementById('reg-username').value.trim();
       const email = document.getElementById('reg-email').value.trim();
+      const gender = document.getElementById('reg-gender').value;
       const password = document.getElementById('reg-password').value;
       const confirm = document.getElementById('reg-confirm').value;
 
@@ -544,7 +564,7 @@
         const res = await fetch('/api/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, email, password })
+          body: JSON.stringify({ username, email, gender, password })
         });
         const data = await res.json();
         if (!res.ok) {

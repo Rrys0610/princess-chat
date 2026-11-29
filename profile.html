@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PRINCESS.CHAT - Hồ sơ cá nhân</title>
+  <title>PRINCES - Hồ sơ cá nhân</title>
   <link rel="stylesheet" href="/common.css">
   <style>
     .cover-wrap {
@@ -13,8 +13,8 @@
     .cover-wrap img { width: 100%; height: 100%; object-fit: cover; }
     .cover-actions { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
     .cam-btn {
-      width: 30px; height: 30px; border-radius: 6px; border: 1px solid #4b5563;
-      background: rgba(15, 23, 42, 0.85); color: #fff; cursor: pointer; font-size: 0.85rem;
+      width: 32px; height: 32px; border-radius: 6px; border: 1px solid #4b5563;
+      background: rgba(15, 23, 42, 0.88); color: #fff; cursor: pointer; font-size: 0.9rem;
       display: flex; align-items: center; justify-content: center;
     }
     .cam-btn:hover { border-color: var(--orange); }
@@ -61,7 +61,7 @@
       <div class="cover-wrap">
         <img id="p-cover-img" class="hidden" alt="Ảnh bìa" />
         <div class="cover-actions hidden" id="p-cover-actions">
-          <button class="cam-btn" id="p-edit-cover" title="Đổi ảnh bìa">📷</button>
+          <button class="cam-btn" id="p-edit-cover" title="Tải ảnh bìa từ máy / Chụp ảnh">📷</button>
           <button class="cam-btn" id="p-del-cover" title="Xóa ảnh bìa">🗑️</button>
         </div>
       </div>
@@ -72,7 +72,7 @@
             <div class="profile-avatar" id="p-avatar">?</div>
             <div class="av-cam-row hidden" id="p-av-actions">
               <button class="cam-btn" id="p-del-av" title="Xóa Avatar">🗑️</button>
-              <button class="cam-btn" id="p-edit-av" title="Đổi Avatar">📷</button>
+              <button class="cam-btn" id="p-edit-av" title="Tải Avatar từ máy / Chụp ảnh">📷</button>
             </div>
           </div>
           <div style="color:var(--green); font-weight:700; font-size:0.92rem;" id="p-role-label">Thành viên</div>
@@ -158,6 +158,26 @@
       loadProfile(currentUser.memberId);
     }
 
+    function openUploadAvatar() {
+      openImagePickerModal({
+        title: '📷 Đổi Ảnh đại diện (Avatar)',
+        maxW: 320,
+        maxH: 320,
+        currentUrl: currentUser.avatar || '',
+        onConfirm: (imgData) => saveProfilePatch({ avatar: imgData })
+      });
+    }
+
+    function openUploadCover() {
+      openImagePickerModal({
+        title: '📷 Đổi Ảnh bìa (Cover)',
+        maxW: 960,
+        maxH: 480,
+        currentUrl: currentUser.cover || '',
+        onConfirm: (imgData) => saveProfilePatch({ cover: imgData })
+      });
+    }
+
     function openEditProfileModal() {
       openModal('⚙️ Chỉnh sửa Hồ sơ cá nhân', (body) => {
         body.innerHTML = `
@@ -165,26 +185,24 @@
           <select class="m-input" id="m-gender"><option value="Nữ">👩 Nữ</option><option value="Nam">👨 Nam</option></select>
           <label style="color:#22c55e;font-weight:600;">Dòng Status / Giới thiệu:</label>
           <input class="m-input" id="m-status" maxlength="120" />
-          <label style="color:#22c55e;font-weight:600;">Link ảnh Avatar (https://...):</label>
-          <input class="m-input" id="m-avatar" />
-          <label style="color:#22c55e;font-weight:600;">Link ảnh bìa Cover (https://...):</label>
-          <input class="m-input" id="m-cover" />
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+            <button type="button" class="p-btn" id="m-pick-av" style="justify-content:center;">📷 Đổi Avatar</button>
+            <button type="button" class="p-btn" id="m-pick-cv" style="justify-content:center;">🖼️ Đổi Ảnh bìa</button>
+          </div>
           <div id="m-msg" style="margin-bottom:10px;font-size:0.86rem;"></div>
-          <button class="m-btn" id="m-save">Lưu thay đổi</button>
+          <button class="m-btn" id="m-save" style="width:100%;">Lưu Giới tính & Status</button>
         `;
         document.getElementById('m-gender').value = currentUser.gender || 'Nữ';
         document.getElementById('m-status').value = currentUser.status || '';
-        document.getElementById('m-avatar').value = currentUser.avatar || '';
-        document.getElementById('m-cover').value = currentUser.cover || '';
+        document.getElementById('m-pick-av').onclick = openUploadAvatar;
+        document.getElementById('m-pick-cv').onclick = openUploadCover;
         document.getElementById('m-save').onclick = async () => {
           const res = await fetch('/api/profile', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
             body: JSON.stringify({
               gender: document.getElementById('m-gender').value,
-              status: document.getElementById('m-status').value,
-              avatar: document.getElementById('m-avatar').value,
-              cover: document.getElementById('m-cover').value
+              status: document.getElementById('m-status').value
             })
           });
           const d = await res.json();
@@ -303,16 +321,10 @@
       }
     }
 
-    document.getElementById('p-edit-cover').onclick = () => {
-      const url = prompt('Dán link ảnh bìa (https://...):', currentUser.cover || '');
-      if (url !== null) saveProfilePatch({ cover: url });
-    };
-    document.getElementById('p-del-cover').onclick = () => { if (confirm('Xóa ảnh bìa?')) saveProfilePatch({ cover: '' }); };
-    document.getElementById('p-edit-av').onclick = () => {
-      const url = prompt('Dán link Avatar (https://...):', currentUser.avatar || '');
-      if (url !== null) saveProfilePatch({ avatar: url });
-    };
-    document.getElementById('p-del-av').onclick = () => { if (confirm('Xóa Avatar?')) saveProfilePatch({ avatar: '' }); };
+    document.getElementById('p-edit-cover').onclick = openUploadCover;
+    document.getElementById('p-del-cover').onclick = () => { if (confirm('Xóa ảnh bìa hiện tại?')) saveProfilePatch({ cover: '' }); };
+    document.getElementById('p-edit-av').onclick = openUploadAvatar;
+    document.getElementById('p-del-av').onclick = () => { if (confirm('Xóa Avatar hiện tại?')) saveProfilePatch({ avatar: '' }); };
 
     initWapPage({
       activeTab: 'profile',

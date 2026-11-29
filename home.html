@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PRINCESS.CHAT - Trang Chủ</title>
+  <title>PRINCES - Trang Chủ</title>
   <link rel="stylesheet" href="/common.css">
   <style>
     .rooms-grid { padding: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -58,6 +58,7 @@
     .compose-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
     .tool-btn { width: 38px; height: 36px; background: #1c1f24; border: 1px solid #3a3f47; border-radius: 6px; color: #e5e7eb; font-size: 1.05rem; cursor: pointer; }
     body.light .tool-btn { background: #e2e8f0; color: #0f172a; border-color: #cbd5e1; }
+    .tool-btn:hover { border-color: var(--orange); }
     .picker-panel { display: none; margin-top: 8px; padding: 10px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; flex-wrap: wrap; gap: 6px; }
     .picker-panel.open { display: flex; }
     .emoji-opt { background: transparent; border: none; font-size: 1.35rem; padding: 4px 7px; cursor: pointer; }
@@ -140,7 +141,7 @@
         <div class="notice-stars" id="notice-date">***** • --/--/---- • *****</div>
         <div class="notice-welcome">
           <span class="c-blue">CHÀO</span> <span class="c-pink">MỪNG</span> <span class="c-orange">ĐẾN</span>
-          <span class="c-green">VỚI</span> <span class="c-cyan">WEB</span> <span class="c-blue">PRINCESS</span><span class="c-orange">.CHAT</span>
+          <span class="c-green">VỚI</span> <span class="c-cyan">WEB</span> <span class="c-orange">PRINCES</span>
         </div>
         <div class="notice-sub">CHÚC M.N ONLINE VUI VẺ</div>
       </div>
@@ -162,6 +163,7 @@
             <button type="submit" class="btn-send">✈️ Gửi</button>
             <button type="button" class="tool-btn" id="btn-emoji" title="Emoji">😊</button>
             <button type="button" class="tool-btn" id="btn-color" title="Màu chữ">🎨</button>
+            <button type="button" class="tool-btn" id="btn-image" title="Tải ảnh / Chụp ảnh">🖼️</button>
             <button type="button" class="tool-btn" id="btn-sticker" title="Sticker lớn">🐱</button>
           </div>
           <div class="picker-panel" id="emoji-panel"></div>
@@ -247,6 +249,26 @@
     document.getElementById('btn-sticker').onclick = () => togglePanel(stickerPanel);
     document.getElementById('btn-clear-input').onclick = () => { chatInput.value = ''; chatInput.focus(); };
 
+    // Nút tải ảnh / chụp ảnh lên phòng chat
+    document.getElementById('btn-image').onclick = () => {
+      openImagePickerModal({
+        title: '🖼️ Tải ảnh lên phòng chat',
+        maxW: 800,
+        maxH: 800,
+        showCaption: true,
+        onConfirm: (imgData, caption) => {
+          if (!socket) return;
+          socket.emit('chat message', {
+            room: currentRoom,
+            text: caption || chatInput.value.trim(),
+            color: selectedColor,
+            image: imgData
+          });
+          chatInput.value = '';
+        }
+      });
+    };
+
     function appendFormattedText(container, text, color) {
       const regex = /(@[\p{L}\p{N}_.-]+)/gu;
       let lastIndex = 0; let match;
@@ -307,6 +329,21 @@
 
       const body = document.createElement('div'); body.className = 'msg-body';
       if (m.sticker) { const stEl = document.createElement('span'); stEl.className = 'msg-sticker'; stEl.textContent = m.sticker; body.appendChild(stEl); }
+      if (m.image && (/^https?:\/\//i.test(m.image) || /^data:image\//i.test(m.image))) {
+        const imgEl = document.createElement('img');
+        imgEl.className = 'msg-image';
+        imgEl.src = m.image;
+        imgEl.alt = 'Ảnh';
+        imgEl.onclick = () => {
+          openModal('🖼️ Xem ảnh', (b) => {
+            const full = document.createElement('img');
+            full.src = m.image;
+            full.style.cssText = 'width:100%;max-height:70vh;object-fit:contain;border-radius:6px;';
+            b.appendChild(full);
+          });
+        };
+        body.appendChild(imgEl);
+      }
       if (m.text) appendFormattedText(body, m.text, m.color);
       card.append(top, body);
 

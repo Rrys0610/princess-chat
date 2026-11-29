@@ -8,9 +8,9 @@ const mongoose = require('mongoose');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, { maxHttpBufferSize: 2e6 });
 
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 
 // 1. Kết nối MongoDB Atlas
 if (!process.env.MONGO_URI) {
@@ -74,6 +74,13 @@ function getAuthUser(req) {
   return verifyToken(token);
 }
 
+function isValidImageStr(val) {
+  if (!val) return true;
+  if (/^https?:\/\//i.test(val) && val.length <= 500) return true;
+  if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(val) && val.length <= 450000) return true;
+  return false;
+}
+
 // 3. Cấu trúc Database
 const userSchema = new mongoose.Schema({
   memberId: { type: Number, required: true, unique: true },
@@ -116,6 +123,7 @@ const messageSchema = new mongoose.Schema({
   text: { type: String, default: '' },
   color: { type: String, default: '#22c55e' },
   sticker: { type: String, default: '' },
+  image: { type: String, default: '' },
   userStatus: { type: String, default: '' },
   userXu: { type: Number, default: 0 },
   userCtop: { type: Number, default: 0 },
@@ -344,13 +352,13 @@ app.put('/api/profile', async (req, res) => {
     if (req.body.gender === 'Nam' || req.body.gender === 'Nữ') updateData.gender = req.body.gender;
 
     if (req.body.avatar !== undefined) {
-      const av = String(req.body.avatar).trim().slice(0, 400);
-      if (av && !/^https?:\/\//i.test(av)) return res.status(400).json({ error: 'Link Avatar phải bắt đầu bằng http:// hoặc https://' });
+      const av = String(req.body.avatar).trim();
+      if (!isValidImageStr(av)) return res.status(400).json({ error: 'Ảnh Avatar không hợp lệ hoặc vượt quá dung lượng cho phép.' });
       updateData.avatar = av;
     }
     if (req.body.cover !== undefined) {
-      const cv = String(req.body.cover).trim().slice(0, 400);
-      if (cv && !/^https?:\/\//i.test(cv)) return res.status(400).json({ error: 'Link Ảnh bìa phải bắt đầu bằng http:// hoặc https://' });
+      const cv = String(req.body.cover).trim();
+      if (!isValidImageStr(cv)) return res.status(400).json({ error: 'Ảnh bìa không hợp lệ hoặc vượt quá dung lượng cho phép.' });
       updateData.cover = cv;
     }
 
@@ -769,8 +777,10 @@ io.on('connection', async (socket) => {
     const room = VALID_ROOMS.includes(payload.room) ? payload.room : 'Chát room';
     const text = String(payload.text || '').trim().slice(0, 500);
     const sticker = String(payload.sticker || '').trim().slice(0, 20);
+    const image = String(payload.image || '').trim();
     const color = VALID_COLORS.includes(payload.color) ? payload.color : '#22c55e';
-    if (!text && !sticker) return;
+    if (image && !isValidImageStr(image)) return;
+    if (!text && !sticker && !image) return;
 
     try {
       const updatedUser = await User.findOneAndUpdate(
@@ -785,7 +795,7 @@ io.on('connection', async (socket) => {
         room,
         user: updatedUser.username,
         memberId: socket.user.memberId,
-        text, color, sticker,
+        text, color, sticker, image,
         userStatus: updatedUser.status || '',
         userXu: updatedUser.xu,
         userCtop: updatedUser.ctop,
