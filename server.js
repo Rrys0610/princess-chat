@@ -929,8 +929,14 @@ app.get('/api/feed', async (req, res) => {
   } catch { res.status(500).json({ error: 'Lỗi tải bảng tin.' }); }
 });
 // Điều hướng các file
-app.get('/common.css', (req, res) => res.sendFile(path.join(__dirname, 'common.css')));
-app.get('/common.js', (req, res) => res.sendFile(path.join(__dirname, 'common.js')));
+app.get('/common.css', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.sendFile(path.join(__dirname, 'common.css'));
+});
+app.get('/common.js', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.sendFile(path.join(__dirname, 'common.js'));
+});
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'login.html')));
 app.get('/login', (req, res) => res.sendFile(path.join(__dirname, 'login.html')));
 app.get('/home', (req, res) => res.sendFile(path.join(__dirname, 'home.html')));
