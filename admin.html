@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRINCESS.CHAT - Trang Quản Trị Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body, input, button, select {
+      font-family: "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: #000000;
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 8px 8px 30px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .box {
+      background: #06080a;
+      border: 1px solid #2c313a;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    /* Banner Admin */
+    .admin-header {
+      background: linear-gradient(135deg, #1f242c 0%, #0d1014 100%);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #2c313a;
+    }
+    .admin-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #facc15;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .admin-sub { font-size: 0.84rem; color: #9ca3af; margin-top: 2px; }
+    .header-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid #374151;
+      background: #141820;
+      color: #e5e7eb;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { border-color: #60a5fa; color: #fff; }
+    .btn-blue { background: #1d6bf3; border-color: #1d6bf3; color: #fff; }
+    .btn-blue:hover { background: #1557cc; }
+    .btn-green { background: #15803d; border-color: #15803d; color: #fff; }
+    .btn-green:hover { background: #166534; }
+    .btn-orange { background: #b45309; border-color: #b45309; color: #fff; }
+    .btn-orange:hover { background: #92400e; }
+    .btn-red { background: #991b1b; border-color: #991b1b; color: #fff; }
+    .btn-red:hover { background: #7f1d1d; }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+
+    /* Màn hình báo lỗi quyền */
+    .denied-box {
+      padding: 36px 20px;
+      text-align: center;
+      line-height: 1.7;
+    }
+    .denied-box h2 { color: #f87171; margin-bottom: 10px; }
+    .denied-box code {
+      background: #1c2026;
+      padding: 2px 7px;
+      border-radius: 4px;
+      color: #facc15;
+    }
+
+    /* 4 Thẻ thống kê */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .stat-card {
+      background: #0b0e13;
+      border: 1px solid #2c313a;
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .stat-label { font-size: 0.82rem; color: #9ca3af; }
+    .stat-value { font-size: 1.45rem; font-weight: 700; margin-top: 6px; }
+    .v-green { color: #22c55e; }
+    .v-blue { color: #60a5fa; }
+    .v-orange { color: #f59e0b; }
+    .v-gold { color: #facc15; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: #11151b;
+      border-bottom: 1px solid #2c313a;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: #9ca3af;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: #f59e0b;
+      border-bottom-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .panel-body { padding: 14px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .input-dark {
+      flex: 1;
+      min-width: 190px;
+      padding: 9px 12px;
+      background: #141820;
+      border: 1px solid #374151;
+      border-radius: 6px;
+      color: #f8fafc;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .input-dark:focus { border-color: #3b82f6; }
+
+    /* Danh sách thành viên */
+    .user-list { display: flex; flex-direction: column; gap: 8px; }
+    .user-row {
+      background: #0d1016;
+      border: 1px solid #252b34;
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .user-row.banned { border-color: #7f1d1d; background: #1a0b0d; }
+
+    .u-info { display: flex; flex-direction: column; gap: 4px; }
+    .u-top { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-weight: 700; }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .b-id { background: #1e293b; color: #f59e0b; }
+    .b-admin { background: #7c2d12; color: #fdba74; }
+    .b-vip { background: #4c1d95; color: #ddd6fe; }
+    .b-mod { background: #064e3b; color: #6ee7b7; }
+    .b-member { background: #1f2937; color: #9ca3af; }
+    .b-banned { background: #991b1b; color: #fecaca; }
+
+    .u-sub { font-size: 0.83rem; color: #9ca3af; }
+    .u-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* Danh sách tin nhắn */
+    .msg-row {
+      background: #0d1016;
+      border: 1px solid #252b34;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .m-meta { font-size: 0.82rem; color: #9ca3af; margin-bottom: 4px; }
+    .m-meta strong { color: #f59e0b; }
+    .m-room { color: #38bdf8; font-weight: 600; }
+    .m-text { font-size: 0.92rem; color: #22c55e; word-break: break-word; }
+
+    /* Thông báo nổi (Toast) */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #15803d;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      display: none;
+      z-index: 200;
+    }
+    .toast.err { background: #b91c1c; }
+    .toast.show { display: block; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 150;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: #0c0f14;
+      border: 1px solid #374151;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .modal-head {
+      background: #181c24;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: #facc15;
+      border-bottom: 1px solid #2c313a;
+    }
+    .modal-body { padding: 16px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.85rem; color: #22c55e; font-weight: 600; margin-bottom: 5px; }
+    .field .input-dark { width: 100%; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 680px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <div class="box">
+      <div class="admin-header">
+        <div>
+          <div class="admin-title">🛡️ PRINCESS.CHAT · QUẢN TRỊ ADMIN</div>
+          <div class="admin-sub" id="admin-welcome">Đang kiểm tra quyền truy cập...</div>
+        </div>
+        <div class="header-btns">
+          <a class="btn btn-blue" href="/home">🏠 Về Trang chủ</a>
+          <button class="btn btn-red" id="btn-logout">Đăng xuất</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH CHẶN NẾU CHƯA PHẢI ADMIN -->
+    <div class="box hidden" id="denied-view">
+      <div class="denied-box">
+        <h2>🚫 Không có quyền truy cập Admin</h2>
+        <p id="denied-msg">Tài khoản hiện tại của bạn chưa được cấp quyền Quản trị viên.</p>
+        <p style="margin-top:10px; color:#9ca3af; font-size:0.88rem;">
+          Nếu bạn là chủ Web: Vào <strong>MongoDB Atlas → Data Explorer → princess_chat → users</strong>,<br>
+          bấm sửa tài khoản của bạn đổi <code>role</code> thành <code>Admin</code> rồi bấm F5 lại trang này!
+        </p>
+        <div style="margin-top:18px;">
+          <a class="btn btn-blue" href="/home">Quay lại Trang chủ</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- NỘI DUNG CHÍNH ADMIN -->
+    <div id="admin-main" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+      <!-- 4 Ô THỐNG KÊ -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">👥 Tổng thành viên</div>
+          <div class="stat-value v-blue" id="st-users">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">🟢 Đang Online</div>
+          <div class="stat-value v-green" id="st-online">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">💬 Tổng tin nhắn</div>
+          <div class="stat-value v-orange" id="st-msgs">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">🪙 Tổng Xu hệ thống</div>
+          <div class="stat-value v-gold" id="st-xu">0</div>
+        </div>
+      </div>
+
+      <!-- BẢNG ĐIỀU KHIỂN 2 TAB -->
+      <div class="box">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="users">👥 Quản lý Thành viên</button>
+          <button class="tab-btn" data-tab="messages">💬 Quản lý Tin nhắn</button>
+        </div>
+
+        <!-- TAB 1: THÀNH VIÊN -->
+        <div class="panel-body" id="tab-users">
+          <div class="toolbar">
+            <input class="input-dark" id="search-user" placeholder="Tìm theo ID (1001), Tên tài khoản hoặc Gmail..." />
+            <button class="btn btn-blue" id="btn-search-user">🔍 Tìm</button>
+            <button class="btn" id="btn-reload-users">↻ Tải lại</button>
+          </div>
+          <div class="user-list" id="user-list">Đang tải...</div>
+        </div>
+
+        <!-- TAB 2: TIN NHẮN -->
+        <div class="panel-body hidden" id="tab-messages">
+          <div class="toolbar">
+            <select class="input-dark" id="room-filter" style="max-width:220px;">
+              <option value="all">Tất cả các phòng</option>
+              <option value="Chát room">Phòng: Chát room</option>
+              <option value="Bữa tiệc">Phòng: Bữa tiệc</option>
+              <option value="Trò chơi">Phòng: Trò chơi</option>
+              <option value="Giao lưu">Phòng: Giao lưu</option>
+            </select>
+            <button class="btn" id="btn-reload-msgs">↻ Làm mới</button>
+            <button class="btn btn-red" id="btn-clear-room">🧹 Dọn sạch phòng đang chọn</button>
+          </div>
+          <div id="msg-list">Đang tải...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SỬA / RESET PASS -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="modal-title">Thao tác</span>
+        <button style="background:none;border:none;color:#9ca3af;font-size:1.2rem;cursor:pointer;" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const token = localStorage.getItem('wap_token') || sessionStorage.getItem('wap_token');
+    let myAdminId = null;
+
+    function fmt(n) { return Number(n || 0).toLocaleString('vi-VN'); }
+
+    function showToast(msg, isErr = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show' + (isErr ? ' err' : '');
+      setTimeout(() => { t.className = 'toast'; }, 3000);
+    }
+
+    async function api(url, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token,
+          ...(options.headers || {})
+        }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw { status: res.status, message: data.error || 'Có lỗi xảy ra!' };
+      return data;
+    }
+
+    // Modal helpers
+    const modal = document.getElementById('modal');
+    function openModal(title, renderFn) {
+      document.getElementById('modal-title').textContent = title;
+      const body = document.getElementById('modal-body');
+      body.innerHTML = '';
+      renderFn(body);
+      modal.classList.add('open');
+    }
+    function closeModal() { modal.classList.remove('open'); }
+    document.getElementById('modal-close').onclick = closeModal;
+    modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+
+    // Chuyển tab
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        document.getElementById('tab-users').classList.toggle('hidden', tab !== 'users');
+        document.getElementById('tab-messages').classList.toggle('hidden', tab !== 'messages');
+        if (tab === 'messages') loadMessages();
+        else loadUsers();
+      };
+    });
+
+    // 1. Tải thống kê
+    async function loadStats() {
+      const s = await api('/api/admin/stats');
+      myAdminId = s.admin.memberId;
+      document.getElementById('admin-welcome').textContent = `Xin chào Admin: ${s.admin.username} (ID: ${s.admin.memberId})`;
+      document.getElementById('st-users').textContent = fmt(s.totalUsers);
+      document.getElementById('st-online').textContent = fmt(s.totalOnline);
+      document.getElementById('st-msgs').textContent = fmt(s.totalMessages);
+      document.getElementById('st-xu').textContent = fmt(s.totalXu);
+    }
+
+    // 2. Tải danh sách thành viên
+    function roleBadgeClass(role) {
+      if (role === 'Admin') return 'b-admin';
+      if (role === 'VIP') return 'b-vip';
+      if (role === 'Mod') return 'b-mod';
+      return 'b-member';
+    }
+
+    async function loadUsers() {
+      const q = document.getElementById('search-user').value.trim();
+      const listEl = document.getElementById('user-list');
+      listEl.textContent = 'Đang tải danh sách...';
+      try {
+        const data = await api('/api/admin/users?q=' + encodeURIComponent(q));
+        listEl.innerHTML = '';
+        if (!data.users.length) {
+          listEl.innerHTML = '<div style="padding:18px;text-align:center;color:#9ca3af;">Không tìm thấy thành viên nào.</div>';
+          return;
+        }
+        data.users.forEach(u => {
+          const row = document.createElement('div');
+          row.className = 'user-row' + (u.banned ? ' banned' : '');
+
+          const info = document.createElement('div');
+          info.className = 'u-info';
+
+          const top = document.createElement('div');
+          top.className = 'u-top';
+
+          const idB = document.createElement('span');
+          idB.className = 'badge b-id';
+          idB.textContent = `ID: ${u.memberId}`;
+
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = u.username;
+
+          const roleB = document.createElement('span');
+          roleB.className = 'badge ' + roleBadgeClass(u.role);
+          roleB.textContent = u.role || 'Thành viên';
+
+          top.append(idB, nameSpan, roleB);
+
+          if (u.banned) {
+            const banB = document.createElement('span');
+            banB.className = 'badge b-banned';
+            banB.textContent = 'ĐÃ KHÓA';
+            top.appendChild(banB);
+          }
+
+          const sub = document.createElement('div');
+          sub.className = 'u-sub';
+          sub.textContent = `Gmail: ${u.email} · Xu: ${fmt(u.xu)} · Vàng: ${fmt(u.gold)} · C.top: ${fmt(u.ctop)}`;
+
+          info.append(top, sub);
+
+          const actions = document.createElement('div');
+          actions.className = 'u-actions';
+
+          // Nút Reset mật khẩu
+          const resetBtn = document.createElement('button');
+          resetBtn.className = 'btn btn-sm btn-orange';
+          resetBtn.textContent = '🔑 Đổi Pass';
+          resetBtn.onclick = () => openResetPassModal(u);
+
+          // Nút Sửa Xu / Role
+          const editBtn = document.createElement('button');
+          editBtn.className = 'btn btn-sm btn-blue';
+          editBtn.textContent = '✏️ Sửa';
+          editBtn.onclick = () => openEditUserModal(u);
+
+          actions.append(resetBtn, editBtn);
+
+          // Không hiện nút Khóa/Xóa cho chính mình
+          if (u.memberId !== myAdminId) {
+            const banBtn = document.createElement('button');
+            banBtn.className = 'btn btn-sm ' + (u.banned ? 'btn-green' : 'btn-red');
+            banBtn.textContent = u.banned ? '✅ Mở khóa' : '🚫 Khóa';
+            banBtn.onclick = async () => {
+              if (!confirm(`${u.banned ? 'Mở khóa' : 'Khóa'} tài khoản ${u.username} (ID: ${u.memberId})?`)) return;
+              try {
+                await api(`/api/admin/users/${u.memberId}`, {
+                  method: 'PUT',
+                  body: JSON.stringify({ banned: !u.banned })
+                });
+                showToast(u.banned ? 'Đã mở khóa tài khoản!' : 'Đã khóa tài khoản!');
+                loadUsers();
+              } catch (e) { showToast(e.message, true); }
+            };
+
+            const delBtn = document.createElement('button');
+            delBtn.className = 'btn btn-sm btn-red';
+            delBtn.textContent = '🗑️ Xóa';
+            delBtn.onclick = async () => {
+              if (!confirm(`XÓA VĨNH VIỄN tài khoản ${u.username} (ID: ${u.memberId})? Hành động này không thể hoàn tác!`)) return;
+              try {
+                const res = await api(`/api/admin/users/${u.memberId}`, { method: 'DELETE' });
+                showToast(res.message);
+                loadStats();
+                loadUsers();
+              } catch (e) { showToast(e.message, true); }
+            };
+
+            actions.append(banBtn, delBtn);
+          }
+
+          row.append(info, actions);
+          listEl.appendChild(row);
+        });
+      } catch (e) {
+        listEl.textContent = e.message;
+      }
+    }
+
+    // Modal Reset Mật khẩu
+    function openResetPassModal(u) {
+      openModal(`🔑 Đặt lại mật khẩu cho ${u.username} (ID: ${u.memberId})`, (body) => {
+        body.innerHTML = `
+          <div class="field">
+            <label>Nhập mật khẩu mới (tối thiểu 6 ký tự):</label>
+            <input class="input-dark" id="m-new-pass" type="text" placeholder="Ví dụ: 123456" />
+          </div>
+          <button class="btn btn-orange" id="m-do-reset" style="width:100%;justify-content:center;">Xác nhận đổi mật khẩu</button>
+        `;
+        document.getElementById('m-do-reset').onclick = async () => {
+          const newPassword = document.getElementById('m-new-pass').value;
+          try {
+            const res = await api(`/api/admin/users/${u.memberId}/reset-password`, {
+              method: 'POST',
+              body: JSON.stringify({ newPassword })
+            });
+            closeModal();
+            showToast(res.message);
+          } catch (e) { showToast(e.message, true); }
+        };
+      });
+    }
+
+    // Modal Sửa Xu / Vàng / C.top / Chức vụ
+    function openEditUserModal(u) {
+      openModal(`✏️ Chỉnh sửa ${u.username} (ID: ${u.memberId})`, (body) => {
+        body.innerHTML = `
+          <div class="field"><label>Số Xu:</label><input class="input-dark" id="e-xu" type="number" /></div>
+          <div class="field"><label>Số Vàng:</label><input class="input-dark" id="e-gold" type="number" /></div>
+          <div class="field"><label>Điểm C.top:</label><input class="input-dark" id="e-ctop" type="number" /></div>
+          <div class="field">
+            <label>Chức vụ:</label>
+            <select class="input-dark" id="e-role">
+              <option value="Thành viên">Thành viên</option>
+              <option value="VIP">VIP</option>
+              <option value="Mod">Mod</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <div class="field"><label>Dòng Status:</label><input class="input-dark" id="e-status" maxlength="120" /></div>
+          <button class="btn btn-blue" id="e-save" style="width:100%;justify-content:center;">Lưu thay đổi</button>
+        `;
+        document.getElementById('e-xu').value = u.xu ?? 0;
+        document.getElementById('e-gold').value = u.gold ?? 0;
+        document.getElementById('e-ctop').value = u.ctop ?? 0;
+        document.getElementById('e-role').value = u.role || 'Thành viên';
+        document.getElementById('e-status').value = u.status || '';
+
+        document.getElementById('e-save').onclick = async () => {
+          try {
+            await api(`/api/admin/users/${u.memberId}`, {
+              method: 'PUT',
+              body: JSON.stringify({
+                xu: Number(document.getElementById('e-xu').value),
+                gold: Number(document.getElementById('e-gold').value),
+                ctop: Number(document.getElementById('e-ctop').value),
+                role: document.getElementById('e-role').value,
+                status: document.getElementById('e-status').value
+              })
+            });
+            closeModal();
+            showToast('Đã cập nhật thông tin thành viên!');
+            loadStats();
+            loadUsers();
+          } catch (e) { showToast(e.message, true); }
+        };
+      });
+    }
+
+    // 3. Tải & Xóa tin nhắn
+    async function loadMessages() {
+      const room = document.getElementById('room-filter').value;
+      const listEl = document.getElementById('msg-list');
+      listEl.textContent = 'Đang tải tin nhắn...';
+      try {
+        const data = await api('/api/admin/messages?room=' + encodeURIComponent(room));
+        listEl.innerHTML = '';
+        if (!data.messages.length) {
+          listEl.innerHTML = '<div style="padding:18px;text-align:center;color:#9ca3af;">Chưa có tin nhắn nào.</div>';
+          return;
+        }
+        data.messages.forEach(m => {
+          const row = document.createElement('div');
+          row.className = 'msg-row';
+
+          const left = document.createElement('div');
+          const meta = document.createElement('div');
+          meta.className = 'm-meta';
+          meta.innerHTML = `<strong></strong> [ID:${m.memberId || '?'}] · <span class="m-room"></span> · ${m.time || ''}`;
+          meta.querySelector('strong').textContent = m.user;
+          meta.querySelector('.m-room').textContent = m.room || 'Chát room';
+
+          const txt = document.createElement('div');
+          txt.className = 'm-text';
+          txt.textContent = (m.sticker ? m.sticker + ' ' : '') + (m.text || '');
+
+          left.append(meta, txt);
+
+          const del = document.createElement('button');
+          del.className = 'btn btn-sm btn-red';
+          del.textContent = '🗑️ Xóa';
+          del.onclick = async () => {
+            try {
+              await api('/api/admin/messages/' + m._id, { method: 'DELETE' });
+              row.remove();
+              showToast('Đã xóa tin nhắn!');
+              loadStats();
+            } catch (e) { showToast(e.message, true); }
+          };
+
+          row.append(left, del);
+          listEl.appendChild(row);
+        });
+      } catch (e) {
+        listEl.textContent = e.message;
+      }
+    }
+
+    document.getElementById('btn-search-user').onclick = loadUsers;
+    document.getElementById('search-user').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadUsers(); });
+    document.getElementById('btn-reload-users').onclick = () => { loadStats(); loadUsers(); };
+    document.getElementById('room-filter').onchange = loadMessages;
+    document.getElementById('btn-reload-msgs').onclick = loadMessages;
+
+    document.getElementById('btn-clear-room').onclick = async () => {
+      const room = document.getElementById('room-filter').value;
+      if (room === 'all') {
+        showToast('Vui lòng chọn 1 phòng cụ thể trước khi bấm Dọn sạch!', true);
+        return;
+      }
+      if (!confirm(`Xóa TOÀN BỘ tin nhắn trong phòng "${room}"? Không thể khôi phục!`)) return;
+      try {
+        const res = await api('/api/admin/messages-room/' + encodeURIComponent(room), { method: 'DELETE' });
+        showToast(res.message);
+        loadStats();
+        loadMessages();
+      } catch (e) { showToast(e.message, true); }
+    };
+
+    document.getElementById('btn-logout').onclick = () => {
+      localStorage.removeItem('wap_token');
+      sessionStorage.removeItem('wap_token');
+      window.location.href = '/';
+    };
+
+    // Khởi chạy kiểm tra quyền Admin
+    (async function initAdmin() {
+      if (!token) { window.location.href = '/'; return; }
+      try {
+        await loadStats();
+        document.getElementById('admin-main').classList.remove('hidden');
+        loadUsers();
+      } catch (e) {
+        if (e.status === 401) {
+          window.location.href = '/';
+        } else {
+          document.getElementById('admin-welcome').textContent = 'Truy cập bị từ chối';
+          document.getElementById('denied-msg').textContent = e.message;
+          document.getElementById('denied-view').classList.remove('hidden');
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
