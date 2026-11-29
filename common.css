@@ -29,6 +29,7 @@ body.light {
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+html { max-width: 100%; overflow-x: hidden; }
 body, input, textarea, button, select {
   font-family: "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif;
 }
@@ -37,22 +38,25 @@ body {
   background: var(--bg-body);
   color: var(--text-main);
   min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
   display: flex;
   justify-content: center;
   padding: 4px 6px 28px;
-  overflow-x: hidden;
   visibility: hidden;
 }
 
 .wap-container {
   width: 100%;
   max-width: 780px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.box { border: 1px solid var(--border); background: var(--bg-panel); }
+.box { border: 1px solid var(--border); background: var(--bg-panel); max-width: 100%; min-width: 0; }
 .hidden { display: none !important; }
 
 /* BANNER + CHỮ NHẤP NHÁY */
@@ -112,13 +116,14 @@ body {
   background: transparent;
   border: none;
   cursor: pointer;
+  min-width: 0;
 }
 .icon-nav-item:hover { background: rgba(255,255,255,0.06); }
 .icon-nav-item.active { color: var(--blue); }
 .icon-nav-item.menu-opened { color: #ffffff; background: #14171c; }
 body.light .icon-nav-item.menu-opened { color: #0f172a; background: #e2e8f0; }
 .icon-nav-item .ico { font-size: 1.35rem; line-height: 1; position: relative; }
-.icon-nav-item .lbl { font-size: 0.76rem; font-weight: 500; }
+.icon-nav-item .lbl { font-size: 0.76rem; font-weight: 500; white-space: nowrap; }
 
 .badge-red {
   position: absolute;
@@ -153,11 +158,11 @@ body.light .icon-nav-item.menu-opened { color: #0f172a; background: #e2e8f0; }
   padding: 10px 10px 12px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
   z-index: 130;
-  transform: translateX(108%);
+  transform: translateX(22px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, visibility 0.24s;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, visibility 0.22s;
 }
 body.light .side-menu-panel { background: #ffffff; border-color: #cbd5e1; }
 .side-menu-panel.open {
@@ -167,11 +172,7 @@ body.light .side-menu-panel { background: #ffffff; border-color: #cbd5e1; }
   pointer-events: auto;
 }
 
-.sm-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+.sm-group { display: flex; flex-direction: column; gap: 6px; }
 .sm-spacer { height: 18px; }
 
 .sm-item {
@@ -204,7 +205,7 @@ body.light .sm-item:hover { background: #f1f5f9; }
   justify-content: space-between;
   gap: 10px;
 }
-.user-left { display: flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; }
+.user-left { display: flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; min-width: 0; flex: 1; }
 .avatar-circle, .msg-avatar {
   width: 46px; height: 46px;
   border-radius: 50%;
@@ -216,11 +217,11 @@ body.light .sm-item:hover { background: #f1f5f9; }
 }
 .avatar-circle img, .msg-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-.user-name-row { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.96rem; }
-.user-currency { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 0.88rem; font-weight: 700; }
+.user-name-row { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.96rem; flex-wrap: wrap; }
+.user-currency { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 0.88rem; font-weight: 700; flex-wrap: wrap; }
 .xu-val { color: #facc15; }
 .gold-val { color: #fbbf24; }
-.user-role { color: var(--green); font-weight: 600; font-size: 0.9rem; }
+.user-role { color: var(--green); font-weight: 600; font-size: 0.9rem; flex-shrink: 0; }
 
 .role-badge { font-size: 0.7rem; padding: 1px 6px; border-radius: 4px; font-weight: 700; background: #d97706; color: #fff; }
 .on-pill { font-size: 0.65rem; padding: 1px 5px; border-radius: 3px; font-weight: 700; background: #16a34a; color: #fff; }
@@ -233,6 +234,7 @@ body.light .sm-item:hover { background: #f1f5f9; }
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   font-size: 0.94rem;
   font-weight: 700;
   color: var(--green);
@@ -287,7 +289,7 @@ body.light .page-btn { background: #fff; color: #2563eb; border-color: #cbd5e1; 
 body.light .theme-select { background: #f1f5f9; color: #0f172a; }
 .top-scroll-btn {
   width: 34px; height: 34px; background: #1c1f24; border: 1px solid #3a3f47;
-  color: #fff; border-radius: 6px; cursor: pointer; font-size: 1rem;
+  color: #fff; border-radius: 6px; cursor: pointer; font-size: 1rem; flex-shrink: 0;
 }
 
 /* MODAL & UPLOAD ẢNH */
@@ -332,7 +334,70 @@ body.light .theme-select { background: #f1f5f9; color: #0f172a; }
   margin: 6px 0; display: block; cursor: zoom-in; border: 1px solid var(--border);
 }
 
-@media (max-width: 580px) {
-  .icon-nav-item .lbl { font-size: 0.7rem; }
-  .site-logo { font-size: 1.55rem; }
+/* ===== TỐI ƯU VỪA KHUNG GIAO DIỆN TRÊN ĐIỆN THOẠI ===== */
+@media (max-width: 600px) {
+  body { padding: 2px 3px 20px; }
+  body input, body textarea, body select { font-size: 16px !important; }
+  body .wap-container { gap: 6px; }
+
+  body .wap-container .banner { padding: 10px 8px 7px; }
+  body .wap-container .site-logo { font-size: 1.48rem; }
+  body .wap-container .site-slogan { font-size: 0.78rem; }
+
+  body .wap-container .icon-nav-item { padding: 7px 2px 5px; }
+  body .wap-container .icon-nav-item .ico { font-size: 1.15rem; }
+  body .wap-container .icon-nav-item .lbl {
+    font-size: 0.65rem;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body .wap-container .badge-red { right: -10px; top: -5px; font-size: 0.58rem; padding: 1px 4px; }
+
+  body .wap-container .user-bar { padding: 8px 10px; gap: 6px; }
+  body .wap-container .user-left { gap: 8px; }
+  body .wap-container .avatar-circle,
+  body .wap-container .msg-avatar { width: 40px; height: 40px; font-size: 0.98rem; }
+  body .wap-container .user-name-row { font-size: 0.88rem; }
+  body .wap-container .user-currency { font-size: 0.8rem; gap: 7px; }
+  body .wap-container .user-role { font-size: 0.78rem; }
+
+  /* Trang chủ: Phòng, Menu, Noel, Tin nhắn */
+  body .wap-container .rooms-grid { grid-template-columns: repeat(2, 1fr); gap: 7px; padding: 8px; }
+  body .wap-container .room-card { padding: 10px 6px; }
+  body .wap-container .clock-box { padding: 10px 6px; }
+  body .wap-container .clock-time { font-size: 1.45rem; }
+  body .wap-container .clock-date { font-size: 0.72rem; text-align: center; }
+  body .wap-container .menu-blue-item,
+  body .wap-container .menu-red-item { padding: 9px 8px; font-size: 0.8rem; gap: 5px; }
+
+  body .wap-container .notice-xmas { padding: 12px 10px; gap: 8px; min-height: 120px; }
+  body .wap-container .xmas-tree-wrap svg { width: 72px; height: 86px; }
+  body .wap-container .xmas-line1 { font-size: 1.12rem; }
+  body .wap-container .xmas-line2 { font-size: 0.96rem; }
+
+  body .wap-container .msg-card { padding: 10px; }
+  body .wap-container .msg-top { flex-wrap: wrap; gap: 6px; }
+  body .wap-container .msg-user-info { min-width: 0; flex: 1; }
+  body .wap-container .msg-actions { margin-left: auto; }
+
+  /* Bảng tin, Trực tuyến, Bạn bè, Hồ sơ */
+  body .wap-container .feed-top-ctrl { padding: 8px; gap: 5px; }
+  body .wap-container .pill-group { padding: 3px; gap: 2px; }
+  body .wap-container .pill-tab { padding: 5px 8px; font-size: 0.75rem; }
+  body .wap-container .sub-filter-bar { padding: 6px 8px; gap: 4px; }
+  body .wap-container .sub-tab { padding: 4px 8px; font-size: 0.75rem; }
+  body .wap-container .story-strip { padding: 9px; gap: 8px; }
+  body .wap-container .story-card { width: 86px; height: 138px; }
+
+  body .wap-container .filter-pill-bar { width: calc(100% - 16px); padding: 4px; }
+  body .wap-container .filter-tab { padding: 6px 8px; font-size: 0.76rem; }
+
+  body .wap-container .f-tabs { margin: 8px; }
+  body .wap-container .f-tab { padding: 7px 3px; font-size: 0.75rem; gap: 3px; }
+
+  body .wap-container .cover-wrap { height: 140px; }
+  body .wap-container .profile-btn-row { gap: 6px; }
+  body .wap-container .p-btn { padding: 6px 10px; font-size: 0.78rem; }
+  body .wap-container .marriage-card { padding: 9px 10px; }
 }
