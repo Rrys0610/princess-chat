@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRINCESS - Cài đặt chung</title>
+  <link rel="stylesheet" href="/common.css">
+  <style>
+    .crumb-bar {
+      background: var(--bg-header-grad);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 12px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .crumb-bar a { color: var(--orange); text-decoration: none; }
+    .crumb-bar a:hover { text-decoration: underline; }
+
+    .settings-wrap { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .set-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 14px;
+      background: var(--bg-card);
+    }
+    .set-title {
+      color: var(--green);
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .set-desc { font-size: 0.86rem; color: var(--text-main); line-height: 1.5; margin-bottom: 8px; }
+    .set-status { font-size: 0.85rem; color: var(--green); margin-bottom: 10px; font-weight: 600; }
+
+    .set-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chk-box {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 12px;
+      background: #07090c;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+    }
+    body.light .chk-box { background: #fff; }
+    .chk-box input { width: 17px; height: 17px; margin-top: 2px; accent-color: #2563eb; cursor: pointer; }
+    .chk-label { color: var(--green); font-weight: 600; font-size: 0.9rem; }
+    .chk-sub { font-size: 0.8rem; color: var(--text-sub); margin-top: 3px; line-height: 1.45; }
+
+    .num-field-box {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 12px;
+      background: #07090c;
+    }
+    body.light .num-field-box { background: #fff; }
+    .num-input-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .num-input {
+      width: 90px;
+      padding: 8px 10px;
+      background: #14171c;
+      border: 1px solid #374151;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    body.light .num-input { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+
+    @media (max-width: 580px) {
+      .set-grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wap-container">
+    <div id="wap-header"></div>
+
+    <div class="box">
+      <div class="crumb-bar">
+        <a href="/profile">👤 Hồ sơ</a>
+        <span style="color:var(--text-sub);">|</span>
+        <span style="color:var(--green);">⚙️ Cài đặt chung</span>
+      </div>
+
+      <div class="settings-wrap">
+        <!-- 1. Thông báo đẩy -->
+        <div class="set-card">
+          <div class="set-title">🔔 Thông báo đẩy</div>
+          <div class="set-desc">Nhận thông báo khi có tin nhắn mới. Cài đặt áp dụng riêng cho thiết bị này.</div>
+          <div class="set-status" id="push-status">Chưa bật</div>
+          <button type="button" class="btn-send" id="btn-enable-push">Bật thông báo</button>
+        </div>
+
+        <!-- 2. Cài đặt chức năng -->
+        <div class="set-card">
+          <div class="set-title">Cài đặt chức năng</div>
+          <div class="set-grid-2">
+            <label class="chk-box">
+              <input type="checkbox" id="s-direct-links" />
+              <span class="chk-label">Liên kết trực tiếp</span>
+            </label>
+            <label class="chk-box">
+              <input type="checkbox" id="s-emojis" checked />
+              <span class="chk-label">Biểu tượng vui</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. Hiển thị hiệu ứng người dùng -->
+        <div class="set-card">
+          <div class="set-title">👁️ Hiển thị hiệu ứng người dùng</div>
+          <label class="chk-box">
+            <input type="checkbox" id="s-decorations" checked />
+            <div>
+              <div class="chk-label">Hiển thị trang trí và hiệu ứng</div>
+              <div class="chk-sub">Bao gồm màu sắc, hiệu ứng tên, icon, ảnh nền dưới nick và khung avatar của mọi người dùng.</div>
+            </div>
+          </label>
+        </div>
+
+        <!-- 4. Giao diện nhập liệu -->
+        <div class="set-card">
+          <div class="set-title">✏️ Giao diện nhập liệu</div>
+          <div class="set-grid-2">
+            <div class="num-field-box">
+              <div class="chk-label">Chiều cao khung nhập</div>
+              <div class="num-input-row">
+                <input type="number" class="num-input" id="s-ta-rows" min="1" max="9" value="3" />
+                <span style="color:var(--text-sub); font-size:0.85rem;">1–9</span>
+              </div>
+            </div>
+            <div class="num-field-box">
+              <div class="chk-label">Dòng trên mỗi trang</div>
+              <div class="num-input-row">
+                <input type="number" class="num-input" id="s-per-page" min="5" max="99" value="15" />
+                <span style="color:var(--text-sub); font-size:0.85rem;">5–99</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Chọn ngôn ngữ -->
+        <div class="set-card">
+          <div class="set-title">Chọn ngôn ngữ</div>
+          <div class="set-grid-2">
+            <label class="chk-box">
+              <input type="radio" name="lang" value="en" id="lang-en" />
+              <span class="chk-label">🇺🇸 English</span>
+            </label>
+            <label class="chk-box">
+              <input type="radio" name="lang" value="vi" id="lang-vi" checked />
+              <span class="chk-label">🇻🇳 Việt Nam</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="set-msg" style="color:var(--green); font-weight:600; font-size:0.9rem;"></div>
+        <button type="button" class="btn-send" id="btn-save-settings" style="width:fit-content;">💾 Lưu cài đặt</button>
+      </div>
+    </div>
+
+    <div id="wap-footer"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/common.js"></script>
+  <script>
+    function loadSavedSettings() {
+      let s = {};
+      try { s = JSON.parse(localStorage.getItem('wap_settings') || '{}'); } catch {}
+      document.getElementById('s-direct-links').checked = !!s.directLinks;
+      document.getElementById('s-emojis').checked = s.emojis !== false;
+      document.getElementById('s-decorations').checked = s.decorations !== false;
+      document.getElementById('s-ta-rows').value = s.textareaRows || 3;
+      document.getElementById('s-per-page').value = s.rowsPerPage || 15;
+      document.getElementById(s.lang === 'en' ? 'lang-en' : 'lang-vi').checked = true;
+
+      const pushEl = document.getElementById('push-status');
+      if ('Notification' in window) {
+        if (Notification.permission === 'granted') pushEl.textContent = '✅ Đã bật thông báo trên thiết bị này';
+        else if (Notification.permission === 'denied') pushEl.textContent = '❌ Bạn đã chặn thông báo trong cài đặt trình duyệt';
+        else pushEl.textContent = 'Chưa bật';
+      } else {
+        pushEl.textContent = 'Trình duyệt không hỗ trợ thông báo đẩy';
+      }
+    }
+
+    document.getElementById('btn-enable-push').onclick = async () => {
+      if (!('Notification' in window)) return alert('Trình duyệt của bạn không hỗ trợ thông báo đẩy!');
+      const perm = await Notification.requestPermission();
+      loadSavedSettings();
+      if (perm === 'granted') {
+        new Notification('Princess Chat', { body: '🔔 Bạn đã bật thông báo thành công!' });
+      }
+    };
+
+    function saveSettings(showMsg = true) {
+      const taRows = Math.min(9, Math.max(1, parseInt(document.getElementById('s-ta-rows').value, 10) || 3));
+      const perPage = Math.min(99, Math.max(5, parseInt(document.getElementById('s-per-page').value, 10) || 15));
+      document.getElementById('s-ta-rows').value = taRows;
+      document.getElementById('s-per-page').value = perPage;
+
+      const settings = {
+        directLinks: document.getElementById('s-direct-links').checked,
+        emojis: document.getElementById('s-emojis').checked,
+        decorations: document.getElementById('s-decorations').checked,
+        textareaRows: taRows,
+        rowsPerPage: perPage,
+        lang: document.getElementById('lang-en').checked ? 'en' : 'vi'
+      };
+      localStorage.setItem('wap_settings', JSON.stringify(settings));
+      if (showMsg) {
+        document.getElementById('set-msg').textContent = '✅ Đã lưu cài đặt cho thiết bị này!';
+      }
+    }
+
+    document.getElementById('btn-save-settings').onclick = () => saveSettings(true);
+    document.querySelectorAll('.settings-wrap input').forEach(el => {
+      el.addEventListener('change', () => saveSettings(true));
+    });
+
+    initWapPage({
+      activeTab: 'profile',
+      locationName: 'Cài đặt',
+      onReady: loadSavedSettings
+    });
+  </script>
+</body>
+</html>

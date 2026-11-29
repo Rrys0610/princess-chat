@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRINCESS - Bạn bè</title>
+  <link rel="stylesheet" href="/common.css">
+  <style>
+    .f-tabs {
+      margin: 12px;
+      background: #14171c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    body.light .f-tabs { background: #f1f5f9; }
+    .f-tab {
+      background: transparent; border: none; color: var(--text-sub);
+      padding: 8px 6px; border-radius: 7px; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .f-tab.active { background: #262a31; color: #60a5fa; }
+    body.light .f-tab.active { background: #fff; color: #2563eb; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .cnt-badge { background: #374151; color: #fff; font-size: 0.72rem; padding: 1px 7px; border-radius: 10px; }
+
+    .fr-row {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+    .fr-row:last-child { border-bottom: none; }
+    .fr-main { flex: 1; }
+    .fr-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .fr-name { display: flex; align-items: center; gap: 6px; font-weight: 700; text-decoration: none; color: var(--text-main); }
+    .fr-seen { font-size: 0.8rem; color: var(--text-sub); }
+    .fr-btns { display: flex; flex-wrap: wrap; gap: 7px; }
+  </style>
+</head>
+<body>
+  <div class="wap-container">
+    <div id="wap-header"></div>
+
+    <div class="box">
+      <div class="sec-header">
+        <span>👥 Bạn bè</span>
+        <a href="/online" class="refresh-link">📒 Danh bạ trực tuyến</a>
+      </div>
+
+      <div class="f-tabs">
+        <button class="f-tab active" data-tab="friends">Bạn bè <span class="cnt-badge" id="cnt-fr">0</span></button>
+        <button class="f-tab" data-tab="sent">Đã gửi <span class="cnt-badge" id="cnt-sent">0</span></button>
+        <button class="f-tab" data-tab="requests">Lời mời <span class="cnt-badge" id="cnt-req">0</span></button>
+      </div>
+
+      <div id="friends-list"><div style="padding:24px;text-align:center;color:var(--text-sub);">Đang tải...</div></div>
+    </div>
+
+    <div id="wap-footer"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/common.js"></script>
+  <script>
+    let friendsData = { friends: [], sent: [], requests: [] };
+    let activeTab = 'friends';
+
+    function renderFriendsList() {
+      document.getElementById('cnt-fr').textContent = friendsData.friends.length;
+      document.getElementById('cnt-sent').textContent = friendsData.sent.length;
+      document.getElementById('cnt-req').textContent = friendsData.requests.length;
+
+      const listEl = document.getElementById('friends-list');
+      const items = friendsData[activeTab] || [];
+      listEl.innerHTML = '';
+
+      if (!items.length) {
+        const emptyMsgs = {
+          friends: 'Bạn chưa có bạn bè nào. Hãy vào mục Trực tuyến hoặc Phòng chat để kết bạn nhé!',
+          sent: 'Không có lời mời kết bạn nào đang chờ.',
+          requests: 'Chưa có lời mời kết bạn mới nào.'
+        };
+        listEl.innerHTML = `<div style="padding:28px 14px;text-align:center;color:var(--text-sub);">${emptyMsgs[activeTab]}</div>`;
+        return;
+      }
+
+      items.forEach(u => {
+        const row = document.createElement('div'); row.className = 'fr-row';
+        const avLink = document.createElement('a'); avLink.href = '/profile?user=' + u.memberId;
+        const av = document.createElement('div'); av.className = 'msg-avatar';
+        renderAvatarEl(av, u.username, u.avatar);
+        avLink.appendChild(av);
+
+        const main = document.createElement('div'); main.className = 'fr-main';
+        const top = document.createElement('div'); top.className = 'fr-top';
+
+        const nameLink = document.createElement('a');
+        nameLink.className = 'fr-name';
+        nameLink.href = '/profile?user=' + u.memberId;
+        const gSpan = document.createElement('span'); gSpan.textContent = genderIcon(u.gender);
+        nameLink.appendChild(gSpan);
+        if (u.role === 'Admin') {
+          const adm = document.createElement('span'); adm.className = 'role-badge'; adm.textContent = 'Admin';
+          nameLink.appendChild(adm);
+        }
+        const nSpan = document.createElement('span'); nSpan.textContent = u.username;
+        const stPill = document.createElement('span'); stPill.className = u.isOnline ? 'on-pill' : 'off-pill';
+        stPill.textContent = u.isOnline ? 'ON' : 'OFF';
+        nameLink.append(nSpan, stPill);
+
+        const seen = document.createElement('div'); seen.className = 'fr-seen';
+        seen.textContent = u.isOnline ? 'Vừa mới truy cập' : ('Off: ' + timeAgo(u.lastActiveAt));
+        top.append(nameLink, seen);
+
+        const btns = document.createElement('div'); btns.className = 'fr-btns';
+
+        if (activeTab === 'friends') {
+          const pm = document.createElement('a'); pm.className = 'p-btn'; pm.style.textDecoration = 'none';
+          pm.href = '/mail?user=' + u.memberId; pm.textContent = '✉️ Nhắn tin';
+
+          const un = document.createElement('button'); un.className = 'p-btn';
+          un.textContent = '👤✖ Hủy kết bạn';
+          un.onclick = async () => {
+            if (!confirm(`Hủy kết bạn với ${u.username}?`)) return;
+            await fetch(`/api/user/${u.memberId}/unfriend`, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+            loadFriends();
+          };
+          btns.append(pm, un);
+        } else if (activeTab === 'sent') {
+          const cancel = document.createElement('button'); cancel.className = 'p-btn';
+          cancel.textContent = '✕ Hủy lời mời';
+          cancel.onclick = async () => {
+            await fetch(`/api/user/${u.memberId}/cancel-friend`, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+            loadFriends();
+          };
+          btns.appendChild(cancel);
+        } else if (activeTab === 'requests') {
+          const acc = document.createElement('button'); acc.className = 'p-btn blue';
+          acc.textContent = '✅ Chấp nhận';
+          acc.onclick = async () => {
+            await fetch(`/api/user/${u.memberId}/accept-friend`, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+            loadFriends();
+          };
+          const rej = document.createElement('button'); rej.className = 'p-btn';
+          rej.textContent = '✕ Từ chối';
+          rej.onclick = async () => {
+            await fetch(`/api/user/${u.memberId}/cancel-friend`, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+            loadFriends();
+          };
+          btns.append(acc, rej);
+        }
+
+        main.append(top, btns);
+        row.append(avLink, main);
+        listEl.appendChild(row);
+      });
+    }
+
+    async function loadFriends() {
+      try {
+        const res = await fetch('/api/friends', { headers: { Authorization: 'Bearer ' + token } });
+        friendsData = await res.json();
+        renderFriendsList();
+      } catch {}
+    }
+
+    document.querySelectorAll('.f-tab').forEach(t => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('.f-tab').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        activeTab = t.dataset.tab;
+        renderFriendsList();
+      });
+    });
+
+    initWapPage({
+      activeTab: 'home',
+      locationName: 'Bạn bè',
+      onReady: loadFriends
+    });
+  </script>
+</body>
+</html>

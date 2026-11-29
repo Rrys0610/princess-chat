@@ -33,7 +33,7 @@
     .menu-red-item {
       padding: 10px 14px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
       color: var(--red); font-weight: 600; font-size: 0.88rem; display: flex; align-items: center; gap: 8px;
-      cursor: pointer; background: transparent; border-left: none; border-top: none; text-align: left;
+      cursor: pointer; background: transparent; border-left: none; border-top: none; text-align: left; text-decoration: none;
     }
     .menu-red-item:nth-child(2n) { border-right: none; }
     .menu-red-item:nth-last-child(-n+2) { border-bottom: none; }
@@ -95,14 +95,14 @@
   <div class="wap-container">
     <div id="wap-header"></div>
 
-    <!-- 4 PHÒNG chat -->
+    <!-- 4 PHÒNG CHAT -->
     <div class="box">
       <div class="sec-header"><span>🏢 Phòng chat</span></div>
       <div class="rooms-grid">
         <div class="room-card" data-room="Bữa tiệc"><div class="room-ico">🏠</div><div class="room-name">Bữa tiệc</div><div class="room-count">👤 <span id="cnt-Bữa tiệc">0</span></div></div>
         <div class="room-card" data-room="Trò chơi"><div class="room-ico">🎮</div><div class="room-name">Trò chơi</div><div class="room-count">👤 <span id="cnt-Trò chơi">0</span></div></div>
         <div class="room-card" data-room="Giao lưu"><div class="room-ico">💬</div><div class="room-name">Giao lưu</div><div class="room-count">👤 <span id="cnt-Giao lưu">0</span></div></div>
-        <div class="room-card active" data-room="chat room"><div class="room-ico">💬</div><div class="room-name">Chat room</div><div class="room-count">👤 <span id="cnt-chat room">1</span></div></div>
+        <div class="room-card active" data-room="Chat room"><div class="room-ico">💬</div><div class="room-name">Chat room</div><div class="room-count">👤 <span id="cnt-Chat room">1</span></div></div>
       </div>
     </div>
 
@@ -121,10 +121,10 @@
         </div>
       </div>
       <div class="menu-bottom-grid">
-        <button class="menu-red-item" onclick="document.getElementById('chat-section').scrollIntoView({behavior:'smooth'})">💬 Diễn đàn</button>
-        <button class="menu-red-item" id="btn-friends">👥 Bạn bè</button>
+        <a class="menu-red-item" href="/diendan">💬 Diễn đàn</a>
+        <a class="menu-red-item" href="/friends">👥 Bạn bè</a>
         <button class="menu-red-item" id="btn-levels">📊 Bảng cấp độ</button>
-        <a class="menu-red-item" href="/profile" style="text-decoration:none;">⚙️ Cài đặt</a>
+        <a class="menu-red-item" href="/profile/settings">⚙️ Cài đặt</a>
         <button class="menu-red-item" id="btn-stats">📈 Thống kê</button>
         <button class="menu-red-item" onclick="switchRoom('Trò chơi')">🎮 Khu giải trí</button>
       </div>
@@ -143,7 +143,7 @@
           <span class="c-blue">CHÀO</span> <span class="c-pink">MỪNG</span> <span class="c-orange">ĐẾN</span>
           <span class="c-green">VỚI</span> <span class="c-cyan">WEB</span> <span class="c-orange">PRINCESS</span>
         </div>
-        <div class="notice-sub">CHÚC CÁC BẠN ONLINE VUI VẺ</div>
+        <div class="notice-sub">CHÚC M.N ONLINE VUI VẺ</div>
       </div>
     </div>
 
@@ -187,11 +187,26 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/common.js"></script>
   <script>
-    let currentRoom = 'chat room';
+    let currentRoom = 'Chat room';
     let currentPage = 1;
     let totalPages = 1;
     let totalOnlineCount = 1;
     let selectedColor = localStorage.getItem('wap_color') || '#22c55e';
+
+    // Đọc cài đặt cá nhân hóa từ trang Cài đặt (/profile/settings)
+    let userSettings = { emojis: true, decorations: true, textareaRows: 3, rowsPerPage: 15 };
+    try {
+      const savedSet = JSON.parse(localStorage.getItem('wap_settings') || '{}');
+      userSettings = { ...userSettings, ...savedSet };
+    } catch {}
+
+    const chatInput = document.getElementById('chat-input');
+    if (userSettings.textareaRows) {
+      chatInput.style.minHeight = Math.max(54, userSettings.textareaRows * 25) + 'px';
+    }
+    if (userSettings.emojis === false) {
+      document.getElementById('btn-emoji').style.display = 'none';
+    }
 
     const daysVN = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
     function updateClock() {
@@ -213,7 +228,6 @@
     const emojiPanel = document.getElementById('emoji-panel');
     const colorPanel = document.getElementById('color-panel');
     const stickerPanel = document.getElementById('sticker-panel');
-    const chatInput = document.getElementById('chat-input');
 
     ['😀','😂','🥰','😍','😎','🥺','😭','😡','👍','❤️','💖','🔥','✨','🎉','👑','🙏','👏','🤔','🥳','💯','🌸','🍻','😘','😜'].forEach(em => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'emoji-opt'; b.textContent = em;
@@ -249,7 +263,6 @@
     document.getElementById('btn-sticker').onclick = () => togglePanel(stickerPanel);
     document.getElementById('btn-clear-input').onclick = () => { chatInput.value = ''; chatInput.focus(); };
 
-    // Nút tải ảnh / chụp ảnh lên phòng chat
     document.getElementById('btn-image').onclick = () => {
       openImagePickerModal({
         title: '🖼️ Tải ảnh lên phòng chat',
@@ -270,11 +283,12 @@
     };
 
     function appendFormattedText(container, text, color) {
+      const useColor = userSettings.decorations !== false ? (color || '#22c55e') : '#22c55e';
       const regex = /(@[\p{L}\p{N}_.-]+)/gu;
       let lastIndex = 0; let match;
       while ((match = regex.exec(text)) !== null) {
         if (match.index > lastIndex) {
-          const span = document.createElement('span'); span.style.color = color || '#22c55e';
+          const span = document.createElement('span'); span.style.color = useColor;
           span.textContent = text.slice(lastIndex, match.index); container.appendChild(span);
         }
         const tagSpan = document.createElement('span'); tagSpan.className = 'mention-tag';
@@ -282,13 +296,16 @@
         lastIndex = regex.lastIndex;
       }
       if (lastIndex < text.length) {
-        const span = document.createElement('span'); span.style.color = color || '#22c55e';
+        const span = document.createElement('span'); span.style.color = useColor;
         span.textContent = text.slice(lastIndex); container.appendChild(span);
       }
     }
 
     function createMessageCard(m) {
-      const card = document.createElement('div'); card.className = 'msg-card';
+      const card = document.createElement('div');
+      card.className = 'msg-card';
+      if (m._id) card.id = 'msg-' + m._id;
+
       const top = document.createElement('div'); top.className = 'msg-top';
 
       const left = document.createElement('a');
@@ -325,6 +342,26 @@
         chatInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
       };
       actions.append(pmBtn, tagBtn);
+
+      // Nút xóa đoạn chat dành riêng cho Admin
+      if (currentUser && currentUser.role === 'Admin' && m._id) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'mini-btn';
+        delBtn.style.cssText = 'color:#f87171; border-color:#7f1d1d;';
+        delBtn.title = 'Admin xóa tin nhắn này';
+        delBtn.textContent = '🗑️';
+        delBtn.onclick = async () => {
+          if (!confirm('Xóa tin nhắn này?')) return;
+          const res = await fetch('/api/admin/messages/' + m._id, {
+            method: 'DELETE',
+            headers: { Authorization: 'Bearer ' + token }
+          });
+          if (res.ok) card.remove();
+        };
+        actions.appendChild(delBtn);
+      }
+
       top.append(left, actions);
 
       const body = document.createElement('div'); body.className = 'msg-body';
@@ -374,9 +411,10 @@
 
     async function loadMessages(page = 1) {
       currentPage = page;
+      const limit = userSettings.rowsPerPage || 15;
       const listEl = document.getElementById('msg-list');
       try {
-        const res = await fetch(`/api/messages?room=${encodeURIComponent(currentRoom)}&page=${page}`, {
+        const res = await fetch(`/api/messages?room=${encodeURIComponent(currentRoom)}&page=${page}&limit=${limit}`, {
           headers: { Authorization: 'Bearer ' + token }
         });
         const data = await res.json();
@@ -434,53 +472,8 @@
       });
     };
 
-    document.getElementById('btn-friends').onclick = () => {
-      openModal('👥 Bạn bè & Lời mời kết bạn', async (body) => {
-        body.textContent = 'Đang tải...';
-        const res = await fetch('/api/friends', { headers: { Authorization: 'Bearer ' + token } });
-        const data = await res.json();
-        body.innerHTML = '';
-        if (data.requests && data.requests.length) {
-          const reqTitle = document.createElement('div');
-          reqTitle.style.cssText = 'color:#f59e0b;font-weight:700;margin-bottom:6px;';
-          reqTitle.textContent = `Lời mời kết bạn (${data.requests.length}):`;
-          body.appendChild(reqTitle);
-          data.requests.forEach(r => {
-            const row = document.createElement('div'); row.className = 'list-row';
-            const leftSpan = document.createElement('span');
-            leftSpan.textContent = `${genderIcon(r.gender)} `;
-            const bName = document.createElement('strong'); bName.textContent = r.username;
-            leftSpan.appendChild(bName);
-            leftSpan.appendChild(document.createTextNode(` [ID:${r.memberId}]`));
-            const acc = document.createElement('button'); acc.className = 'm-btn'; acc.style.padding = '4px 10px'; acc.textContent = 'Chấp nhận';
-            acc.onclick = async () => {
-              await fetch(`/api/user/${r.memberId}/accept-friend`, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
-              document.getElementById('btn-friends').click();
-            };
-            row.append(leftSpan, acc); body.appendChild(row);
-          });
-        }
-        const fTitle = document.createElement('div');
-        fTitle.style.cssText = 'color:#22c55e;font-weight:700;margin:12px 0 6px;';
-        fTitle.textContent = `Danh sách bạn bè (${(data.friends || []).length}):`;
-        body.appendChild(fTitle);
-
-        if (!data.friends || !data.friends.length) {
-          const empty = document.createElement('div'); empty.style.color = '#9ca3af'; empty.textContent = 'Chưa có bạn bè nào.';
-          body.appendChild(empty);
-        } else {
-          data.friends.forEach(f => {
-            const row = document.createElement('div'); row.className = 'list-row'; row.style.cursor = 'pointer';
-            row.textContent = `${genderIcon(f.gender)} ${f.username} [ID:${f.memberId}]`;
-            row.onclick = () => { window.location.href = '/profile?user=' + f.memberId; };
-            body.appendChild(row);
-          });
-        }
-      });
-    };
-
     async function openLeaderboard() {
-      openModal('📊 Bảng xếp hạng Top chat', async (body) => {
+      openModal('📊 Bảng xếp hạng Top Chat', async (body) => {
         body.textContent = 'Đang tải...';
         const res = await fetch('/api/leaderboard', { headers: { Authorization: 'Bearer ' + token } });
         const data = await res.json();
@@ -522,6 +515,10 @@
             const cur = parseInt(totalEl.textContent.replace(/\./g, ''), 10) || 0;
             totalEl.textContent = fmt(cur + 1);
           }
+        });
+        socket.on('delete message', (msgId) => {
+          const el = document.getElementById('msg-' + msgId);
+          if (el) el.remove();
         });
       }
     });

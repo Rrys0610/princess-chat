@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRINCESS - Diễn đàn</title>
+  <link rel="stylesheet" href="/common.css">
+  <style>
+    .forum-sub-bar {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      background: var(--bg-card);
+    }
+    .f-links { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .f-link { color: var(--orange); cursor: pointer; text-decoration: none; background: none; border: none; font-size: 0.88rem; font-weight: 600; }
+    .f-link:hover { text-decoration: underline; }
+
+    .cat-bar {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cat-pill {
+      padding: 4px 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #111419;
+      color: var(--text-sub);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    body.light .cat-pill { background: #f1f5f9; }
+    .cat-pill.active { border-color: var(--orange); color: var(--orange); background: rgba(245,158,11,0.12); }
+
+    .thread-row {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+    .thread-row:last-child { border-bottom: none; }
+    .thread-row:hover { background: rgba(255,255,255,0.02); }
+
+    .cat-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fff;
+      margin-right: 6px;
+    }
+    .cat-ty { background: #db2777; }
+    .cat-cs { background: #0284c7; }
+    .cat-tr { background: #0d9488; }
+    .cat-ts { background: #7c3aed; }
+    .cat-gt { background: #d97706; }
+
+    .thread-title {
+      color: var(--orange);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .thread-title:hover { text-decoration: underline; }
+    .thread-meta { font-size: 0.82rem; color: var(--text-sub); margin-top: 4px; line-height: 1.55; }
+    .thread-meta span.val { color: var(--text-main); font-weight: 600; }
+
+    /* Chi tiết chủ đề */
+    .detail-box { padding: 14px 12px; }
+    .detail-title { font-size: 1.12rem; font-weight: 700; color: var(--orange); margin-bottom: 10px; }
+    .detail-content { font-size: 0.95rem; line-height: 1.65; color: var(--text-main); margin: 12px 0; white-space: pre-wrap; word-break: break-word; }
+    .reply-card { padding: 11px 12px; border-top: 1px solid var(--border); }
+    .reply-head { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+    .reply-text { font-size: 0.92rem; line-height: 1.5; color: var(--green); word-break: break-word; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="wap-container">
+    <div id="wap-header"></div>
+
+    <div class="box">
+      <div class="sec-header">
+        <span>📋 Diễn đàn (<span id="f-stats" style="color:var(--text-main);">0 / 0</span>)</span>
+        <button class="btn-send" id="btn-new-topic" style="padding:5px 11px; font-size:0.82rem;">+ Đăng bài mới</button>
+      </div>
+
+      <div id="forum-list-view">
+        <div class="forum-sub-bar">
+          <div class="f-links">
+            <button class="f-link" id="btn-f-search">Tìm kiếm</button>
+            <span style="color:var(--text-sub);">|</span>
+            <a href="/online" class="f-link">Ai đang ở đây (<span id="f-online">1</span>)</a>
+            <span style="color:var(--text-sub);">|</span>
+            <button class="f-link" id="btn-f-refresh">Làm mới</button>
+          </div>
+          <div style="font-size:0.82rem; color:var(--green); font-weight:600;" id="f-search-status"></div>
+        </div>
+
+        <div class="cat-bar">
+          <button class="cat-pill active" data-cat="all">Tất cả</button>
+          <button class="cat-pill" data-cat="Tình yêu">Tình yêu</button>
+          <button class="cat-pill" data-cat="Cuộc sống">Cuộc sống</button>
+          <button class="cat-pill" data-cat="Truyện">Truyện</button>
+          <button class="cat-pill" data-cat="Tâm sự">Tâm sự</button>
+          <button class="cat-pill" data-cat="Giải trí">Giải trí</button>
+        </div>
+
+        <div id="threads-list"><div style="padding:26px;text-align:center;color:var(--text-sub);">Đang tải diễn đàn...</div></div>
+      </div>
+
+      <!-- CHI TIẾT BÀI VIẾT DIỄN ĐÀN -->
+      <div id="forum-detail-view" class="hidden">
+        <div class="forum-sub-bar">
+          <button class="f-link" id="btn-back-forum">← Quay lại Diễn đàn</button>
+          <button class="f-link hidden" id="btn-del-thread" style="color:var(--red);">🗑️ Xóa chủ đề</button>
+        </div>
+        <div class="detail-box" id="thread-detail-body"></div>
+        <div style="padding:10px 12px; border-top:1px solid var(--border); background:var(--bg-card);">
+          <form id="reply-form" style="display:flex; flex-direction:column; gap:8px;">
+            <textarea id="reply-input" class="m-input" style="margin:0; min-height:70px; resize:vertical;" placeholder="Viết bình luận trả lời chủ đề này..." required></textarea>
+            <button type="submit" class="btn-send" style="width:fit-content;">✈️ Gửi trả lời</button>
+          </form>
+        </div>
+        <div id="thread-replies"></div>
+      </div>
+    </div>
+
+    <div id="wap-footer"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/common.js"></script>
+  <script>
+    let activeCat = 'all';
+    let activeSearch = '';
+    let activeThreadId = null;
+
+    function getCatClass(cat) {
+      if (cat === 'Tình yêu') return 'cat-ty';
+      if (cat === 'Truyện') return 'cat-tr';
+      if (cat === 'Tâm sự') return 'cat-ts';
+      if (cat === 'Giải trí') return 'cat-gt';
+      return 'cat-cs';
+    }
+
+    async function loadThreads() {
+      activeThreadId = null;
+      document.getElementById('forum-list-view').classList.remove('hidden');
+      document.getElementById('forum-detail-view').classList.add('hidden');
+
+      const listEl = document.getElementById('threads-list');
+      listEl.innerHTML = '<div style="padding:26px;text-align:center;color:var(--text-sub);">Đang tải chủ đề...</div>';
+
+      try {
+        const res = await fetch(`/api/forum?category=${encodeURIComponent(activeCat)}&q=${encodeURIComponent(activeSearch)}`, {
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        const data = await res.json();
+        document.getElementById('f-stats').textContent = `${fmt(data.totalThreads)} / ${fmt(data.totalReplies)}`;
+        document.getElementById('f-online').textContent = data.onlineCount || 1;
+        document.getElementById('f-search-status').textContent = activeSearch ? `Tìm: "${activeSearch}"` : '';
+
+        listEl.innerHTML = '';
+        const threads = data.threads || [];
+        if (!threads.length) {
+          listEl.innerHTML = '<div style="padding:30px;text-align:center;color:var(--text-sub);">Chưa có chủ đề nào. Hãy bấm <strong>+ Đăng bài mới</strong> ở góc trên!</div>';
+          return;
+        }
+
+        threads.forEach(t => {
+          const row = document.createElement('div');
+          row.className = 'thread-row';
+
+          const avLink = document.createElement('a');
+          avLink.href = '/profile?user=' + t.authorId;
+          const av = document.createElement('div');
+          av.className = 'msg-avatar';
+          renderAvatarEl(av, t.authorName, t.authorAvatar);
+          avLink.appendChild(av);
+
+          const info = document.createElement('div');
+          info.style.flex = '1';
+
+          const topRow = document.createElement('div');
+          const badge = document.createElement('span');
+          badge.className = 'cat-badge ' + getCatClass(t.category);
+          badge.textContent = t.category;
+
+          const titleLink = document.createElement('a');
+          titleLink.className = 'thread-title';
+          titleLink.textContent = t.title;
+          titleLink.onclick = () => openThread(t._id);
+          topRow.append(badge, titleLink);
+
+          const meta = document.createElement('div');
+          meta.className = 'thread-meta';
+          meta.innerHTML = `
+            <div><span style="color:var(--green);">Trả lời:</span> <span class="val">${t.replyCount || 0}</span> · ${timeAgo(t.lastReplyAt || t.createdAt)}</div>
+            <div><span style="color:var(--green);">Tác giả:</span> <span class="val"></span> / <span class="val"></span></div>
+          `;
+          const vals = meta.querySelectorAll('div:last-child .val');
+          vals[0].textContent = t.authorName;
+          vals[1].textContent = t.lastReplyAuthor || t.authorName;
+
+          info.append(topRow, meta);
+          row.append(avLink, info);
+          listEl.appendChild(row);
+        });
+      } catch {
+        listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--red);">Lỗi tải diễn đàn!</div>';
+      }
+    }
+
+    async function openThread(id) {
+      activeThreadId = id;
+      document.getElementById('forum-list-view').classList.add('hidden');
+      document.getElementById('forum-detail-view').classList.remove('hidden');
+
+      const bodyEl = document.getElementById('thread-detail-body');
+      const repliesEl = document.getElementById('thread-replies');
+      bodyEl.innerHTML = '<div style="color:var(--text-sub);">Đang tải...</div>';
+      repliesEl.innerHTML = '';
+
+      try {
+        const res = await fetch('/api/forum/' + id, { headers: { Authorization: 'Bearer ' + token } });
+        const data = await res.json();
+        if (!res.ok) { bodyEl.innerHTML = `<div style="color:var(--red);">${data.error}</div>`; return; }
+        const t = data.thread;
+
+        const delBtn = document.getElementById('btn-del-thread');
+        const canDel = t.authorId === currentUser.memberId || currentUser.role === 'Admin';
+        delBtn.classList.toggle('hidden', !canDel);
+        delBtn.onclick = async () => {
+          if (!confirm('Xóa chủ đề này?')) return;
+          await fetch('/api/forum/' + t._id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
+          loadThreads();
+        };
+
+        bodyEl.innerHTML = '';
+        const titleDiv = document.createElement('div');
+        titleDiv.className = 'detail-title';
+        const b = document.createElement('span'); b.className = 'cat-badge ' + getCatClass(t.category); b.textContent = t.category;
+        titleDiv.appendChild(b);
+        titleDiv.appendChild(document.createTextNode(t.title));
+
+        const authorBar = document.createElement('a');
+        authorBar.href = '/profile?user=' + t.authorId;
+        authorBar.style.cssText = 'display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit;margin-bottom:8px;';
+        const av = document.createElement('div'); av.className = 'msg-avatar'; renderAvatarEl(av, t.authorName, t.authorAvatar);
+        const aMeta = document.createElement('div');
+        aMeta.innerHTML = `<div style="font-weight:700;"></div><div style="font-size:0.78rem;color:var(--text-sub);">🕒 ${timeAgo(t.createdAt)}</div>`;
+        aMeta.querySelector('div').textContent = `${genderIcon(t.authorGender)} ${t.authorName}`;
+        authorBar.append(av, aMeta);
+
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'detail-content';
+        contentDiv.textContent = t.content;
+
+        bodyEl.append(titleDiv, authorBar, contentDiv);
+
+        if (t.image && (/^https?:\/\//i.test(t.image) || /^data:image\//i.test(t.image))) {
+          const img = document.createElement('img');
+          img.className = 'msg-image';
+          img.src = t.image;
+          bodyEl.appendChild(img);
+        }
+
+        renderReplies(t.replies || []);
+      } catch {
+        bodyEl.innerHTML = '<div style="color:var(--red);">Không thể tải chủ đề!</div>';
+      }
+    }
+
+    function renderReplies(replies) {
+      const repliesEl = document.getElementById('thread-replies');
+      repliesEl.innerHTML = '';
+      if (!replies.length) {
+        repliesEl.innerHTML = '<div style="padding:16px;text-align:center;color:var(--text-sub);font-size:0.86rem;">Chưa có câu trả lời nào.</div>';
+        return;
+      }
+      replies.forEach(r => {
+        const card = document.createElement('div'); card.className = 'reply-card';
+        const head = document.createElement('div'); head.className = 'reply-head';
+        const av = document.createElement('div'); av.className = 'msg-avatar'; av.style.width = '34px'; av.style.height = '34px';
+        renderAvatarEl(av, r.authorName, r.authorAvatar);
+        const info = document.createElement('div');
+        info.innerHTML = `<a href="/profile?user=${r.authorId}" style="font-weight:700;color:var(--orange);text-decoration:none;font-size:0.88rem;"></a> <span style="color:var(--text-sub);font-size:0.78rem;">· ${timeAgo(r.createdAt)}</span>`;
+        info.querySelector('a').textContent = `${genderIcon(r.authorGender)} ${r.authorName}`;
+        head.append(av, info);
+
+        const txt = document.createElement('div'); txt.className = 'reply-text'; txt.textContent = r.text;
+        card.append(head, txt);
+        repliesEl.appendChild(card);
+      });
+    }
+
+    document.getElementById('reply-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeThreadId) return;
+      const inp = document.getElementById('reply-input');
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+      const res = await fetch(`/api/forum/${activeThreadId}/reply`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ text })
+      });
+      const d = await res.json();
+      if (res.ok && d.thread) renderReplies(d.thread.replies || []);
+    });
+
+    document.getElementById('btn-new-topic').onclick = () => {
+      let topicImg = '';
+      let savedTitle = '';
+      let savedContent = '';
+      let savedCat = 'Cuộc sống';
+
+      function openTopicModal() {
+        openModal('📝 Đăng chủ đề Diễn đàn mới', (body) => {
+          body.innerHTML = `
+            <label style="color:#22c55e;font-weight:600;">Chuyên mục:</label>
+            <select class="m-input" id="ft-cat">
+              <option value="Cuộc sống">Cuộc sống</option>
+              <option value="Tình yêu">Tình yêu</option>
+              <option value="Truyện">Truyện</option>
+              <option value="Tâm sự">Tâm sự</option>
+              <option value="Giải trí">Giải trí</option>
+            </select>
+            <label style="color:#22c55e;font-weight:600;">Tiêu đề bài viết:</label>
+            <input class="m-input" id="ft-title" maxlength="120" placeholder="Nhập tiêu đề..." />
+            <label style="color:#22c55e;font-weight:600;">Nội dung:</label>
+            <textarea class="m-input" id="ft-content" style="min-height:110px;resize:vertical;" placeholder="Viết nội dung..."></textarea>
+            <div style="margin-bottom:10px;">
+              <button type="button" class="p-btn" id="ft-pick-img">🖼️ Đính kèm ảnh / Chụp ảnh</button>
+            </div>
+            <div class="img-preview-box" style="display:${topicImg ? 'block' : 'none'};"><img src="${topicImg}" /></div>
+            <button class="m-btn" id="ft-submit" style="width:100%;">Đăng chủ đề</button>
+          `;
+          document.getElementById('ft-cat').value = savedCat;
+          document.getElementById('ft-title').value = savedTitle;
+          document.getElementById('ft-content').value = savedContent;
+
+          document.getElementById('ft-pick-img').onclick = () => {
+            savedCat = document.getElementById('ft-cat').value;
+            savedTitle = document.getElementById('ft-title').value;
+            savedContent = document.getElementById('ft-content').value;
+            openImagePickerModal({
+              title: '🖼️ Ảnh cho bài viết Diễn đàn', maxW: 800, maxH: 800,
+              onConfirm: (imgData) => { topicImg = imgData; openTopicModal(); }
+            });
+          };
+
+          document.getElementById('ft-submit').onclick = async () => {
+            const res = await fetch('/api/forum', {
+              method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+              body: JSON.stringify({
+                category: document.getElementById('ft-cat').value,
+                title: document.getElementById('ft-title').value,
+                content: document.getElementById('ft-content').value,
+                image: topicImg
+              })
+            });
+            const d = await res.json();
+            if (!res.ok) return alert(d.error || 'Lỗi đăng bài!');
+            closeModal();
+            loadThreads();
+          };
+        });
+      }
+      openTopicModal();
+    };
+
+    document.querySelectorAll('.cat-pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.querySelectorAll('.cat-pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        activeCat = p.dataset.cat;
+        loadThreads();
+      });
+    });
+
+    document.getElementById('btn-f-search').onclick = () => {
+      const q = prompt('Nhập từ khóa tiêu đề bài viết cần tìm (để trống để hiện tất cả):', activeSearch);
+      if (q !== null) { activeSearch = q.trim(); loadThreads(); }
+    };
+    document.getElementById('btn-f-refresh').onclick = loadThreads;
+    document.getElementById('btn-back-forum').onclick = loadThreads;
+
+    initWapPage({
+      activeTab: 'home',
+      locationName: 'Diễn đàn',
+      onReady: loadThreads
+    });
+  </script>
+</body>
+</html>
