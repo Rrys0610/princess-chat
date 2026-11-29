@@ -6,7 +6,6 @@
   <title>PRINCESS - Hồ sơ cá nhân</title>
   <link rel="stylesheet" href="/common.css">
   <style>
-    /* Khung ảnh bìa ngang cân đối + bóng mờ từ trên xuống dưới kiểu TikTok */
     /* Ảnh bìa tràn khung ngang + bóng mờ dần từ trên xuống dưới kiểu TikTok */
     .cover-wrap {
       position: relative;
@@ -49,21 +48,14 @@
       object-position: center;
       display: block;
     }
-    .cover-main.fade-sides {
-      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
-      mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
-    }
-    .cover-main.wide-fit {
-      object-fit: cover;
-    }
     .cover-actions {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  display: flex;
-  gap: 6px;
-  z-index: 20;
-}
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      gap: 6px;
+      z-index: 20;
+    }
     .cam-btn {
       height: 30px;
       padding: 0 9px;
@@ -84,8 +76,9 @@
     .cam-btn.danger:hover { background: #450a0a; border-color: #ef4444; }
 
     .profile-head-row { padding: 0 14px 12px; position: relative; z-index: 4; }
-    .profile-av-row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: -36px; margin-bottom: 10px; }
-    .profile-av-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .profile-av-row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: -36px; margin-bottom: 10px; pointer-events: none; }
+    .profile-av-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: auto; }
+    #p-role-label { pointer-events: auto; }
     .profile-avatar {
       width: 76px; height: 76px; border-radius: 50%; border: 3px solid #040506;
       background: linear-gradient(135deg, #ec4899, #6366f1); color: #fff; font-size: 1.8rem;
@@ -631,7 +624,7 @@
       onBadge.className = (isMe || u.isOnline) ? 'on-pill' : 'off-pill';
       onBadge.textContent = (isMe || u.isOnline) ? 'ON' : 'OFF';
 
-     const coverWrap = document.getElementById('p-cover-wrap');
+      const coverWrap = document.getElementById('p-cover-wrap');
       const coverImg = document.getElementById('p-cover-img');
       if (u.cover) {
         coverWrap.classList.remove('no-cover');
@@ -712,7 +705,8 @@
           loadProfile(u.memberId);
         };
         document.getElementById('p-btn-gift').onclick = () => openGiftModal(u);
-const marryBtn = document.getElementById('p-btn-marry');
+
+        const marryBtn = document.getElementById('p-btn-marry');
         if (u.memberId === currentUser.spouseId) {
           marryBtn.classList.remove('hidden');
           marryBtn.textContent = '💔 Hủy kết hôn';
@@ -751,6 +745,7 @@ const marryBtn = document.getElementById('p-btn-marry');
             loadProfile(u.memberId);
           };
         }
+      }
 
       loadWall(memberId);
     }
