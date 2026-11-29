@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRINCESS - Bảng tin</title>
+  <link rel="stylesheet" href="/common.css">
+  <style>
+    /* Thanh điều khiển trên cùng */
+    .feed-top-ctrl {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .sq-btn {
+      width: 36px; height: 34px; border-radius: 7px; border: 1px solid #374151;
+      background: #14171c; color: #e5e7eb; font-size: 1rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    body.light .sq-btn { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+    .sq-btn:hover { border-color: var(--orange); color: var(--orange); }
+
+    .pill-group {
+      background: #16181c; border: 1px solid var(--border); border-radius: 10px;
+      padding: 4px; display: inline-flex; gap: 3px; flex-wrap: wrap; justify-content: center;
+    }
+    body.light .pill-group { background: #f1f5f9; }
+    .pill-tab {
+      background: transparent; border: none; color: var(--text-sub);
+      padding: 6px 12px; border-radius: 7px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    }
+    .pill-tab.active { background: #262a31; color: #fff; }
+    body.light .pill-tab.active { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+    .sub-filter-bar {
+      padding: 8px 12px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 6px;
+    }
+    .sub-tab {
+      background: transparent; border: none; color: var(--text-sub);
+      padding: 5px 12px; border-radius: 16px; font-size: 0.83rem; font-weight: 600; cursor: pointer;
+    }
+    .sub-tab.active { background: #262a31; color: #fff; }
+    body.light .sub-tab.active { background: #e2e8f0; color: #0f172a; }
+
+    /* Thanh Story cuộn ngang */
+    .story-strip {
+      padding: 12px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-panel);
+    }
+    .story-strip::-webkit-scrollbar { height: 5px; }
+    .story-strip::-webkit-scrollbar-thumb { background: #374151; border-radius: 6px; }
+
+    .story-card {
+      width: 102px; height: 164px; border-radius: 10px; border: 1px solid #374151;
+      position: relative; overflow: hidden; flex-shrink: 0; cursor: pointer;
+      background: #14171c; display: flex; flex-direction: column; justify-content: flex-end;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .story-card:hover { transform: translateY(-2px); border-color: var(--orange); }
+    .story-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .story-text-preview {
+      position: absolute; inset: 0; padding: 38px 8px 28px;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      font-size: 0.78rem; font-weight: 600; color: #fff; word-break: break-word;
+    }
+    .story-overlay-grad {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, transparent 45%, rgba(0,0,0,0.82) 100%);
+    }
+    .story-av {
+      position: absolute; top: 7px; left: 7px; width: 32px; height: 32px; border-radius: 50%;
+      border: 2px solid #3b82f6; background: #4f46e5; color: #fff; font-size: 0.78rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; z-index: 2;
+    }
+    .story-av img { width: 100%; height: 100%; object-fit: cover; }
+    .story-reel-ico {
+      position: absolute; top: 7px; right: 7px; width: 22px; height: 22px; border-radius: 50%;
+      background: rgba(0,0,0,0.65); color: #fff; font-size: 0.72rem;
+      display: flex; align-items: center; justify-content: center; z-index: 2;
+    }
+    .story-name {
+      position: relative; z-index: 2; padding: 6px 7px; font-size: 0.76rem; font-weight: 700;
+      color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .add-story-card {
+      align-items: center; justify-content: center; gap: 10px;
+      background: #0d1015; border-color: #2c313a;
+    }
+    body.light .add-story-card { background: #f8fafc; }
+    .add-plus-circle {
+      width: 44px; height: 44px; border-radius: 50%; background: #2563eb; color: #fff;
+      font-size: 1.6rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+    }
+    .add-story-lbl { font-size: 0.8rem; font-weight: 600; color: var(--text-main); }
+
+    /* Bài viết Bảng tin */
+    .feed-post { padding: 13px 12px; border-bottom: 1px solid var(--border); }
+    .feed-post:last-child { border-bottom: none; }
+    .fp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .fp-left { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .fp-author { font-weight: 700; font-size: 0.94rem; color: #f472b6; display: flex; align-items: center; gap: 5px; }
+    .fp-meta { font-size: 0.78rem; color: var(--text-sub); margin-top: 2px; }
+    .fp-text { margin: 12px 0; color: var(--green); font-size: 0.96rem; line-height: 1.5; word-break: break-word; }
+    .fp-actions { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; }
+    .fp-btns { display: flex; gap: 18px; }
+    .fp-act-btn {
+      background: none; border: none; color: var(--text-main); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: 600;
+    }
+    .fp-act-btn:hover { color: var(--orange); }
+  </style>
+</head>
+<body>
+  <div class="wap-container">
+    <div id="wap-header"></div>
+
+    <!-- THANH BẢNG TIN + STORY -->
+    <div class="box">
+      <div class="sec-header"><span>📋 Bảng tin</span></div>
+
+      <div class="feed-top-ctrl">
+        <button class="sq-btn" id="btn-refresh-feed" title="Làm mới bảng tin">↻</button>
+        <div class="pill-group">
+          <button class="pill-tab active" data-sort="featured">Đề xuất</button>
+          <button class="pill-tab" data-sort="latest">Mới nhất</button>
+          <button class="pill-tab" data-sort="following">Theo dõi</button>
+        </div>
+        <button class="sq-btn" id="btn-compose-feed" title="Đăng bài mới">📝</button>
+      </div>
+
+      <div class="sub-filter-bar">
+        <button class="sub-tab active" data-filter="all">Tất cả</button>
+        <button class="sub-tab" data-filter="album">Album</button>
+        <button class="sub-tab" data-filter="video">Video</button>
+        <button class="sub-tab" data-filter="voice">Ghi âm</button>
+        <button class="sub-tab" data-filter="audio">Audio</button>
+      </div>
+
+      <!-- DẢI STORY -->
+      <div class="story-strip" id="story-strip">
+        <div class="story-card add-story-card" id="btn-add-story">
+          <div class="add-plus-circle">+</div>
+          <div class="add-story-lbl">Thêm Story</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DANH SÁCH BÀI VIẾT -->
+    <div class="box" id="feed-list">
+      <div style="padding:26px;text-align:center;color:var(--text-sub);">Đang tải bảng tin...</div>
+    </div>
+
+    <div id="wap-footer"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/common.js"></script>
+  <script>
+    let currentSort = 'featured';
+    let currentFilter = 'all';
+
+    // ===== 1. TẢI & ĐĂNG STORY =====
+    async function loadStories() {
+      const strip = document.getElementById('story-strip');
+      const addCard = document.getElementById('btn-add-story');
+      strip.innerHTML = '';
+      strip.appendChild(addCard);
+
+      try {
+        const res = await fetch('/api/stories', { headers: { Authorization: 'Bearer ' + token } });
+        const data = await res.json();
+        (data.stories || []).forEach(st => {
+          const card = document.createElement('div');
+          card.className = 'story-card';
+
+          if (st.image && (/^https?:\/\//i.test(st.image) || /^data:image\//i.test(st.image))) {
+            const img = document.createElement('img');
+            img.className = 'story-bg-img';
+            img.src = st.image;
+            card.appendChild(img);
+          } else {
+            card.style.background = st.bg || 'linear-gradient(135deg, #4f46e5, #db2777)';
+            const txtPrev = document.createElement('div');
+            txtPrev.className = 'story-text-preview';
+            txtPrev.textContent = st.text || '';
+            card.appendChild(txtPrev);
+          }
+
+          const grad = document.createElement('div'); grad.className = 'story-overlay-grad';
+          const av = document.createElement('div'); av.className = 'story-av';
+          renderAvatarEl(av, st.authorName, st.authorAvatar);
+          const reel = document.createElement('div'); reel.className = 'story-reel-ico'; reel.textContent = '🎞️';
+          const name = document.createElement('div'); name.className = 'story-name'; name.textContent = st.authorName;
+
+          card.append(grad, av, reel, name);
+          card.onclick = () => viewStoryModal(st);
+          strip.appendChild(card);
+        });
+      } catch {}
+    }
+
+    function viewStoryModal(st) {
+      openModal(`🎞️ Story của ${st.authorName}`, (body) => {
+        const wrap = document.createElement('div');
+        wrap.style.textAlign = 'center';
+
+        const meta = document.createElement('div');
+        meta.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:0.84rem;color:#9ca3af;';
+        meta.innerHTML = `<a href="/profile?user=${st.authorId}" style="color:#f59e0b;font-weight:700;text-decoration:none;">👤 Xem trang cá nhân</a><span>🕒 ${timeAgo(st.createdAt)}</span>`;
+        wrap.appendChild(meta);
+
+        if (st.image && (/^https?:\/\//i.test(st.image) || /^data:image\//i.test(st.image))) {
+          const img = document.createElement('img');
+          img.src = st.image;
+          img.style.cssText = 'max-width:100%;max-height:55vh;border-radius:8px;margin-bottom:10px;object-fit:contain;';
+          wrap.appendChild(img);
+        }
+        if (st.text) {
+          const p = document.createElement('div');
+          p.style.cssText = 'padding:12px;border-radius:8px;background:#14171c;color:#f8fafc;font-size:0.96rem;margin-bottom:10px;';
+          p.textContent = st.text;
+          wrap.appendChild(p);
+        }
+
+        if (st.authorId === currentUser.memberId || currentUser.role === 'Admin') {
+          const del = document.createElement('button');
+          del.className = 'p-btn';
+          del.style.color = '#f87171';
+          del.textContent = '🗑️ Xóa Story này';
+          del.onclick = async () => {
+            if (!confirm('Xóa Story này?')) return;
+            await fetch('/api/stories/' + st._id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
+            closeModal();
+            loadStories();
+          };
+          wrap.appendChild(del);
+        }
+        body.appendChild(wrap);
+      });
+    }
+
+    document.getElementById('btn-add-story').onclick = () => {
+      let storyImg = '';
+      function renderStoryForm() {
+        openModal('➕ Thêm Story mới (Hiển thị 24 giờ)', (body) => {
+          body.innerHTML = `
+            <input class="m-input" id="st-text" maxlength="150" placeholder="Viết dòng cảm xúc ngắn cho Story..." />
+            <div style="margin-bottom:10px;">
+              <button type="button" class="p-btn" id="st-pick-img">🖼️ Chọn ảnh từ máy / Chụp ảnh</button>
+            </div>
+            <div class="img-preview-box" id="st-prev" style="display:${storyImg ? 'block' : 'none'};">
+              <img src="${storyImg}" />
+            </div>
+            <button class="m-btn" id="st-post" style="width:100%;">Đăng Story ngay</button>
+          `;
+          document.getElementById('st-pick-img').onclick = () => {
+            openImagePickerModal({
+              title: '📸 Chọn ảnh cho Story', maxW: 720, maxH: 1080,
+              onConfirm: (imgData) => { storyImg = imgData; renderStoryForm(); }
+            });
+          };
+          document.getElementById('st-post').onclick = async () => {
+            const text = document.getElementById('st-text').value.trim();
+            if (!text && !storyImg) return alert('Hãy nhập chữ hoặc chọn 1 tấm ảnh cho Story!');
+            const res = await fetch('/api/stories', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+              body: JSON.stringify({ text, image: storyImg })
+            });
+            const d = await res.json();
+            if (!res.ok) return alert(d.error || 'Lỗi đăng Story');
+            closeModal();
+            loadStories();
+          };
+        });
+      }
+      renderStoryForm();
+    };
+
+    // ===== 2. TẢI & ĐĂNG BÀI BẢNG TIN =====
+    async function loadFeed() {
+      const listEl = document.getElementById('feed-list');
+      listEl.innerHTML = '<div style="padding:26px;text-align:center;color:var(--text-sub);">Đang tải bảng tin...</div>';
+      try {
+        const res = await fetch(`/api/feed?sort=${currentSort}&filter=${currentFilter}`, {
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        const data = await res.json();
+        const posts = data.posts || [];
+        listEl.innerHTML = '';
+
+        if (!posts.length) {
+          const msg = currentSort === 'following'
+            ? 'Bạn chưa theo dõi ai hoặc họ chưa có bài viết mới.'
+            : (currentFilter === 'video' || currentFilter === 'voice' || currentFilter === 'audio')
+              ? 'Chưa có bài viết nào ở mục này.'
+              : 'Chưa có bài viết nào trên Bảng tin. Hãy bấm nút 📝 góc trên để đăng bài đầu tiên!';
+          listEl.innerHTML = `<div style="padding:32px 16px;text-align:center;color:var(--text-sub);">${msg}</div>`;
+          return;
+        }
+
+        posts.forEach(p => {
+          const box = document.createElement('div'); box.className = 'feed-post';
+          const head = document.createElement('div'); head.className = 'fp-head';
+
+          const left = document.createElement('a');
+          left.className = 'fp-left';
+          left.href = '/profile?user=' + p.authorId;
+
+          const av = document.createElement('div'); av.className = 'msg-avatar';
+          renderAvatarEl(av, p.authorName, p.authorAvatar);
+
+          const metaWrap = document.createElement('div');
+          const authorRow = document.createElement('div'); authorRow.className = 'fp-author';
+          authorRow.textContent = `${genderIcon(p.authorGender)} ${p.authorName}`;
+          const subRow = document.createElement('div'); subRow.className = 'fp-meta';
+          subRow.textContent = `🕒 ${timeAgo(p.createdAt)} · 🌐 Công khai`;
+          metaWrap.append(authorRow, subRow);
+          left.append(av, metaWrap);
+          head.appendChild(left);
+
+          if (p.authorId === currentUser.memberId || currentUser.role === 'Admin') {
+            const delBtn = document.createElement('button');
+            delBtn.style.cssText = 'background:none;border:none;color:var(--text-sub);font-size:1.1rem;cursor:pointer;';
+            delBtn.textContent = '⋮';
+            delBtn.title = 'Xóa bài viết';
+            delBtn.onclick = async () => {
+              if (!confirm('Xóa bài viết này khỏi Bảng tin?')) return;
+              await fetch('/api/wall/post/' + p._id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
+              loadFeed();
+            };
+            head.appendChild(delBtn);
+          }
+
+          box.appendChild(head);
+
+          if (p.text) {
+            const txt = document.createElement('div'); txt.className = 'fp-text'; txt.textContent = p.text;
+            box.appendChild(txt);
+          }
+          if (p.image && (/^https?:\/\//i.test(p.image) || /^data:image\//i.test(p.image))) {
+            const img = document.createElement('img'); img.className = 'msg-image'; img.src = p.image;
+            img.onclick = () => openModal('🖼️ Xem ảnh', (b) => {
+              const full = document.createElement('img'); full.src = p.image;
+              full.style.cssText = 'width:100%;max-height:70vh;object-fit:contain;border-radius:6px;';
+              b.appendChild(full);
+            });
+            box.appendChild(img);
+          }
+
+          const acts = document.createElement('div'); acts.className = 'fp-actions';
+          const btns = document.createElement('div'); btns.className = 'fp-btns';
+
+          const likeBtn = document.createElement('button'); likeBtn.className = 'fp-act-btn';
+          const liked = (p.likes || []).includes(currentUser.memberId);
+          likeBtn.textContent = `${liked ? '❤️' : '🤍'} ${(p.likes || []).length}`;
+          likeBtn.onclick = async () => {
+            const r = await fetch(`/api/wall/post/${p._id}/like`, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+            const d = await r.json();
+            if (r.ok) {
+              p.likes = d.likes;
+              likeBtn.textContent = `${d.likes.includes(currentUser.memberId) ? '❤️' : '🤍'} ${d.likes.length}`;
+            }
+          };
+
+          const cmtBtn = document.createElement('button'); cmtBtn.className = 'fp-act-btn';
+          cmtBtn.textContent = `💬 ${(p.comments || []).length}`;
+          cmtBtn.onclick = () => openCommentModal(p, cmtBtn);
+
+          btns.append(likeBtn, cmtBtn);
+          acts.appendChild(btns);
+
+          if ((p.likes || []).length > 0) {
+            const heartBadge = document.createElement('span');
+            heartBadge.style.fontSize = '0.9rem';
+            heartBadge.textContent = '💖';
+            acts.appendChild(heartBadge);
+          }
+
+          box.appendChild(acts);
+          listEl.appendChild(box);
+        });
+      } catch {
+        listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--red);">Lỗi tải bảng tin!</div>';
+      }
+    }
+
+    function openCommentModal(post, cmtBtn) {
+      openModal(`💬 Bình luận (${(post.comments || []).length})`, (body) => {
+        const list = document.createElement('div');
+        list.style.cssText = 'max-height:240px;overflow-y:auto;margin-bottom:12px;';
+        function renderCmts() {
+          list.innerHTML = '';
+          if (!post.comments || !post.comments.length) {
+            list.innerHTML = '<div style="color:#9ca3af;padding:10px 0;">Chưa có bình luận nào.</div>';
+            return;
+          }
+          post.comments.forEach(c => {
+            const row = document.createElement('div'); row.className = 'list-row'; row.style.flexDirection = 'column'; row.style.alignItems = 'flex-start';
+            const top = document.createElement('div'); top.style.cssText = 'font-weight:700;font-size:0.84rem;color:#f59e0b;';
+            top.textContent = `${genderIcon(c.authorGender)} ${c.authorName} · ${timeAgo(c.createdAt)}`;
+            const txt = document.createElement('div'); txt.style.color = '#e5e7eb'; txt.textContent = c.text;
+            row.append(top, txt); list.appendChild(row);
+          });
+        }
+        renderCmts();
+
+        const form = document.createElement('form'); form.style.cssText = 'display:flex;gap:8px;';
+        const inp = document.createElement('input'); inp.className = 'm-input'; inp.style.margin = '0'; inp.placeholder = 'Viết bình luận...'; inp.required = true;
+        const btn = document.createElement('button'); btn.className = 'm-btn'; btn.textContent = 'Gửi';
+        form.append(inp, btn);
+        form.onsubmit = async (e) => {
+          e.preventDefault();
+          const text = inp.value.trim();
+          if (!text) return;
+          inp.value = '';
+          const r = await fetch(`/api/wall/post/${post._id}/comment`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+            body: JSON.stringify({ text })
+          });
+          const d = await r.json();
+          if (r.ok) {
+            post.comments = d.comments;
+            cmtBtn.textContent = `💬 ${d.comments.length}`;
+            document.getElementById('modal-title').textContent = `💬 Bình luận (${d.comments.length})`;
+            renderCmts();
+          }
+        };
+        body.append(list, form);
+      });
+    }
+
+    document.getElementById('btn-compose-feed').onclick = () => {
+      let postImg = '';
+      function renderCompose() {
+        openModal('📝 Đăng bài lên Bảng tin', (body) => {
+          body.innerHTML = `
+            <textarea class="m-input" id="fd-text" style="min-height:90px;resize:vertical;" placeholder="Chia sẻ cảm nghĩ của bạn hôm nay..."></textarea>
+            <div style="margin-bottom:10px;">
+              <button type="button" class="p-btn" id="fd-pick-img">🖼️ Đính kèm ảnh / Chụp ảnh</button>
+            </div>
+            <div class="img-preview-box" style="display:${postImg ? 'block' : 'none'};"><img src="${postImg}" /></div>
+            <button class="m-btn" id="fd-submit" style="width:100%;">Đăng bài ngay</button>
+          `;
+          document.getElementById('fd-pick-img').onclick = () => {
+            openImagePickerModal({
+              title: '🖼️ Chọn ảnh đăng Bảng tin', maxW: 800, maxH: 800,
+              onConfirm: (imgData) => { postImg = imgData; renderCompose(); }
+            });
+          };
+          document.getElementById('fd-submit').onclick = async () => {
+            const text = document.getElementById('fd-text').value.trim();
+            const r = await fetch('/api/wall/' + currentUser.memberId, {
+              method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+              body: JSON.stringify({ text, image: postImg })
+            });
+            const d = await r.json();
+            if (!r.ok) return alert(d.error);
+            closeModal();
+            currentSort = 'latest';
+            document.querySelectorAll('.pill-tab').forEach(t => t.classList.toggle('active', t.dataset.sort === 'latest'));
+            loadFeed();
+          };
+        });
+      }
+      renderCompose();
+    };
+
+    document.querySelectorAll('.pill-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.pill-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentSort = tab.dataset.sort;
+        loadFeed();
+      });
+    });
+
+    document.querySelectorAll('.sub-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentFilter = tab.dataset.filter;
+        loadFeed();
+      });
+    });
+
+    document.getElementById('btn-refresh-feed').onclick = () => { loadStories(); loadFeed(); };
+
+    initWapPage({
+      activeTab: 'feed',
+      locationName: 'Bảng tin',
+      onReady: () => {
+        loadStories();
+        loadFeed();
+      }
+    });
+  </script>
+</body>
+</html>

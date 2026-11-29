@@ -199,7 +199,7 @@ function renderSharedLayout(activeTab) {
         <div class="banner">
           <a href="/home" class="site-logo">PRINCESS</a>
           <div class="site-slogan">
-            <span class="c-pink">Wap</span> <span class="c-green">chát</span> -
+            <span class="c-pink">Wap</span> <span class="c-green">chat</span> -
             <span class="c-blue">Kết</span> <span class="c-orange">bạn</span> -
             <span class="c-pink">Giải</span> <span class="c-cyan">trí</span>
           </div>
@@ -236,7 +236,7 @@ function renderSharedLayout(activeTab) {
               <div class="user-currency">
                 <span class="gold-val">🥇 <span id="my-gold">0</span></span>
                 <span class="xu-val">🪙 <span id="my-xu">10.000</span></span>
-                <span style="color:#94a3b8;cursor:pointer;" onclick="event.preventDefault();openInfoModal('Kiếm Xu miễn phí','Mỗi lần nhắn tin trong Phòng chát sẽ tự động được thưởng +100 Xu và +1 điểm C.top!')">+</span>
+                <span style="color:#94a3b8;cursor:pointer;" onclick="event.preventDefault();openInfoModal('Kiếm Xu miễn phí','Mỗi lần nhắn tin trong Phòng chat sẽ tự động được thưởng +100 Xu và +1 điểm C.top!')">+</span>
               </div>
             </div>
           </a>
@@ -252,7 +252,7 @@ function renderSharedLayout(activeTab) {
       <div class="box">
         <div class="footer-links">
           <a href="/home">🏠 Home</a><span>·</span>
-          <a onclick="openInfoModal('Điều khoản sử dụng','Vui lòng giao lưu lịch sự, văn minh và tôn trọng mọi thành viên trong phòng chát.')">Điều khoản</a><span>·</span>
+          <a onclick="openInfoModal('Điều khoản sử dụng','Vui lòng giao lưu lịch sự, văn minh và tôn trọng mọi thành viên trong phòng chat.')">Điều khoản</a><span>·</span>
           <a onclick="openInfoModal('Quyền riêng tư','Mật khẩu của bạn được mã hóa an toàn. Không chia sẻ mật khẩu cho bất kỳ ai.')">Riêng tư</a><span>·</span>
           <a onclick="openInfoModal('Liên hệ Admin','Mọi thắc mắc hoặc góp ý vui lòng nhắn tin cho Admin (ID: 1).')">Liên hệ</a><span>·</span>
           <a id="btn-logout" style="color:var(--red);">Thoát</a>
@@ -260,7 +260,7 @@ function renderSharedLayout(activeTab) {
         <div class="footer-info">
           <div>
             <div>Copyright © 2026 - Princess</div>
-            <div>Chát kết bạn, Giải trí, Hẹn hò</div>
+            <div>Chat kết bạn, Giải trí, Hẹn hò</div>
             <div>Giao diện:
               <select class="theme-select" id="theme-select">
                 <option value="dark">Dark</option>

@@ -846,13 +846,96 @@ app.delete('/api/admin/messages-room/:room', requireAdmin, async (req, res) => {
     res.json({ message: `Đã dọn sạch ${result.deletedCount} tin nhắn trong phòng ${room}.` });
   } catch { res.status(500).json({ error: 'Lỗi dọn phòng.' }); }
 });
+// ===== STORY & BẢNG TIN (NEWSFEED) =====
+const storySchema = new mongoose.Schema({
+  authorId: { type: Number, required: true },
+  authorName: { type: String, required: true },
+  authorAvatar: { type: String, default: '' },
+  image: { type: String, default: '' },
+  text: { type: String, default: '' },
+  bg: { type: String, default: 'linear-gradient(135deg, #4f46e5, #db2777)' },
+  createdAt: { type: Date, default: Date.now }
+});
+const Story = mongoose.model('Story', storySchema);
 
+const STORY_BGS = [
+  'linear-gradient(135deg, #4f46e5, #db2777)',
+  'linear-gradient(135deg, #059669, #0284c7)',
+  'linear-gradient(135deg, #d97706, #dc2626)',
+  'linear-gradient(135deg, #7c3aed, #2563eb)'
+];
+
+app.get('/api/stories', async (req, res) => {
+  if (!getAuthUser(req)) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  try {
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const stories = await Story.find({ createdAt: { $gte: since } }).sort({ createdAt: -1 }).limit(20).lean();
+    res.json({ stories });
+  } catch { res.status(500).json({ error: 'Lỗi tải Story.' }); }
+});
+
+app.post('/api/stories', async (req, res) => {
+  const payload = getAuthUser(req);
+  if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  const text = String(req.body.text || '').trim().slice(0, 150);
+  const image = String(req.body.image || '').trim();
+  if (!isValidImageStr(image)) return res.status(400).json({ error: 'Ảnh Story không hợp lệ hoặc quá lớn.' });
+  if (!text && !image) return res.status(400).json({ error: 'Hãy nhập chữ hoặc chọn ảnh!' });
+  try {
+    const author = await User.findOne({ memberId: payload.memberId }).lean();
+    if (!author) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
+    const bg = STORY_BGS[Math.floor(Math.random() * STORY_BGS.length)];
+    const story = await Story.create({
+      authorId: author.memberId, authorName: author.nickname || author.username,
+      authorAvatar: author.avatar || '', image, text, bg
+    });
+    res.json({ story });
+  } catch { res.status(500).json({ error: 'Lỗi đăng Story.' }); }
+});
+
+app.delete('/api/stories/:id', async (req, res) => {
+  const payload = getAuthUser(req);
+  if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  try {
+    const [st, me] = await Promise.all([Story.findById(req.params.id), User.findOne({ memberId: payload.memberId }).lean()]);
+    if (!st) return res.status(404).json({ error: 'Story không tồn tại.' });
+    const isAdmin = me && String(me.role).toLowerCase() === 'admin';
+    if (st.authorId !== payload.memberId && !isAdmin) return res.status(403).json({ error: 'Không có quyền xóa.' });
+    await Story.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Đã xóa Story.' });
+  } catch { res.status(500).json({ error: 'Lỗi xóa Story.' }); }
+});
+
+app.get('/api/feed', async (req, res) => {
+  const payload = getAuthUser(req);
+  if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  const sort = String(req.query.sort || 'featured');
+  const filter = String(req.query.filter || 'all');
+  if (filter === 'video' || filter === 'voice' || filter === 'audio') {
+    return res.json({ posts: [] });
+  }
+  try {
+    const query = {};
+    if (filter === 'album') query.image = { $ne: '' };
+    if (sort === 'following') {
+      const me = await User.findOne({ memberId: payload.memberId }).lean();
+      query.authorId = { $in: [...(me?.following || []), payload.memberId] };
+    }
+    let posts = await WallPost.find(query).sort({ createdAt: -1 }).limit(40).lean();
+    if (sort === 'featured') {
+      posts.sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0) || new Date(b.createdAt) - new Date(a.createdAt));
+    }
+    res.json({ posts });
+  } catch { res.status(500).json({ error: 'Lỗi tải bảng tin.' }); }
+});
 // Điều hướng các file
 app.get('/common.css', (req, res) => res.sendFile(path.join(__dirname, 'common.css')));
 app.get('/common.js', (req, res) => res.sendFile(path.join(__dirname, 'common.js')));
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'login.html')));
 app.get('/login', (req, res) => res.sendFile(path.join(__dirname, 'login.html')));
 app.get('/home', (req, res) => res.sendFile(path.join(__dirname, 'home.html')));
+app.get('/feed', (req, res) => res.sendFile(path.join(__dirname, 'feed.html')));
+app.get('/users/feed', (req, res) => res.sendFile(path.join(__dirname, 'feed.html')));
 app.get('/online', (req, res) => res.sendFile(path.join(__dirname, 'online.html')));
 app.get('/notifications', (req, res) => res.sendFile(path.join(__dirname, 'notifications.html')));
 app.get('/mail', (req, res) => res.sendFile(path.join(__dirname, 'mail.html')));
