@@ -6,9 +6,54 @@
   <title>PRINCESS - Hồ sơ cá nhân</title>
   <link rel="stylesheet" href="/common.css">
   <style>
-    .cover-wrap { position: relative; height: 185px; background: linear-gradient(135deg, #1f2937 0%, #312e81 50%, #4c1d95 100%); overflow: hidden; }
-    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; }
-    .cover-actions { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+    /* Khung ảnh bìa ngang + bóng mờ từ trên xuống dưới kiểu TikTok */
+    .cover-wrap {
+      position: relative;
+      height: 215px;
+      background: linear-gradient(135deg, #1f2937 0%, #312e81 50%, #4c1d95 100%);
+      overflow: hidden;
+    }
+    .cover-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.52) 0%,
+        rgba(0, 0, 0, 0.08) 32%,
+        rgba(0, 0, 0, 0.14) 64%,
+        rgba(4, 5, 6, 0.92) 100%
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+    .cover-blur {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(18px) brightness(0.6);
+      transform: scale(1.12);
+      z-index: 0;
+    }
+    .cover-main {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      z-index: 1;
+      display: block;
+    }
+    .cover-actions {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 3;
+    }
     .cam-btn {
       width: 32px; height: 32px; border-radius: 6px; border: 1px solid #4b5563;
       background: rgba(15, 23, 42, 0.88); color: #fff; cursor: pointer; font-size: 0.9rem;
@@ -16,7 +61,7 @@
     }
     .cam-btn:hover { border-color: var(--orange); }
 
-    .profile-head-row { padding: 0 14px 12px; position: relative; }
+    .profile-head-row { padding: 0 14px 12px; position: relative; z-index: 4; }
     .profile-av-row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: -36px; margin-bottom: 10px; }
     .profile-av-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
     .profile-avatar {
@@ -64,7 +109,7 @@
     }
     .wp-act-btn:hover { color: var(--orange); }
 
-    @media (max-width: 580px) { .cover-wrap { height: 145px; } }
+    @media (max-width: 580px) { .cover-wrap { height: 155px; } }
   </style>
 </head>
 <body>
@@ -79,7 +124,8 @@
       </div>
 
       <div class="cover-wrap">
-        <img id="p-cover-img" class="hidden" alt="Ảnh bìa" />
+        <img id="p-cover-blur" class="cover-blur hidden" alt="" />
+        <img id="p-cover-img" class="cover-main hidden" alt="Ảnh bìa" />
         <div class="cover-actions hidden" id="p-cover-actions">
           <button class="cam-btn" id="p-edit-cover" title="Tải ảnh bìa / Chụp ảnh">📷</button>
           <button class="cam-btn" id="p-del-cover" title="Xóa ảnh bìa">🗑️</button>
@@ -116,7 +162,7 @@
         <div class="profile-bio" id="p-bio">Chúc mọi người online vui vẻ!</div>
 
         <div class="profile-btn-row hidden" id="p-own-actions">
-          <button class="p-btn" onclick="openSettingsModal()">⚙️ Cài đặt</button>
+          <a class="p-btn" href="/profile/settings" style="text-decoration:none;">⚙️ Cài đặt</a>
           <a class="p-btn" href="/profile/edit" style="text-decoration:none;">✏️ Chỉnh sửa</a>
         </div>
 
@@ -244,26 +290,10 @@
     function openUploadCover() {
       openImagePickerModal({
         title: '📷 Đổi Ảnh bìa (Cover)',
-        maxW: 960,
-        maxH: 480,
+        maxW: 1080,
+        maxH: 720,
         currentUrl: currentUser.cover || '',
         onConfirm: (imgData) => saveProfilePatch({ cover: imgData })
-      });
-    }
-
-    function openSettingsModal() {
-      openModal('⚙️ Cài đặt nhanh', (body) => {
-        body.innerHTML = `
-          <div style="display:flex; flex-direction:column; gap:10px;">
-            <a href="/profile/edit" class="m-btn" style="text-align:center;text-decoration:none;">✏️ Sửa thông tin, Sinh nhật, Tỉnh thành</a>
-            <button class="p-btn" id="s-av" style="justify-content:center;">📷 Tải ảnh Avatar mới</button>
-            <button class="p-btn" id="s-cv" style="justify-content:center;">🖼️ Tải ảnh Bìa mới</button>
-            <button class="p-btn" id="s-mood" style="justify-content:center;">💭 Đổi tâm trạng</button>
-          </div>
-        `;
-        document.getElementById('s-av').onclick = openUploadAvatar;
-        document.getElementById('s-cv').onclick = openUploadCover;
-        document.getElementById('s-mood').onclick = openMoodModal;
       });
     }
 
@@ -337,7 +367,6 @@
       }
     }
 
-    // ===== TƯỜNG NHÀ =====
     async function loadWall(ownerId) {
       const wallEl = document.getElementById('wall-list');
       try {
@@ -580,8 +609,16 @@
       onBadge.textContent = (isMe || u.isOnline) ? 'ON' : 'OFF';
 
       const coverImg = document.getElementById('p-cover-img');
-      if (u.cover) { coverImg.src = u.cover; coverImg.classList.remove('hidden'); }
-      else coverImg.classList.add('hidden');
+      const coverBlur = document.getElementById('p-cover-blur');
+      if (u.cover) {
+        coverImg.src = u.cover;
+        coverBlur.src = u.cover;
+        coverImg.classList.remove('hidden');
+        coverBlur.classList.remove('hidden');
+      } else {
+        coverImg.classList.add('hidden');
+        coverBlur.classList.add('hidden');
+      }
       renderAvatarEl(document.getElementById('p-avatar'), u.username, u.avatar);
 
       document.getElementById('p-cover-actions').classList.toggle('hidden', !isMe);
@@ -598,7 +635,6 @@
       document.getElementById('p-friend-cnt').textContent = (u.friends || []).length;
       renderGifts(u.gifts || []);
 
-      // Hộp Thông tin chi tiết
       const mEl = document.getElementById('info-marriage');
       const spBtn = document.getElementById('btn-view-spouse');
       if (u.spouseId) {
