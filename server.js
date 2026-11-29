@@ -9,12 +9,16 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-// 1. Kết nối tới MongoDB Atlas
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('✅ Đã kết nối MongoDB thành công!'))
-  .catch((err) => console.error('❌ Lỗi kết nối MongoDB:', err.message));
+// 1. Kết nối MongoDB Atlas
+if (!process.env.MONGO_URI) {
+  console.error('❌ CHƯA CÓ MONGO_URI! Kiểm tra lại file .env (trên máy) hoặc mục Environment (trên Render).');
+} else {
+  mongoose.connect(process.env.MONGO_URI)
+    .then(() => console.log('✅ Đã kết nối MongoDB thành công!'))
+    .catch((err) => console.error('❌ Lỗi kết nối MongoDB:', err.message));
+}
 
-// 2. Tạo khuôn mẫu lưu tin nhắn trong Database
+// 2. Cấu trúc lưu tin nhắn
 const messageSchema = new mongoose.Schema({
   user: { type: String, required: true },
   text: { type: String, required: true },
@@ -34,18 +38,20 @@ io.on('connection', async (socket) => {
   io.emit('online count', onlineCount);
   console.log(`Có người vào (${socket.id}) | Đang online: ${onlineCount}`);
 
-  // Gửi 50 tin nhắn cũ nhất từ Database cho người mới vào
-  try {
-    const recentMessages = await Message.find()
-      .sort({ createdAt: -1 })
-      .limit(50)
-      .lean();
-    socket.emit('chat history', recentMessages.reverse());
-  } catch (err) {
-    console.error('Lỗi tải lịch sử tin nhắn:', err.message);
+  // Tải 50 tin nhắn cũ nhất cho người mới vào
+  if (process.env.MONGO_URI) {
+    try {
+      const recentMessages = await Message.find()
+        .sort({ createdAt: -1 })
+        .limit(50)
+        .lean();
+      socket.emit('chat history', recentMessages.reverse());
+    } catch (err) {
+      console.error('Lỗi tải lịch sử tin nhắn:', err.message);
+    }
   }
 
-  // Khi có tin nhắn mới -> Lưu vào MongoDB -> Phát cho mọi người
+  // Nhận tin nhắn mới -> Lưu vào Database -> Phát cho mọi người
   socket.on('chat message', async (data) => {
     const user = String(data.user || '').trim();
     const text = String(data.text || '').trim();
@@ -57,20 +63,23 @@ io.on('connection', async (socket) => {
       timeZone: 'Asia/Ho_Chi_Minh'
     });
 
-    try {
-      const saved = await Message.create({ user, text, time });
-      io.emit('chat message', {
-        senderId: socket.id,
-        user: saved.user,
-        text: saved.text,
-        time: saved.time
-      });
-    } catch (err) {
-      console.error('Lỗi lưu tin nhắn:', err.message);
+    if (process.env.MONGO_URI) {
+      try {
+        await Message.create({ user, text, time });
+      } catch (err) {
+        console.error('Lỗi lưu tin nhắn:', err.message);
+      }
     }
+
+    io.emit('chat message', {
+      senderId: socket.id,
+      user,
+      text,
+      time
+    });
   });
 
-  // Sự kiện hiển thị "Đang nhập..."
+  // Sự kiện "Đang nhập..."
   socket.on('typing', (username) => {
     socket.broadcast.emit('user typing', username);
   });

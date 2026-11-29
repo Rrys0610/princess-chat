@@ -17,10 +17,28 @@
     header {
       background: #0084ff;
       color: white;
-      padding: 15px 20px;
-      font-size: 1.2rem;
-      font-weight: bold;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .title { font-size: 1.15rem; font-weight: bold; }
+    .online-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      background: #4ade80;
+      border-radius: 50%;
+      display: inline-block;
     }
     #messages {
       list-style: none;
@@ -63,6 +81,14 @@
       text-align: right;
       margin-top: 4px;
     }
+    #typing-indicator {
+      padding: 4px 20px;
+      font-size: 0.8rem;
+      color: #555;
+      font-style: italic;
+      min-height: 24px;
+      background: #f5f5f5;
+    }
     #form {
       display: flex;
       gap: 8px;
@@ -71,7 +97,7 @@
       border-top: 1px solid #ddd;
     }
     #username {
-      width: 130px;
+      width: 125px;
       padding: 10px;
       border: 1px solid #ccc;
       border-radius: 20px;
@@ -84,9 +110,7 @@
       border-radius: 20px;
       outline: none;
     }
-    #username:focus, #input:focus {
-      border-color: #0084ff;
-    }
+    #username:focus, #input:focus { border-color: #0084ff; }
     button {
       padding: 10px 20px;
       background: #0084ff;
@@ -100,8 +124,17 @@
   </style>
 </head>
 <body>
-  <header>💬 Phòng Chat Thời Gian Thực</header>
+  <header>
+    <div class="title">💬 Princess Chat</div>
+    <div class="online-badge">
+      <span class="dot"></span>
+      <span id="online-count">0 người đang online</span>
+    </div>
+  </header>
+
   <ul id="messages"></ul>
+  <div id="typing-indicator"></div>
+
   <form id="form">
     <input id="username" placeholder="Tên của bạn..." required />
     <input id="input" autocomplete="off" placeholder="Nhập tin nhắn..." required />
@@ -115,24 +148,30 @@
     const usernameInput = document.getElementById('username');
     const input = document.getElementById('input');
     const messages = document.getElementById('messages');
+    const onlineCountEl = document.getElementById('online-count');
+    const typingEl = document.getElementById('typing-indicator');
 
-    // Gửi tin nhắn lên Server
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const user = usernameInput.value.trim();
-      const text = input.value.trim();
-      if (user && text) {
-        socket.emit('chat message', { user, text });
-        input.value = '';
+    // Nhớ tên người dùng sau khi F5
+    const savedName = localStorage.getItem('chat_username');
+    if (savedName) usernameInput.value = savedName;
+
+    usernameInput.addEventListener('input', () => {
+      localStorage.setItem('chat_username', usernameInput.value.trim());
+    });
+
+    // Gõ tên xong bấm Enter sẽ tự nhảy con trỏ sang ô nhập tin nhắn
+    usernameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
         input.focus();
       }
     });
 
-    // Nhận tin nhắn từ Server gửi về
-    socket.on('chat message', (data) => {
+    function renderMessage(data) {
       const li = document.createElement('li');
-      // Phân biệt tin nhắn của mình (bên phải, màu xanh) và người khác (bên trái, màu trắng)
-      li.className = 'msg ' + (data.id === socket.id ? 'me' : 'other');
+      const myName = usernameInput.value.trim();
+      const isMe = (data.senderId && data.senderId === socket.id) || (myName && data.user === myName);
+      li.className = 'msg ' + (isMe ? 'me' : 'other');
 
       const userDiv = document.createElement('div');
       userDiv.className = 'msg-user';
@@ -151,6 +190,50 @@
 
       messages.appendChild(li);
       messages.scrollTop = messages.scrollHeight;
+    }
+
+    socket.on('chat history', (history) => {
+      messages.innerHTML = '';
+      history.forEach(renderMessage);
+    });
+
+    socket.on('chat message', (data) => {
+      renderMessage(data);
+    });
+
+    socket.on('online count', (count) => {
+      onlineCountEl.textContent = count + ' người đang online';
+    });
+
+    let typingTimeout;
+    input.addEventListener('input', () => {
+      const user = usernameInput.value.trim() || 'Ai đó';
+      socket.emit('typing', user);
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => {
+        socket.emit('stop typing');
+      }, 1500);
+    });
+
+    socket.on('user typing', (username) => {
+      typingEl.textContent = username + ' đang nhập...';
+    });
+
+    socket.on('user stop typing', () => {
+      typingEl.textContent = '';
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = usernameInput.value.trim();
+      const text = input.value.trim();
+      if (user && text) {
+        localStorage.setItem('chat_username', user);
+        socket.emit('chat message', { user, text });
+        socket.emit('stop typing');
+        input.value = '';
+        input.focus();
+      }
     });
   </script>
 </body>
