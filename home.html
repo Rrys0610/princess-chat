@@ -95,14 +95,14 @@
   <div class="wap-container">
     <div id="wap-header"></div>
 
-    <!-- 4 PHÒNG CHÁT -->
+    <!-- 4 PHÒNG chat -->
     <div class="box">
-      <div class="sec-header"><span>🏢 Phòng chát</span></div>
+      <div class="sec-header"><span>🏢 Phòng chat</span></div>
       <div class="rooms-grid">
         <div class="room-card" data-room="Bữa tiệc"><div class="room-ico">🏠</div><div class="room-name">Bữa tiệc</div><div class="room-count">👤 <span id="cnt-Bữa tiệc">0</span></div></div>
         <div class="room-card" data-room="Trò chơi"><div class="room-ico">🎮</div><div class="room-name">Trò chơi</div><div class="room-count">👤 <span id="cnt-Trò chơi">0</span></div></div>
         <div class="room-card" data-room="Giao lưu"><div class="room-ico">💬</div><div class="room-name">Giao lưu</div><div class="room-count">👤 <span id="cnt-Giao lưu">0</span></div></div>
-        <div class="room-card active" data-room="Chát room"><div class="room-ico">💬</div><div class="room-name">Chát room</div><div class="room-count">👤 <span id="cnt-Chát room">1</span></div></div>
+        <div class="room-card active" data-room="chat room"><div class="room-ico">💬</div><div class="room-name">chat room</div><div class="room-count">👤 <span id="cnt-chat room">1</span></div></div>
       </div>
     </div>
 
@@ -152,11 +152,11 @@
       <div class="compose-box">
         <div class="compose-label">
           <span>Nội dung:</span>
-          <span class="active-room-tag" id="current-room-label">Phòng: Chát room</span>
+          <span class="active-room-tag" id="current-room-label">Phòng: chat room</span>
         </div>
         <form id="chat-form">
           <div class="textarea-wrap">
-            <textarea id="chat-input" placeholder="Nhập nội dung chát tại đây..."></textarea>
+            <textarea id="chat-input" placeholder="Nhập nội dung chat tại đây..."></textarea>
             <button type="button" class="clear-btn" id="btn-clear-input" title="Xóa nội dung">🗑️</button>
           </div>
           <div class="compose-actions">
@@ -187,7 +187,7 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/common.js"></script>
   <script>
-    let currentRoom = 'Chát room';
+    let currentRoom = 'chat room';
     let currentPage = 1;
     let totalPages = 1;
     let totalOnlineCount = 1;
@@ -480,7 +480,7 @@
     };
 
     async function openLeaderboard() {
-      openModal('📊 Bảng xếp hạng Top Chát', async (body) => {
+      openModal('📊 Bảng xếp hạng Top chat', async (body) => {
         body.textContent = 'Đang tải...';
         const res = await fetch('/api/leaderboard', { headers: { Authorization: 'Bearer ' + token } });
         const data = await res.json();
