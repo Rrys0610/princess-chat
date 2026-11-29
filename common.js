@@ -39,7 +39,7 @@ function updateBadge(id, count) {
 
 function updateMyBar() {
   if (!currentUser) return;
-  document.getElementById('my-username').textContent = currentUser.username;
+  document.getElementById('my-username').textContent = currentUser.nickname || currentUser.username;
   document.getElementById('my-gender-ico').textContent = genderIcon(currentUser.gender);
   document.getElementById('my-xu').textContent = fmt(currentUser.xu);
   document.getElementById('my-gold').textContent = fmt(currentUser.gold);
@@ -70,7 +70,6 @@ function openInfoModal(title, text) {
   });
 }
 
-// Nén ảnh tải từ máy / camera để lưu nhanh và nhẹ
 function compressImageFile(file, maxW = 800, maxH = 800) {
   return new Promise((resolve, reject) => {
     if (!file || !file.type.startsWith('image/')) {
@@ -94,9 +93,7 @@ function compressImageFile(file, maxW = 800, maxH = 800) {
       ctx.drawImage(img, 0, 0, w, h);
 
       let dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-      if (dataUrl.length > 350000) {
-        dataUrl = canvas.toDataURL('image/jpeg', 0.6);
-      }
+      if (dataUrl.length > 350000) dataUrl = canvas.toDataURL('image/jpeg', 0.6);
       if (dataUrl.length > 440000) {
         reject(new Error('Ảnh quá lớn, vui lòng chọn ảnh khác nhẹ hơn.'));
         return;
@@ -111,7 +108,6 @@ function compressImageFile(file, maxW = 800, maxH = 800) {
   });
 }
 
-// Hộp thoại tải ảnh dùng chung (Chọn từ máy / Chụp ảnh / Dán link)
 function openImagePickerModal({ title = '📷 Tải ảnh lên', maxW = 800, maxH = 800, currentUrl = '', showCaption = false, onConfirm }) {
   let chosenImage = currentUrl || '';
   openModal(title, (body) => {
@@ -148,9 +144,7 @@ function openImagePickerModal({ title = '📷 Tải ảnh lên', maxW = 800, max
       }
     }
 
-    if (chosenImage && /^https?:\/\//i.test(chosenImage)) {
-      urlInput.value = chosenImage;
-    }
+    if (chosenImage && /^https?:\/\//i.test(chosenImage)) urlInput.value = chosenImage;
     showPreview(chosenImage);
 
     async function handleFileSelect(e) {
@@ -176,10 +170,7 @@ function openImagePickerModal({ title = '📷 Tải ảnh lên', maxW = 800, max
     });
 
     document.getElementById('pick-ok').onclick = () => {
-      if (!chosenImage) {
-        errEl.textContent = 'Vui lòng chọn ảnh từ máy, chụp ảnh hoặc dán link!';
-        return;
-      }
+      if (!chosenImage) { errEl.textContent = 'Vui lòng chọn ảnh từ máy, chụp ảnh hoặc dán link!'; return; }
       if (!/^https?:\/\//i.test(chosenImage) && !/^data:image\//i.test(chosenImage)) {
         errEl.textContent = 'Đường dẫn ảnh không hợp lệ!';
         return;
@@ -211,7 +202,7 @@ function renderSharedLayout(activeTab) {
           <a href="/online" class="icon-nav-item ${activeTab === 'online' ? 'active' : ''}">
             <span class="ico">👥<span class="badge-red" id="badge-online">1</span></span><span class="lbl">Trực tuyến</span>
           </a>
-          <a href="/home#chat-section" class="icon-nav-item ${activeTab === 'feed' ? 'active' : ''}">
+          <a href="/feed" class="icon-nav-item ${activeTab === 'feed' ? 'active' : ''}">
             <span class="ico">📋</span><span class="lbl">Bảng tin</span>
           </a>
           <a href="/notifications" class="icon-nav-item ${activeTab === 'notifs' ? 'active' : ''}">
@@ -267,7 +258,7 @@ function renderSharedLayout(activeTab) {
                 <option value="light">Light</option>
               </select>
             </div>
-            <div style="color:var(--text-sub);font-size:0.8rem;">Version: 3.2.0</div>
+            <div style="color:var(--text-sub);font-size:0.8rem;">Version: 3.3.0</div>
           </div>
           <button class="top-scroll-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Lên đầu trang">↑</button>
         </div>
