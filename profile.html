@@ -6,12 +6,18 @@
   <title>PRINCESS - Hồ sơ cá nhân</title>
   <link rel="stylesheet" href="/common.css">
   <style>
-    /* Khung ảnh bìa ngang + bóng mờ từ trên xuống dưới kiểu TikTok */
+    /* Khung ảnh bìa ngang cân đối + bóng mờ từ trên xuống dưới kiểu TikTok */
     .cover-wrap {
       position: relative;
       height: 215px;
-      background: linear-gradient(135deg, #1f2937 0%, #312e81 50%, #4c1d95 100%);
+      background: #06080c;
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cover-wrap.no-cover {
+      background: linear-gradient(135deg, #111827 0%, #1e1b4b 50%, #3b0764 100%);
     }
     .cover-wrap::after {
       content: "";
@@ -19,47 +25,56 @@
       inset: 0;
       background: linear-gradient(
         180deg,
-        rgba(0, 0, 0, 0.52) 0%,
-        rgba(0, 0, 0, 0.08) 32%,
+        rgba(0, 0, 0, 0.55) 0%,
+        rgba(0, 0, 0, 0.05) 32%,
         rgba(0, 0, 0, 0.14) 64%,
-        rgba(4, 5, 6, 0.92) 100%
+        rgba(4, 5, 6, 0.94) 100%
       );
       pointer-events: none;
       z-index: 2;
-    }
-    .cover-blur {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: blur(18px) brightness(0.6);
-      transform: scale(1.12);
-      z-index: 0;
     }
     .cover-main {
       position: relative;
       width: 100%;
       height: 100%;
       object-fit: contain;
+      object-position: center;
       z-index: 1;
       display: block;
+    }
+    .cover-main.fade-sides {
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    }
+    .cover-main.wide-fit {
+      object-fit: cover;
     }
     .cover-actions {
       position: absolute;
       right: 10px;
       bottom: 10px;
       display: flex;
-      flex-direction: column;
       gap: 6px;
       z-index: 3;
     }
     .cam-btn {
-      width: 32px; height: 32px; border-radius: 6px; border: 1px solid #4b5563;
-      background: rgba(15, 23, 42, 0.88); color: #fff; cursor: pointer; font-size: 0.9rem;
-      display: flex; align-items: center; justify-content: center;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid #4b5563;
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
-    .cam-btn:hover { border-color: var(--orange); }
+    .cam-btn:hover { border-color: var(--orange); color: var(--orange); }
+    .cam-btn.danger { color: #fca5a5; border-color: #7f1d1d; }
+    .cam-btn.danger:hover { background: #450a0a; border-color: #ef4444; }
 
     .profile-head-row { padding: 0 14px 12px; position: relative; z-index: 4; }
     .profile-av-row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: -36px; margin-bottom: 10px; }
@@ -123,12 +138,11 @@
         <a href="/home#menu-section" class="refresh-link" style="color:var(--text-main);">MENU ☰</a>
       </div>
 
-      <div class="cover-wrap">
-        <img id="p-cover-blur" class="cover-blur hidden" alt="" />
+      <div class="cover-wrap no-cover" id="p-cover-wrap">
         <img id="p-cover-img" class="cover-main hidden" alt="Ảnh bìa" />
         <div class="cover-actions hidden" id="p-cover-actions">
-          <button class="cam-btn" id="p-edit-cover" title="Tải ảnh bìa / Chụp ảnh">📷</button>
-          <button class="cam-btn" id="p-del-cover" title="Xóa ảnh bìa">🗑️</button>
+          <button class="cam-btn" id="p-edit-cover" title="Tải ảnh bìa / Chụp ảnh">📷 Đổi bìa</button>
+          <button class="cam-btn danger hidden" id="p-del-cover" title="Xóa ảnh bìa">🗑️ Xóa</button>
         </div>
       </div>
 
@@ -137,7 +151,7 @@
           <div class="profile-av-wrap">
             <div class="profile-avatar" id="p-avatar">?</div>
             <div class="av-cam-row hidden" id="p-av-actions">
-              <button class="cam-btn" id="p-del-av" title="Xóa Avatar">🗑️</button>
+              <button class="cam-btn danger hidden" id="p-del-av" title="Xóa Avatar">🗑️</button>
               <button class="cam-btn" id="p-edit-av" title="Tải Avatar / Chụp ảnh">📷</button>
             </div>
           </div>
@@ -608,21 +622,28 @@
       onBadge.className = (isMe || u.isOnline) ? 'on-pill' : 'off-pill';
       onBadge.textContent = (isMe || u.isOnline) ? 'ON' : 'OFF';
 
+      const coverWrap = document.getElementById('p-cover-wrap');
       const coverImg = document.getElementById('p-cover-img');
-      const coverBlur = document.getElementById('p-cover-blur');
       if (u.cover) {
+        coverWrap.classList.remove('no-cover');
+        coverImg.onload = () => {
+          const isWide = coverImg.naturalWidth >= coverImg.naturalHeight * 1.8;
+          coverImg.classList.toggle('wide-fit', isWide);
+          coverImg.classList.toggle('fade-sides', !isWide);
+        };
         coverImg.src = u.cover;
-        coverBlur.src = u.cover;
         coverImg.classList.remove('hidden');
-        coverBlur.classList.remove('hidden');
       } else {
+        coverWrap.classList.add('no-cover');
         coverImg.classList.add('hidden');
-        coverBlur.classList.add('hidden');
+        coverImg.classList.remove('wide-fit', 'fade-sides');
       }
       renderAvatarEl(document.getElementById('p-avatar'), u.username, u.avatar);
 
       document.getElementById('p-cover-actions').classList.toggle('hidden', !isMe);
+      document.getElementById('p-del-cover').classList.toggle('hidden', !(isMe && u.cover));
       document.getElementById('p-av-actions').classList.toggle('hidden', !isMe);
+      document.getElementById('p-del-av').classList.toggle('hidden', !(isMe && u.avatar));
       document.getElementById('p-own-actions').classList.toggle('hidden', !isMe);
       document.getElementById('p-other-actions').classList.toggle('hidden', isMe);
 
