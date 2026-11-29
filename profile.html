@@ -159,7 +159,10 @@
               <div id="info-marriage" style="font-weight:600;">Độc thân</div>
             </div>
           </div>
-          <a id="btn-view-spouse" class="p-btn hidden" style="text-decoration:none; color:#60a5fa; padding:5px 12px;">Xem</a>
+          <div style="display:flex; gap:6px; align-items:center;">
+  <a id="btn-view-spouse" class="p-btn hidden" style="text-decoration:none; color:#60a5fa; padding:5px 12px;">Xem</a>
+  <button id="btn-divorce" class="p-btn hidden" style="color:#f87171; border-color:#7f1d1d; padding:5px 10px;">💔 Hủy kết hôn</button>
+</div>
         </div>
 
         <div class="info-row"><span>⚥</span><span class="lbl">Giới tính:</span> <span id="info-gender">Nữ</span></div>
@@ -453,7 +456,18 @@
         bindPostSubmit();
       });
     };
-
+async function handleDivorce() {
+  if (!confirm('Bạn có chắc chắn muốn hủy kết hôn không?')) return;
+  const r = await fetch('/api/marry/divorce', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token }
+  });
+  const d = await r.json();
+  if (!r.ok) return alert(d.error || 'Lỗi hủy kết hôn!');
+  if (d.me) currentUser = d.me;
+  alert(d.message);
+  loadProfile(viewingId);
+}
     async function loadProfile(memberId) {
       viewingId = memberId;
       const res = await fetch('/api/user/' + memberId, { headers: { Authorization: 'Bearer ' + token } });
@@ -505,6 +519,13 @@
         mEl.textContent = 'Độc thân';
         spBtn.classList.add('hidden');
       }
+      const divBtn = document.getElementById('btn-divorce');
+if (isMe && u.spouseId) {
+  divBtn.classList.remove('hidden');
+  divBtn.onclick = handleDivorce;
+} else {
+  divBtn.classList.add('hidden');
+}
       document.getElementById('info-gender').textContent = u.gender || 'Nữ';
       document.getElementById('info-level').textContent = u.level || 1;
       document.getElementById('info-xu').textContent = fmt(u.xu);
@@ -539,22 +560,27 @@
         };
         document.getElementById('p-btn-gift').onclick = () => openGiftModal(u);
 
-        const marryBtn = document.getElementById('p-btn-marry');
-        if (u.spouseId || currentUser.spouseId) {
-          marryBtn.classList.add('hidden');
-        } else {
-          marryBtn.classList.remove('hidden');
-          marryBtn.textContent = currentUser.marriageRequestFrom === u.memberId ? '💍 Đồng ý kết hôn' : '💍 Cầu hôn';
-          marryBtn.onclick = async () => {
-            const r = await fetch(`/api/user/${u.memberId}/marry`, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
-            const d = await r.json();
-            if (!r.ok) return alert(d.error);
-            if (d.me) currentUser = d.me;
-            alert(d.message);
-            loadProfile(u.memberId);
-          };
-        }
-      }
+       const marryBtn = document.getElementById('p-btn-marry');
+if (u.memberId === currentUser.spouseId) {
+  marryBtn.classList.remove('hidden');
+  marryBtn.textContent = '💔 Hủy kết hôn';
+  marryBtn.style.color = '#f87171';
+  marryBtn.onclick = handleDivorce;
+} else if (u.spouseId || currentUser.spouseId) {
+  marryBtn.classList.add('hidden');
+} else {
+  marryBtn.classList.remove('hidden');
+  marryBtn.style.color = '';
+  marryBtn.textContent = currentUser.marriageRequestFrom === u.memberId ? '💍 Đồng ý kết hôn' : '💍 Cầu hôn';
+  marryBtn.onclick = async () => {
+    const r = await fetch(`/api/user/${u.memberId}/marry`, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+    const d = await r.json();
+    if (!r.ok) return alert(d.error);
+    if (d.me) currentUser = d.me;
+    alert(d.message);
+    loadProfile(u.memberId);
+  };
+}
 
       loadWall(memberId);
     }

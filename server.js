@@ -467,7 +467,36 @@ app.post('/api/user/:id/marry', async (req, res) => {
     res.json({ status: 'proposed', message: `💍 Đã gửi lời cầu hôn tới ${target.username}!` });
   } catch { res.status(500).json({ error: 'Lỗi xử lý kết hôn.' }); }
 });
+// Hủy kết hôn
+app.post('/api/marry/divorce', async (req, res) => {
+  const payload = getAuthUser(req);
+  if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  try {
+    const me = await User.findOne({ memberId: payload.memberId });
+    if (!me || !me.spouseId) return res.status(400).json({ error: 'Bạn hiện đang độc thân!' });
 
+    const oldSpouseId = me.spouseId;
+    me.spouseId = null;
+    me.spouseName = '';
+    await me.save();
+
+    const spouse = await User.findOne({ memberId: oldSpouseId });
+    if (spouse && spouse.spouseId === me.memberId) {
+      spouse.spouseId = null;
+      spouse.spouseName = '';
+      await spouse.save();
+      await createAndPushNotif({
+        toId: oldSpouseId,
+        fromUser: me,
+        text: '💔 Đã hủy kết hôn với bạn.'
+      });
+    }
+
+    res.json({ message: '💔 Đã hủy kết hôn thành công.', me: sanitizeUser(me) });
+  } catch {
+    res.status(500).json({ error: 'Lỗi xử lý hủy kết hôn.' });
+  }
+});
 // Tường nhà (Wall Posts, Likes, Comments)
 app.get('/api/wall/:ownerId', async (req, res) => {
   if (!getAuthUser(req)) return res.status(401).json({ error: 'Chưa đăng nhập.' });
