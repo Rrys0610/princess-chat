@@ -165,8 +165,9 @@ function compressImageFile(file, maxW = 800, maxH = 800) {
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0, w, h);
 
-      let dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-      if (dataUrl.length > 350000) dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+      let dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      if (dataUrl.length > 420000) dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+      if (dataUrl.length > 420000) dataUrl = canvas.toDataURL('image/jpeg', 0.65);
       if (dataUrl.length > 440000) {
         reject(new Error('Ảnh quá lớn, vui lòng chọn ảnh khác nhẹ hơn.'));
         return;
