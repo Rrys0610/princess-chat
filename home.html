@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRINCESS - Trang Chủ Wap Chát</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #000000;
+      color: #e5e7eb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 6px 8px 24px;
+      visibility: hidden; /* Ẩn tạm khi kiểm tra đăng nhập */
+    }
+
+    .wap-container {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .top-box { border: 1px solid #30343a; background: #000; }
+
+    .banner {
+      background: linear-gradient(180deg, #32363b 0%, #1c1e21 55%, #0c0d0f 100%);
+      text-align: center;
+      padding: 14px 10px 10px;
+      border-bottom: 1px solid #2c3035;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .site-logo {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #f8fafc;
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.55), 0 2px 4px rgba(0, 0, 0, 0.9);
+      line-height: 1.1;
+    }
+
+    .site-slogan { margin-top: 4px; font-size: 0.95rem; font-weight: 700; }
+    .c-blue { color: #38bdf8; }
+    .c-pink { color: #e879f9; }
+    .c-orange { color: #fb923c; }
+    .c-green { color: #4ade80; }
+    .c-cyan { color: #22d3ee; }
+    .c-purple { color: #a855f7; }
+
+    .nav-bar {
+      background: #060708;
+      padding: 9px 14px;
+      font-size: 0.94rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link { color: #f59e0b; text-decoration: none; font-weight: 700; }
+    .nav-sep { color: #6b7280; }
+    .nav-user { color: #94a3b8; font-size: 0.88rem; }
+
+    .logout-btn {
+      background: transparent;
+      border: 1px solid #7f1d1d;
+      color: #f87171;
+      padding: 4px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .logout-btn:hover { background: #450a0a; color: #fecaca; }
+
+    .main-box { border: 1px solid #30343a; background: #000000; }
+
+    .greeting-bar {
+      background: linear-gradient(180deg, #272a2e 0%, #141618 100%);
+      padding: 8px 14px;
+      border-bottom: 1px solid #2e3238;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.96rem;
+      color: #22c55e;
+      font-weight: 700;
+    }
+
+    .id-badge { color: #f59e0b; font-size: 0.88rem; }
+
+    .stats-strip {
+      background: #0b0d10;
+      border-bottom: 1px solid #262a30;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .stat-item { display: flex; align-items: center; gap: 6px; color: #cbd5e1; }
+
+    .online-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      display: inline-block;
+    }
+
+    .online-list-bar {
+      background: #060709;
+      border-bottom: 1px solid #262a30;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+      color: #94a3b8;
+    }
+    .online-list-bar strong { color: #22c55e; }
+
+    .room-header {
+      background: #171a1f;
+      border-bottom: 1px solid #2d3239;
+      padding: 9px 14px;
+      color: #f59e0b;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    #messages {
+      list-style: none;
+      height: 440px;
+      overflow-y: auto;
+      padding: 14px;
+      background: #050608;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #messages::-webkit-scrollbar { width: 6px; }
+    #messages::-webkit-scrollbar-thumb { background: #334155; border-radius: 6px; }
+
+    .msg-item {
+      padding: 9px 12px;
+      border-radius: 10px;
+      max-width: 82%;
+      word-break: break-word;
+      line-height: 1.45;
+      font-size: 0.94rem;
+    }
+    .msg-item.other {
+      align-self: flex-start;
+      background: #141820;
+      border: 1px solid #262c36;
+      color: #e2e8f0;
+    }
+    .msg-item.me {
+      align-self: flex-end;
+      background: #132c52;
+      border: 1px solid #2563eb;
+      color: #f8fafc;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 0.78rem;
+    }
+    .msg-author { font-weight: 700; color: #f59e0b; }
+    .msg-item.me .msg-author { color: #60a5fa; }
+    .msg-id { color: #22c55e; font-size: 0.72rem; }
+    .msg-time { color: #64748b; margin-left: auto; font-size: 0.72rem; }
+
+    #typing-bar {
+      min-height: 24px;
+      padding: 3px 14px;
+      background: #080a0d;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      font-style: italic;
+      border-top: 1px solid #1b1f25;
+    }
+
+    .chat-input-area {
+      background: #111418;
+      border-top: 1px solid #2c3138;
+      padding: 10px 12px;
+    }
+
+    .emoji-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 8px;
+      padding: 8px;
+      background: #1a1e24;
+      border: 1px solid #303640;
+      border-radius: 8px;
+    }
+    .emoji-bar.open { display: flex; }
+    .emoji-btn-item {
+      background: transparent;
+      border: none;
+      font-size: 1.25rem;
+      padding: 4px 6px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .emoji-btn-item:hover { background: #2b313c; }
+
+    #chat-form { display: flex; gap: 8px; align-items: center; }
+
+    .emoji-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid #363c46;
+      background: #1c2026;
+      font-size: 1.2rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #chat-input {
+      flex: 1;
+      padding: 10px 13px;
+      background: #1c2026;
+      border: 1px solid #363c46;
+      border-radius: 8px;
+      color: #f8fafc;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    #chat-input:focus { border-color: #3b82f6; }
+
+    .send-btn {
+      padding: 10px 18px;
+      background: #1d6bf3;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .send-btn:hover { background: #1557cc; }
+
+    @media (max-width: 520px) {
+      .site-logo { font-size: 1.65rem; }
+      #messages { height: 56vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wap-container">
+    <div class="top-box">
+      <div class="banner">
+        <div class="site-logo">PRINCESS.CHAT</div>
+        <div class="site-slogan">
+          <span class="c-blue">Wap</span> <span class="c-pink">chát</span> -
+          <span class="c-orange">Kết</span> <span class="c-green">bạn</span> -
+          <span class="c-cyan">Giải</span> <span class="c-purple">trí</span>
+        </div>
+      </div>
+
+      <div class="nav-bar">
+        <div class="nav-left">
+          <a class="nav-link" href="/home">🏠 Trang chủ</a>
+          <span class="nav-sep">·</span>
+          <span class="nav-user" id="nav-user-info">Đang tải...</span>
+        </div>
+        <button class="logout-btn" id="logout-btn">Đăng xuất</button>
+      </div>
+    </div>
+
+    <div class="main-box">
+      <div class="greeting-bar">
+        <span id="greeting-text">❤️ Hi, ...</span>
+        <span class="id-badge" id="greeting-id"></span>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-item">
+          <span class="online-dot"></span>
+          <span id="online-count">Đang online: 1</span>
+        </div>
+        <div class="stat-item" id="total-members">👥 Thành viên: ...</div>
+      </div>
+
+      <div class="online-list-bar">
+        <strong>Đang trực tuyến:</strong> <span id="online-names">Đang tải...</span>
+      </div>
+
+      <div class="room-header">
+        <span>💬 Phòng Chat Chính</span>
+        <span style="font-size:0.78rem; color:#94a3b8; font-weight:400;">Tin nhắn được lưu tự động</span>
+      </div>
+
+      <ul id="messages"></ul>
+      <div id="typing-bar"></div>
+
+      <div class="chat-input-area">
+        <div class="emoji-bar" id="emoji-bar"></div>
+        <form id="chat-form">
+          <button type="button" class="emoji-toggle" id="emoji-toggle" title="Emoji">😊</button>
+          <input id="chat-input" autocomplete="off" placeholder="Nhập tin nhắn vào phòng chat..." required />
+          <button type="submit" class="send-btn">Gửi</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const messagesEl = document.getElementById('messages');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const typingBar = document.getElementById('typing-bar');
+    const onlineCountEl = document.getElementById('online-count');
+    const onlineNamesEl = document.getElementById('online-names');
+    const totalMembersEl = document.getElementById('total-members');
+    const greetingText = document.getElementById('greeting-text');
+    const greetingId = document.getElementById('greeting-id');
+    const navUserInfo = document.getElementById('nav-user-info');
+    const logoutBtn = document.getElementById('logout-btn');
+    const emojiToggle = document.getElementById('emoji-toggle');
+    const emojiBar = document.getElementById('emoji-bar');
+
+    let currentUser = null;
+    let socket = null;
+
+    function getToken() {
+      return localStorage.getItem('wap_token') || sessionStorage.getItem('wap_token');
+    }
+    function clearToken() {
+      localStorage.removeItem('wap_token');
+      sessionStorage.removeItem('wap_token');
+    }
+
+    // Khởi tạo Emoji
+    const emojis = ['😀','😂','🥰','😍','😎','🥺','😭','😡','👍','❤️','💖','🔥','✨','🎉','👑','🙏','👏','🤔','🥳','💯','🌸','👋'];
+    emojis.forEach((em) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'emoji-btn-item';
+      btn.textContent = em;
+      btn.addEventListener('click', () => {
+        chatInput.value += em;
+        chatInput.focus();
+      });
+      emojiBar.appendChild(btn);
+    });
+    emojiToggle.addEventListener('click', () => emojiBar.classList.toggle('open'));
+
+    function appendMessage(data) {
+      const isMe = currentUser && (
+        (data.memberId && data.memberId === currentUser.memberId) ||
+        data.user === currentUser.username
+      );
+
+      const li = document.createElement('li');
+      li.className = 'msg-item ' + (isMe ? 'me' : 'other');
+
+      const meta = document.createElement('div');
+      meta.className = 'msg-meta';
+
+      const author = document.createElement('span');
+      author.className = 'msg-author';
+      author.textContent = data.user;
+      meta.appendChild(author);
+
+      if (data.memberId) {
+        const idTag = document.createElement('span');
+        idTag.className = 'msg-id';
+        idTag.textContent = `[ID:${data.memberId}]`;
+        meta.appendChild(idTag);
+      }
+
+      const time = document.createElement('span');
+      time.className = 'msg-time';
+      time.textContent = data.time || '';
+      meta.appendChild(time);
+
+      const textDiv = document.createElement('div');
+      textDiv.textContent = data.text;
+
+      li.appendChild(meta);
+      li.appendChild(textDiv);
+
+      messagesEl.appendChild(li);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    // Kiểm tra đăng nhập ngay khi mở trang /home
+    (async function initHome() {
+      const token = getToken();
+      if (!token) {
+        window.location.href = '/';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/me', {
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        if (!res.ok) {
+          clearToken();
+          window.location.href = '/';
+          return;
+        }
+
+        const info = await res.json();
+        currentUser = info.user;
+
+        // Xác thực xong mới hiện giao diện
+        document.body.style.visibility = 'visible';
+        greetingText.textContent = `❤️ Hi, ${currentUser.username}`;
+        greetingId.textContent = `ID của bạn: ${currentUser.memberId}`;
+        navUserInfo.textContent = `Tài khoản: ${currentUser.username}`;
+        totalMembersEl.textContent = `👥 Thành viên: ${info.totalMembers}`;
+
+        // Kết nối phòng chat thời gian thực
+        socket = io({ auth: { token } });
+
+        socket.on('chat history', (history) => {
+          messagesEl.innerHTML = '';
+          history.forEach(appendMessage);
+        });
+
+        socket.on('chat message', (data) => {
+          appendMessage(data);
+        });
+
+        socket.on('online update', (onlineInfo) => {
+          onlineCountEl.textContent = `Đang online: ${onlineInfo.count}`;
+          onlineNamesEl.textContent = onlineInfo.users.length ? onlineInfo.users.join(', ') : 'Chưa có ai';
+        });
+
+        socket.on('user typing', (username) => {
+          typingBar.textContent = `${username} đang nhập tin nhắn...`;
+        });
+
+        socket.on('user stop typing', () => {
+          typingBar.textContent = '';
+        });
+      } catch {
+        window.location.href = '/';
+      }
+    })();
+
+    // Gửi tin nhắn & hiệu ứng "Đang nhập..."
+    let typingTimeout;
+    chatInput.addEventListener('input', () => {
+      if (!socket) return;
+      socket.emit('typing');
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => socket.emit('stop typing'), 1500);
+    });
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!socket) return;
+      const text = chatInput.value.trim();
+      if (!text) return;
+      socket.emit('chat message', text);
+      socket.emit('stop typing');
+      emojiBar.classList.remove('open');
+      chatInput.value = '';
+      chatInput.focus();
+    });
+
+    // Đăng xuất -> quay về trang đăng nhập (/)
+    logoutBtn.addEventListener('click', () => {
+      clearToken();
+      if (socket) socket.disconnect();
+      window.location.href = '/';
+    });
+  </script>
+</body>
+</html>

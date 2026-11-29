@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRINCESS - Đăng nhập & Đăng ký</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #000000;
+      color: #e5e7eb;
+      font-family: Georgia, "Times New Roman", serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 6px 8px 24px;
+    }
+
+    .wap-container {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Banner trên cùng */
+    .top-box { border: 1px solid #30343a; background: #000; }
+
+    .banner {
+      background: linear-gradient(180deg, #32363b 0%, #1c1e21 55%, #0c0d0f 100%);
+      text-align: center;
+      padding: 14px 10px 10px;
+      border-bottom: 1px solid #2c3035;
+    }
+
+    .site-logo {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #f8fafc;
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.55), 0 2px 4px rgba(0, 0, 0, 0.9);
+      line-height: 1.1;
+    }
+
+    .site-slogan { margin-top: 4px; font-size: 0.95rem; font-weight: 700; }
+    .c-blue { color: #38bdf8; }
+    .c-pink { color: #e879f9; }
+    .c-orange { color: #fb923c; }
+    .c-green { color: #4ade80; }
+    .c-cyan { color: #22d3ee; }
+    .c-purple { color: #a855f7; }
+
+    /* Thanh menu */
+    .nav-bar {
+      background: #060708;
+      padding: 9px 14px;
+      font-size: 0.98rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link { color: #f59e0b; text-decoration: none; cursor: pointer; }
+    .nav-link:hover { color: #fbbf24; text-decoration: underline; }
+    .nav-link.active { font-weight: 700; color: #fbbf24; }
+    .nav-sep { color: #6b7280; }
+
+    /* Khung chính */
+    .main-box { border: 1px solid #30343a; background: #000000; }
+
+    .greeting-bar {
+      background: linear-gradient(180deg, #272a2e 0%, #141618 100%);
+      padding: 8px 14px;
+      border-bottom: 1px solid #2e3238;
+      font-size: 0.98rem;
+      color: #16a34a;
+      font-weight: 700;
+    }
+
+    .auth-wrapper {
+      padding: 22px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .welcome-heading {
+      color: #f59e0b;
+      font-size: 1.32rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .heart-divider {
+      text-align: center;
+      font-size: 1.05rem;
+      color: #f472b6;
+      letter-spacing: 3px;
+      margin-bottom: 18px;
+      text-shadow: 0 0 8px rgba(244, 114, 182, 0.5);
+      user-select: none;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 490px;
+      border: 1px solid #2f3339;
+      border-radius: 10px;
+      background: #050607;
+      overflow: hidden;
+    }
+
+    .auth-card-header {
+      background: #1d2024;
+      border-bottom: 1px solid #2f3339;
+      padding: 11px;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .auth-card-body { padding: 22px 24px 24px; }
+
+    .field-label {
+      display: block;
+      color: #16a34a;
+      font-size: 0.98rem;
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
+
+    .login-methods {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      border: 1px solid #2f3339;
+      border-radius: 10px;
+      padding: 5px;
+      background: #020304;
+      margin-bottom: 18px;
+    }
+
+    .method-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #e2e8f0;
+      padding: 9px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .method-btn:hover { background: #111827; }
+    .method-btn.active {
+      background: #10233c;
+      border-color: #3b82f6;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    .wap-input {
+      width: 100%;
+      padding: 11px 14px;
+      background: #1c1f24;
+      border: 1px solid #3a3f47;
+      border-radius: 7px;
+      color: #f8fafc;
+      font-size: 0.98rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      outline: none;
+    }
+    .wap-input:focus { border-color: #3b82f6; }
+
+    .pass-wrap { display: flex; align-items: stretch; }
+    .pass-wrap .wap-input {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      border-right: none;
+    }
+    .eye-btn {
+      width: 46px;
+      background: #1c1f24;
+      border: 1px solid #3a3f47;
+      border-top-right-radius: 7px;
+      border-bottom-right-radius: 7px;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-size: 1.05rem;
+    }
+    .eye-btn:hover { background: #262a31; color: #fff; }
+
+    .options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 0.94rem;
+    }
+
+    .remember-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #16a34a;
+      cursor: pointer;
+    }
+    .remember-label input { width: 15px; height: 15px; accent-color: #2563eb; }
+
+    .orange-link { color: #f59e0b; text-decoration: none; cursor: pointer; }
+    .orange-link:hover { text-decoration: underline; color: #fbbf24; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px;
+      background: #1d6bf3;
+      border: none;
+      border-radius: 7px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #1557cc; }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0 14px;
+      color: #9ca3af;
+      font-size: 0.86rem;
+    }
+    .or-divider::before, .or-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #2f3339;
+    }
+
+    .switch-text { text-align: center; font-size: 0.95rem; color: #16a34a; }
+
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: none;
+    }
+    .alert-box.error {
+      display: block;
+      background: #2c0b0e;
+      border: 1px solid #991b1b;
+      color: #fca5a5;
+    }
+    .alert-box.success {
+      display: block;
+      background: #052e16;
+      border: 1px solid #166534;
+      color: #86efac;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 520px) {
+      .site-logo { font-size: 1.65rem; }
+      .auth-card-body { padding: 18px 14px; }
+      .method-btn { font-size: 0.84rem; padding: 8px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wap-container">
+    <div class="top-box">
+      <div class="banner">
+        <div class="site-logo">PRINCESS CHAT</div>
+        <div class="site-slogan">
+          <span class="c-blue">Wap</span> <span class="c-pink">chát</span> -
+          <span class="c-orange">Kết</span> <span class="c-green">bạn</span> -
+          <span class="c-cyan">Giải</span> <span class="c-purple">trí</span>
+        </div>
+      </div>
+
+      <div class="nav-bar">
+        <a class="nav-link active" id="nav-home">🏠 Trang chủ</a>
+        <span class="nav-sep">·</span>
+        <a class="nav-link" id="nav-login">Đăng nhập</a>
+        <span class="nav-sep">·</span>
+        <a class="nav-link" id="nav-register">Đăng ký</a>
+      </div>
+    </div>
+
+    <div class="main-box">
+      <div class="greeting-bar">❤️ Hi, Chào bạn</div>
+
+      <div class="auth-wrapper">
+        <div class="welcome-heading">Princess – Chat online, giao lưu và kết bạn</div>
+        <div class="heart-divider">✧˖°💖°˖✧ ── 💖 ── ✧˖°💖°˖✧</div>
+
+        <!-- FORM ĐĂNG NHẬP -->
+        <div class="auth-card" id="login-card">
+          <div class="auth-card-header">🔒 Đăng nhập</div>
+          <div class="auth-card-body">
+            <div class="alert-box" id="login-alert"></div>
+
+            <form id="login-form">
+              <label class="field-label">Đăng nhập bằng</label>
+              <div class="login-methods">
+                <button type="button" class="method-btn active" data-method="account">👤 Tài khoản</button>
+                <button type="button" class="method-btn" data-method="id">🪪 ID</button>
+                <button type="button" class="method-btn" data-method="gmail">✉️ Gmail</button>
+              </div>
+
+              <div class="form-group">
+                <label class="field-label" id="login-id-label" for="login-identifier">Tên tài khoản:</label>
+                <input class="wap-input" id="login-identifier" autocomplete="username" required />
+              </div>
+
+              <div class="form-group">
+                <label class="field-label" for="login-password">Nhập mật khẩu:</label>
+                <div class="pass-wrap">
+                  <input class="wap-input" type="password" id="login-password" autocomplete="current-password" required />
+                  <button type="button" class="eye-btn" data-target="login-password">👁️</button>
+                </div>
+              </div>
+
+              <div class="options-row">
+                <label class="remember-label">
+                  <input type="checkbox" id="remember-me" checked />
+                  Ghi nhớ
+                </label>
+                <a class="orange-link" id="forgot-link">Quên mật khẩu</a>
+              </div>
+
+              <button type="submit" class="btn-primary" id="login-submit">Đăng nhập</button>
+            </form>
+
+            <div class="or-divider">Hoặc</div>
+            <div class="switch-text">
+              Nếu chưa có tài khoản? · <a class="orange-link" id="go-register">Đăng kí ngay</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- FORM ĐĂNG KÝ -->
+        <div class="auth-card hidden" id="register-card">
+          <div class="auth-card-header">📝 Đăng ký thành viên</div>
+          <div class="auth-card-body">
+            <div class="alert-box" id="register-alert"></div>
+
+            <form id="register-form">
+              <div class="form-group">
+                <label class="field-label" for="reg-username">Tên tài khoản (3–20 ký tự):</label>
+                <input class="wap-input" id="reg-username" placeholder="Ví dụ: CongChua99" minlength="3" maxlength="20" required />
+              </div>
+
+              <div class="form-group">
+                <label class="field-label" for="reg-email">Địa chỉ Gmail:</label>
+                <input class="wap-input" type="email" id="reg-email" placeholder="tenban@gmail.com" required />
+              </div>
+
+              <div class="form-group">
+                <label class="field-label" for="reg-password">Mật khẩu (tối thiểu 6 ký tự):</label>
+                <div class="pass-wrap">
+                  <input class="wap-input" type="password" id="reg-password" minlength="6" required />
+                  <button type="button" class="eye-btn" data-target="reg-password">👁️</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="field-label" for="reg-confirm">Nhập lại mật khẩu:</label>
+                <input class="wap-input" type="password" id="reg-confirm" minlength="6" required />
+              </div>
+
+              <button type="submit" class="btn-primary" id="register-submit">Đăng ký ngay</button>
+            </form>
+
+            <div class="or-divider">Hoặc</div>
+            <div class="switch-text">
+              Đã có tài khoản? · <a class="orange-link" id="go-login">Quay lại Đăng nhập</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const loginCard = document.getElementById('login-card');
+    const registerCard = document.getElementById('register-card');
+    const loginForm = document.getElementById('login-form');
+    const loginIdentifier = document.getElementById('login-identifier');
+    const loginPassword = document.getElementById('login-password');
+    const loginIdLabel = document.getElementById('login-id-label');
+    const rememberMe = document.getElementById('remember-me');
+    const loginAlert = document.getElementById('login-alert');
+    const loginSubmit = document.getElementById('login-submit');
+
+    const registerForm = document.getElementById('register-form');
+    const registerAlert = document.getElementById('register-alert');
+    const registerSubmit = document.getElementById('register-submit');
+
+    let currentMethod = 'account';
+
+    function showAlert(el, msg, type = 'error') {
+      el.textContent = msg;
+      el.className = 'alert-box ' + type;
+    }
+    function hideAlert(el) {
+      el.className = 'alert-box';
+      el.textContent = '';
+    }
+
+    function showLogin() {
+      loginCard.classList.remove('hidden');
+      registerCard.classList.add('hidden');
+      hideAlert(loginAlert);
+    }
+    function showRegister() {
+      registerCard.classList.remove('hidden');
+      loginCard.classList.add('hidden');
+      hideAlert(registerAlert);
+    }
+
+    document.getElementById('go-register').addEventListener('click', showRegister);
+    document.getElementById('nav-register').addEventListener('click', showRegister);
+    document.getElementById('go-login').addEventListener('click', showLogin);
+    document.getElementById('nav-login').addEventListener('click', showLogin);
+    document.getElementById('nav-home').addEventListener('click', showLogin);
+
+    document.getElementById('forgot-link').addEventListener('click', () => {
+      showAlert(loginAlert, 'Vui lòng liên hệ Admin để được hỗ trợ đặt lại mật khẩu.', 'error');
+    });
+
+    const methodLabels = {
+      account: { label: 'Tên tài khoản:', placeholder: 'Nhập tên tài khoản...' },
+      id: { label: 'ID thành viên:', placeholder: 'Nhập số ID (ví dụ: 1001)...' },
+      gmail: { label: 'Địa chỉ Gmail:', placeholder: 'Nhập Gmail đã đăng ký...' }
+    };
+
+    document.querySelectorAll('.method-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMethod = btn.dataset.method;
+        loginIdLabel.textContent = methodLabels[currentMethod].label;
+        loginIdentifier.placeholder = methodLabels[currentMethod].placeholder;
+        loginIdentifier.value = '';
+        loginIdentifier.focus();
+      });
+    });
+
+    document.querySelectorAll('.eye-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.target);
+        target.type = target.type === 'password' ? 'text' : 'password';
+        btn.textContent = target.type === 'password' ? '👁️' : '🙈';
+      });
+    });
+
+    function saveToken(token, remember) {
+      localStorage.removeItem('wap_token');
+      sessionStorage.removeItem('wap_token');
+      (remember ? localStorage : sessionStorage).setItem('wap_token', token);
+    }
+
+    function getToken() {
+      return localStorage.getItem('wap_token') || sessionStorage.getItem('wap_token');
+    }
+
+    // Nếu đã đăng nhập rồi -> tự động chuyển sang trang chủ /home
+    (async function checkAlreadyLoggedIn() {
+      const token = getToken();
+      if (!token) return;
+      try {
+        const res = await fetch('/api/me', {
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        if (res.ok) {
+          window.location.href = '/home';
+        } else {
+          localStorage.removeItem('wap_token');
+          sessionStorage.removeItem('wap_token');
+        }
+      } catch {}
+    })();
+
+    // Xử lý Đăng nhập
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert(loginAlert);
+      loginSubmit.disabled = true;
+      loginSubmit.textContent = 'Đang đăng nhập...';
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            method: currentMethod,
+            identifier: loginIdentifier.value.trim(),
+            password: loginPassword.value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert(loginAlert, data.error || 'Đăng nhập thất bại.');
+        } else {
+          saveToken(data.token, rememberMe.checked);
+          window.location.href = '/home';
+        }
+      } catch {
+        showAlert(loginAlert, 'Không thể kết nối máy chủ. Vui lòng thử lại!');
+      } finally {
+        loginSubmit.disabled = false;
+        loginSubmit.textContent = 'Đăng nhập';
+      }
+    });
+
+    // Xử lý Đăng ký
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert(registerAlert);
+
+      const username = document.getElementById('reg-username').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const confirm = document.getElementById('reg-confirm').value;
+
+      if (password !== confirm) {
+        showAlert(registerAlert, 'Mật khẩu nhập lại không khớp!');
+        return;
+      }
+
+      registerSubmit.disabled = true;
+      registerSubmit.textContent = 'Đang tạo tài khoản...';
+
+      try {
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert(registerAlert, data.error || 'Đăng ký thất bại.');
+        } else {
+          saveToken(data.token, true);
+          showAlert(registerAlert, `🎉 Đăng ký thành công! ID thành viên của bạn là: ${data.user.memberId}`, 'success');
+          setTimeout(() => {
+            window.location.href = '/home';
+          }, 900);
+        }
+      } catch {
+        showAlert(registerAlert, 'Không thể kết nối máy chủ. Vui lòng thử lại!');
+      } finally {
+        registerSubmit.disabled = false;
+        registerSubmit.textContent = 'Đăng ký ngay';
+      }
+    });
+  </script>
+</body>
+</html>
