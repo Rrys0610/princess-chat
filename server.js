@@ -14,14 +14,14 @@ app.use(express.json());
 
 // 1. Kết nối MongoDB Atlas
 if (!process.env.MONGO_URI) {
-  console.error('❌ CHƯA CÓ MONGO_URI! Hãy kiểm tra file .env hoặc Environment trên Render.');
+  console.error('❌ CHƯA CÓ MONGO_URI! Kiểm tra lại .env hoặc mục Environment trên Render.');
 } else {
   mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log('✅ Đã kết nối MongoDB thành công!'))
     .catch((err) => console.error('❌ Lỗi kết nối MongoDB:', err.message));
 }
 
-// 2. Bảo mật: Mã hóa mật khẩu & Tạo phiên đăng nhập (dùng crypto có sẵn của Node.js)
+// 2. Mã hóa mật khẩu & Token đăng nhập
 const TOKEN_SECRET = crypto
   .createHash('sha256')
   .update(process.env.SESSION_SECRET || process.env.MONGO_URI || 'princess-chat-secret-key')
@@ -45,7 +45,7 @@ function verifyPassword(password, storedHash) {
 function signToken(payload) {
   const data = Buffer.from(JSON.stringify({
     ...payload,
-    exp: Date.now() + 30 * 24 * 60 * 60 * 1000 // Hiệu lực 30 ngày
+    exp: Date.now() + 30 * 24 * 60 * 60 * 1000
   })).toString('base64url');
   const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(data).digest('hex');
   return `${data}.${sig}`;
@@ -68,7 +68,13 @@ function verifyToken(token) {
   }
 }
 
-// 3. Cấu trúc Database: Tài khoản (User) & Tin nhắn (Message)
+function getAuthUser(req) {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.replace(/^Bearer\s+/i, '');
+  return verifyToken(token);
+}
+
+// 3. Cấu trúc Database
 const userSchema = new mongoose.Schema({
   memberId: { type: Number, required: true, unique: true },
   username: { type: String, required: true },
@@ -76,20 +82,36 @@ const userSchema = new mongoose.Schema({
   email: { type: String, required: true },
   emailLower: { type: String, required: true, unique: true },
   passwordHash: { type: String, required: true },
+  xu: { type: Number, default: 10000 },
+  gold: { type: Number, default: 0 },
+  ctop: { type: Number, default: 0 },
+  status: { type: String, default: 'Chúc mọi người online vui vẻ!' },
+  avatar: { type: String, default: '' },
+  role: { type: String, default: 'Thành viên' },
   createdAt: { type: Date, default: Date.now }
 });
 const User = mongoose.model('User', userSchema);
 
 const messageSchema = new mongoose.Schema({
+  room: { type: String, default: 'Chát room' },
   user: { type: String, required: true },
   memberId: { type: Number },
-  text: { type: String, required: true },
-  time: { type: String, required: true },
+  text: { type: String, default: '' },
+  color: { type: String, default: '#22c55e' },
+  sticker: { type: String, default: '' },
+  userStatus: { type: String, default: '' },
+  userXu: { type: Number, default: 0 },
+  userCtop: { type: Number, default: 0 },
+  userAvatar: { type: String, default: '' },
+  time: { type: String, default: '' },
   createdAt: { type: Date, default: Date.now }
 });
 const Message = mongoose.model('Message', messageSchema);
 
-// 4. API Đăng ký tài khoản
+const VALID_ROOMS = ['Bữa tiệc', 'Trò chơi', 'Giao lưu', 'Chát room'];
+const VALID_COLORS = ['#22c55e', '#facc15', '#38bdf8', '#f472b6', '#f8fafc', '#fb923c', '#c084fc'];
+
+// 4. API Đăng ký
 app.post('/api/register', async (req, res) => {
   try {
     const username = String(req.body.username || '').trim();
@@ -106,17 +128,13 @@ app.post('/api/register', async (req, res) => {
       return res.status(400).json({ error: 'Mật khẩu phải có ít nhất 6 ký tự.' });
     }
 
-    const existingUser = await User.findOne({ usernameLower: username.toLowerCase() }).lean();
-    if (existingUser) {
+    if (await User.findOne({ usernameLower: username.toLowerCase() }).lean()) {
       return res.status(400).json({ error: 'Tên tài khoản này đã có người sử dụng.' });
     }
-
-    const existingEmail = await User.findOne({ emailLower: email.toLowerCase() }).lean();
-    if (existingEmail) {
+    if (await User.findOne({ emailLower: email.toLowerCase() }).lean()) {
       return res.status(400).json({ error: 'Gmail này đã được đăng ký tài khoản khác.' });
     }
 
-    // Tự động tạo ID thành viên (1001, 1002, 1003...)
     const lastUser = await User.findOne().sort({ memberId: -1 }).lean();
     const nextMemberId = lastUser ? lastUser.memberId + 1 : 1001;
 
@@ -129,18 +147,18 @@ app.post('/api/register', async (req, res) => {
       passwordHash: hashPassword(password)
     });
 
-    const token = signToken({
-      username: newUser.username,
-      memberId: newUser.memberId,
-      email: newUser.email
-    });
-
+    const token = signToken({ username: newUser.username, memberId: newUser.memberId });
     res.json({
       token,
       user: {
         username: newUser.username,
         memberId: newUser.memberId,
-        email: newUser.email
+        xu: newUser.xu,
+        gold: newUser.gold,
+        ctop: newUser.ctop,
+        status: newUser.status,
+        avatar: newUser.avatar,
+        role: newUser.role
       }
     });
   } catch (err) {
@@ -149,7 +167,7 @@ app.post('/api/register', async (req, res) => {
   }
 });
 
-// 5. API Đăng nhập (Hỗ trợ cả 3 kiểu: Tài khoản / ID / Gmail)
+// 5. API Đăng nhập (Tài khoản / ID / Gmail)
 app.post('/api/login', async (req, res) => {
   try {
     const method = String(req.body.method || 'account');
@@ -177,80 +195,179 @@ app.post('/api/login', async (req, res) => {
       return res.status(401).json({ error: 'Thông tin đăng nhập hoặc mật khẩu không chính xác!' });
     }
 
-    const token = signToken({
-      username: user.username,
-      memberId: user.memberId,
-      email: user.email
-    });
-
+    const token = signToken({ username: user.username, memberId: user.memberId });
     res.json({
       token,
       user: {
         username: user.username,
         memberId: user.memberId,
-        email: user.email
+        xu: user.xu ?? 10000,
+        gold: user.gold ?? 0,
+        ctop: user.ctop ?? 0,
+        status: user.status || '',
+        avatar: user.avatar || '',
+        role: user.role || 'Thành viên'
       }
     });
   } catch (err) {
     console.error('Lỗi đăng nhập:', err.message);
-    res.status(500).json({ error: 'Lỗi máy chủ khi đăng nhập. Vui lòng thử lại!' });
+    res.status(500).json({ error: 'Lỗi máy chủ khi đăng nhập.' });
   }
 });
 
-// 6. API Kiểm tra phiên đăng nhập & Thống kê thành viên
+// 6. API Lấy thông tin tài khoản hiện tại
 app.get('/api/me', async (req, res) => {
-  const authHeader = req.headers.authorization || '';
-  const token = authHeader.replace(/^Bearer\s+/i, '');
-  const payload = verifyToken(token);
-  if (!payload) {
-    return res.status(401).json({ error: 'Phiên đăng nhập đã hết hạn.' });
-  }
+  const payload = getAuthUser(req);
+  if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
   try {
+    const user = await User.findOne({ memberId: payload.memberId }).lean();
+    if (!user) return res.status(401).json({ error: 'Tài khoản không tồn tại.' });
     const totalMembers = await User.countDocuments();
     res.json({
       user: {
-        username: payload.username,
-        memberId: payload.memberId,
-        email: payload.email
+        username: user.username,
+        memberId: user.memberId,
+        email: user.email,
+        xu: user.xu ?? 10000,
+        gold: user.gold ?? 0,
+        ctop: user.ctop ?? 0,
+        status: user.status || '',
+        avatar: user.avatar || '',
+        role: user.role || 'Thành viên'
       },
       totalMembers
     });
-  } catch {
-    res.json({
-      user: {
-        username: payload.username,
-        memberId: payload.memberId,
-        email: payload.email
-      },
-      totalMembers: 0
-    });
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi tải thông tin.' });
   }
 });
 
+// 7. API Cập nhật Trang cá nhân (Status & Link Avatar)
+app.put('/api/profile', async (req, res) => {
+  const payload = getAuthUser(req);
+  if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  try {
+    const status = String(req.body.status || '').trim().slice(0, 120);
+    const avatar = String(req.body.avatar || '').trim().slice(0, 300);
+    if (avatar && !/^https?:\/\//i.test(avatar)) {
+      return res.status(400).json({ error: 'Link ảnh Avatar phải bắt đầu bằng http:// hoặc https://' });
+    }
+    const updated = await User.findOneAndUpdate(
+      { memberId: payload.memberId },
+      { status, avatar },
+      { new: true }
+    ).lean();
+    res.json({
+      user: {
+        username: updated.username,
+        memberId: updated.memberId,
+        xu: updated.xu ?? 10000,
+        gold: updated.gold ?? 0,
+        ctop: updated.ctop ?? 0,
+        status: updated.status || '',
+        avatar: updated.avatar || '',
+        role: updated.role || 'Thành viên'
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Không thể cập nhật hồ sơ.' });
+  }
+});
+
+// 8. API Tìm kiếm thành viên theo ID
+app.get('/api/user/:id', async (req, res) => {
+  if (!getAuthUser(req)) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  const idNum = Number(req.params.id);
+  if (!Number.isInteger(idNum)) return res.status(400).json({ error: 'ID không hợp lệ.' });
+  try {
+    const user = await User.findOne({ memberId: idNum }).lean();
+    if (!user) return res.status(404).json({ error: `Không tìm thấy thành viên có ID ${idNum}.` });
+    res.json({
+      memberId: user.memberId,
+      username: user.username,
+      xu: user.xu ?? 10000,
+      ctop: user.ctop ?? 0,
+      status: user.status || '',
+      avatar: user.avatar || '',
+      role: user.role || 'Thành viên'
+    });
+  } catch {
+    res.status(500).json({ error: 'Lỗi tìm kiếm.' });
+  }
+});
+
+// 9. API Bảng xếp hạng Top C.top / Xu
+app.get('/api/leaderboard', async (req, res) => {
+  if (!getAuthUser(req)) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  try {
+    const topUsers = await User.find()
+      .sort({ ctop: -1, xu: -1 })
+      .limit(15)
+      .select('memberId username ctop xu role')
+      .lean();
+    res.json({ users: topUsers });
+  } catch {
+    res.status(500).json({ error: 'Lỗi tải bảng xếp hạng.' });
+  }
+});
+
+// 10. API Lấy danh sách tin nhắn theo Phòng & Phân trang (mới nhất lên đầu)
+app.get('/api/messages', async (req, res) => {
+  if (!getAuthUser(req)) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  const room = VALID_ROOMS.includes(req.query.room) ? req.query.room : 'Chát room';
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const limit = 15;
+  const query = room === 'Chát room'
+    ? { $or: [{ room: 'Chát room' }, { room: { $exists: false } }] }
+    : { room };
+
+  try {
+    const total = await Message.countDocuments(query);
+    const messages = await Message.find(query)
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean();
+    res.json({
+      messages,
+      total,
+      page,
+      totalPages: Math.max(1, Math.ceil(total / limit))
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi tải tin nhắn.' });
+  }
+});
+
+// Điều hướng 2 trang riêng biệt: login.html & home.html
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'login.html'));
 });
-
 app.get('/login', (req, res) => {
   res.sendFile(path.join(__dirname, 'login.html'));
 });
-
 app.get('/home', (req, res) => {
   res.sendFile(path.join(__dirname, 'home.html'));
 });
 
-// 7. Socket.io Chat Thời Gian Thực (Chỉ dành cho người đã đăng nhập)
-const onlineUsers = new Map(); // socket.id -> { username, memberId }
+// 11. Socket.io Real-time theo 4 Phòng Chat
+const onlineUsers = new Map(); // socket.id -> { username, memberId, room }
 
-function broadcastOnline() {
-  const uniqueNames = [...new Set([...onlineUsers.values()].map(u => u.username))];
+function broadcastOnlineStats() {
+  const roomCounts = { 'Bữa tiệc': 0, 'Trò chơi': 0, 'Giao lưu': 0, 'Chát room': 0 };
+  const uniqueMap = new Map();
+  for (const info of onlineUsers.values()) {
+    if (roomCounts[info.room] !== undefined) roomCounts[info.room]++;
+    uniqueMap.set(info.memberId, { username: info.username, memberId: info.memberId, room: info.room });
+  }
   io.emit('online update', {
-    count: onlineUsers.size,
-    users: uniqueNames
+    totalOnline: onlineUsers.size,
+    roomCounts,
+    users: Array.from(uniqueMap.values())
   });
 }
 
-io.on('connection', async (socket) => {
+io.on('connection', (socket) => {
   const token = socket.handshake.auth && socket.handshake.auth.token;
   const user = verifyToken(token);
   if (!user) {
@@ -259,63 +376,73 @@ io.on('connection', async (socket) => {
   }
 
   socket.user = user;
-  onlineUsers.set(socket.id, user);
-  broadcastOnline();
+  const initialRoom = 'Chát room';
+  socket.join(initialRoom);
+  onlineUsers.set(socket.id, { username: user.username, memberId: user.memberId, room: initialRoom });
+  broadcastOnlineStats();
 
-  // Gửi 50 tin nhắn cũ nhất
-  try {
-    const recentMessages = await Message.find()
-      .sort({ createdAt: -1 })
-      .limit(50)
-      .lean();
-    socket.emit('chat history', recentMessages.reverse());
-  } catch (err) {
-    console.error('Lỗi tải lịch sử:', err.message);
-  }
+  // Chuyển phòng chat
+  socket.on('join room', (roomName) => {
+    if (!VALID_ROOMS.includes(roomName)) return;
+    const prev = onlineUsers.get(socket.id);
+    if (prev && prev.room) socket.leave(prev.room);
+    socket.join(roomName);
+    onlineUsers.set(socket.id, { username: user.username, memberId: user.memberId, room: roomName });
+    broadcastOnlineStats();
+  });
 
-  // Nhận tin nhắn mới
-  socket.on('chat message', async (textRaw) => {
-    const text = String(textRaw || '').trim();
-    if (!text) return;
-
-    const time = new Date().toLocaleTimeString('vi-VN', {
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: 'Asia/Ho_Chi_Minh'
-    });
-
-    const msgObj = {
-      user: socket.user.username,
-      memberId: socket.user.memberId,
-      text,
-      time
-    };
+  // Gửi tin nhắn mới -> Cộng +1 C.top & +100 Xu -> Lưu MongoDB -> Phát ngay cho phòng
+  socket.on('chat message', async (payload) => {
+    const room = VALID_ROOMS.includes(payload.room) ? payload.room : 'Chát room';
+    const text = String(payload.text || '').trim().slice(0, 500);
+    const sticker = String(payload.sticker || '').trim().slice(0, 20);
+    const color = VALID_COLORS.includes(payload.color) ? payload.color : '#22c55e';
+    if (!text && !sticker) return;
 
     try {
-      await Message.create(msgObj);
+      const updatedUser = await User.findOneAndUpdate(
+        { memberId: socket.user.memberId },
+        { $inc: { ctop: 1, xu: 100 } },
+        { new: true }
+      ).lean();
+
+      const time = new Date().toLocaleTimeString('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'Asia/Ho_Chi_Minh'
+      });
+
+      const saved = await Message.create({
+        room,
+        user: updatedUser ? updatedUser.username : socket.user.username,
+        memberId: socket.user.memberId,
+        text,
+        color,
+        sticker,
+        userStatus: updatedUser ? updatedUser.status : '',
+        userXu: updatedUser ? updatedUser.xu : 10000,
+        userCtop: updatedUser ? updatedUser.ctop : 1,
+        userAvatar: updatedUser ? updatedUser.avatar : '',
+        time
+      });
+
+      io.to(room).emit('new message', saved);
+
+      if (updatedUser) {
+        socket.emit('profile update', {
+          xu: updatedUser.xu,
+          ctop: updatedUser.ctop,
+          gold: updatedUser.gold ?? 0
+        });
+      }
     } catch (err) {
-      console.error('Lỗi lưu tin nhắn:', err.message);
+      console.error('Lỗi gửi tin nhắn:', err.message);
     }
-
-    io.emit('chat message', {
-      ...msgObj,
-      senderId: socket.id
-    });
-  });
-
-  // Sự kiện "Đang nhập..."
-  socket.on('typing', () => {
-    socket.broadcast.emit('user typing', socket.user.username);
-  });
-
-  socket.on('stop typing', () => {
-    socket.broadcast.emit('user stop typing');
   });
 
   socket.on('disconnect', () => {
     onlineUsers.delete(socket.id);
-    broadcastOnline();
-    socket.broadcast.emit('user stop typing');
+    broadcastOnlineStats();
   });
 });
 
