@@ -197,7 +197,7 @@ function renderSharedLayout(activeTab) {
     headerEl.innerHTML = `
       <div class="box">
         <div class="banner">
-          <a href="/home" class="site-logo">PRINCES</a>
+          <a href="/home" class="site-logo">PRINCESS</a>
           <div class="site-slogan">
             <span class="c-pink">Wap</span> <span class="c-green">chát</span> -
             <span class="c-blue">Kết</span> <span class="c-orange">bạn</span> -
@@ -259,7 +259,7 @@ function renderSharedLayout(activeTab) {
         </div>
         <div class="footer-info">
           <div>
-            <div>Copyright © 2026 - Princes</div>
+            <div>Copyright © 2026 - Princess</div>
             <div>Chát kết bạn, Giải trí, Hẹn hò</div>
             <div>Giao diện:
               <select class="theme-select" id="theme-select">

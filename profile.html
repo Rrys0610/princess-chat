@@ -6,10 +6,7 @@
   <title>PRINCES - Hồ sơ cá nhân</title>
   <link rel="stylesheet" href="/common.css">
   <style>
-    .cover-wrap {
-      position: relative; height: 185px;
-      background: linear-gradient(135deg, #1f2937 0%, #312e81 50%, #4c1d95 100%); overflow: hidden;
-    }
+    .cover-wrap { position: relative; height: 185px; background: linear-gradient(135deg, #1f2937 0%, #312e81 50%, #4c1d95 100%); overflow: hidden; }
     .cover-wrap img { width: 100%; height: 100%; object-fit: cover; }
     .cover-actions { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
     .cam-btn {
@@ -36,15 +33,39 @@
     .p-btn span.num { color: #facc15; font-weight: 700; }
 
     .gift-grid { padding: 12px; display: flex; flex-wrap: wrap; gap: 10px; }
-    .gift-card {
-      width: 78px; padding: 8px 6px; background: #0d1016; border: 1px solid var(--border);
-      border-radius: 8px; text-align: center; position: relative;
-    }
+    .gift-card { width: 78px; padding: 8px 6px; background: #0d1016; border: 1px solid var(--border); border-radius: 8px; text-align: center; position: relative; }
     body.light .gift-card { background: #f8fafc; }
-    .gift-badge {
-      position: absolute; top: -6px; right: -6px; background: #7f1d1d; color: #fecaca;
-      font-size: 0.68rem; font-weight: 700; padding: 1px 5px; border-radius: 8px;
+    .gift-badge { position: absolute; top: -6px; right: -6px; background: #7f1d1d; color: #fecaca; font-size: 0.68rem; font-weight: 700; padding: 1px 5px; border-radius: 8px; }
+
+    /* Hộp Thông tin (Ảnh 1) */
+    .info-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; font-size: 0.92rem; }
+    .marriage-card {
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      background: var(--bg-card); display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
+    .marriage-left { display: flex; align-items: center; gap: 10px; }
+    .heart-ico {
+      width: 34px; height: 34px; border-radius: 50%; background: rgba(236, 72, 153, 0.16);
+      display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;
+    }
+    .info-row { display: flex; align-items: center; gap: 8px; }
+    .info-row .lbl { color: var(--green); font-weight: 600; }
+
+    /* Tường nhà (Ảnh 1) */
+    .wall-toolbar { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .wall-post { padding: 12px; border-bottom: 1px solid var(--border); }
+    .wall-post:last-child { border-bottom: none; }
+    .wp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .wp-left { display: flex; align-items: center; gap: 10px; }
+    .wp-meta { font-size: 0.8rem; color: var(--text-sub); margin-top: 2px; }
+    .wp-text { margin: 12px 0; color: var(--green); font-size: 0.96rem; line-height: 1.5; word-break: break-word; }
+    .wp-actions { display: flex; align-items: center; gap: 18px; padding-top: 6px; }
+    .wp-act-btn {
+      background: none; border: none; color: var(--text-main); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: 600;
+    }
+    .wp-act-btn:hover { color: var(--orange); }
+
     @media (max-width: 580px) { .cover-wrap { height: 145px; } }
   </style>
 </head>
@@ -52,6 +73,7 @@
   <div class="wap-container">
     <div id="wap-header"></div>
 
+    <!-- HỒ SƠ CHÍNH -->
     <div class="box">
       <div class="sec-header">
         <span id="profile-box-title">🪪 Hồ sơ của tôi</span>
@@ -61,7 +83,7 @@
       <div class="cover-wrap">
         <img id="p-cover-img" class="hidden" alt="Ảnh bìa" />
         <div class="cover-actions hidden" id="p-cover-actions">
-          <button class="cam-btn" id="p-edit-cover" title="Tải ảnh bìa từ máy / Chụp ảnh">📷</button>
+          <button class="cam-btn" id="p-edit-cover" title="Tải ảnh bìa / Chụp ảnh">📷</button>
           <button class="cam-btn" id="p-del-cover" title="Xóa ảnh bìa">🗑️</button>
         </div>
       </div>
@@ -72,7 +94,7 @@
             <div class="profile-avatar" id="p-avatar">?</div>
             <div class="av-cam-row hidden" id="p-av-actions">
               <button class="cam-btn" id="p-del-av" title="Xóa Avatar">🗑️</button>
-              <button class="cam-btn" id="p-edit-av" title="Tải Avatar từ máy / Chụp ảnh">📷</button>
+              <button class="cam-btn" id="p-edit-av" title="Tải Avatar / Chụp ảnh">📷</button>
             </div>
           </div>
           <div style="color:var(--green); font-weight:700; font-size:0.92rem;" id="p-role-label">Thành viên</div>
@@ -96,8 +118,8 @@
         <div class="profile-bio" id="p-bio">Chúc mọi người online vui vẻ!</div>
 
         <div class="profile-btn-row hidden" id="p-own-actions">
-          <button class="p-btn" onclick="openEditProfileModal()">⚙️ Cài đặt</button>
-          <button class="p-btn" onclick="openEditProfileModal()">✏️ Chỉnh sửa</button>
+          <button class="p-btn" onclick="openSettingsModal()">⚙️ Cài đặt</button>
+          <a class="p-btn" href="/profile/edit" style="text-decoration:none;">✏️ Chỉnh sửa</a>
         </div>
 
         <div class="profile-btn-row hidden" id="p-other-actions">
@@ -105,6 +127,7 @@
           <a class="p-btn" id="p-btn-pm" style="text-decoration:none;">✉️ Nhắn tin</a>
           <button class="p-btn" id="p-btn-follow">👣 Follow</button>
           <button class="p-btn" id="p-btn-gift">🎁 Tặng quà</button>
+          <button class="p-btn" id="p-btn-marry">💍 Cầu hôn</button>
         </div>
 
         <div class="profile-btn-row">
@@ -115,12 +138,46 @@
       </div>
     </div>
 
+    <!-- QUÀ TẶNG -->
     <div class="box">
       <div class="sec-header">
         <span>🎁 Quà tặng</span>
         <span style="color:var(--text-main); font-size:0.86rem;">Tổng: <strong id="p-gift-total">X0</strong></span>
       </div>
       <div class="gift-grid" id="p-gift-grid"></div>
+    </div>
+
+    <!-- THÔNG TIN CHI TIẾT (ẢNH 1) -->
+    <div class="box">
+      <div class="sec-header"><span>ℹ️ Thông tin</span></div>
+      <div class="info-body">
+        <div class="marriage-card">
+          <div class="marriage-left">
+            <div class="heart-ico">💗</div>
+            <div>
+              <div style="font-size:0.82rem; color:var(--text-sub);">Hôn nhân</div>
+              <div id="info-marriage" style="font-weight:600;">Độc thân</div>
+            </div>
+          </div>
+          <a id="btn-view-spouse" class="p-btn hidden" style="text-decoration:none; color:#60a5fa; padding:5px 12px;">Xem</a>
+        </div>
+
+        <div class="info-row"><span>⚥</span><span class="lbl">Giới tính:</span> <span id="info-gender">Nữ</span></div>
+        <div class="info-row"><span>📊</span><span class="lbl">Level:</span> <strong id="info-level">1</strong> · <button class="refresh-link" id="btn-check-level">Kiểm tra</button></div>
+        <div class="info-row"><span>🪙</span><span class="lbl">Xu:</span> <span id="info-xu">0</span></div>
+        <div class="info-row"><span>🕒</span><span class="lbl">Online:</span> <span id="info-online">1</span> <span style="color:var(--green);">phút</span></div>
+        <div class="info-row"><span>💬</span><span class="lbl">Chattop:</span> <span id="info-ctop">0</span></div>
+        <div class="info-row"><span>📅</span><span class="lbl">Ngày đăng ký:</span> <span id="info-joined">...</span></div>
+      </div>
+    </div>
+
+    <!-- TƯỜNG NHÀ (ẢNH 1) -->
+    <div class="box">
+      <div class="sec-header"><span>📰 Tường nhà</span></div>
+      <div class="wall-toolbar">
+        <button class="p-btn" id="btn-new-wall-post">📝 Đăng bài</button>
+      </div>
+      <div id="wall-list"><div style="padding:20px;text-align:center;color:var(--text-sub);">Đang tải tường nhà...</div></div>
     </div>
 
     <div id="wap-footer"></div>
@@ -130,6 +187,18 @@
   <script src="/common.js"></script>
   <script>
     let viewingId = null;
+    let viewingUser = null;
+
+    function fmtDate(iso) {
+      if (!iso) return '...';
+      const d = new Date(iso);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${dd}.${mm}.${yy} / ${hh}:${mi}`;
+    }
 
     function renderGifts(gifts) {
       const grid = document.getElementById('p-gift-grid');
@@ -159,68 +228,32 @@
     }
 
     function openUploadAvatar() {
-      openImagePickerModal({
-        title: '📷 Đổi Ảnh đại diện (Avatar)',
-        maxW: 320,
-        maxH: 320,
-        currentUrl: currentUser.avatar || '',
-        onConfirm: (imgData) => saveProfilePatch({ avatar: imgData })
-      });
+      openImagePickerModal({ title: '📷 Đổi Ảnh đại diện (Avatar)', maxW: 320, maxH: 320, currentUrl: currentUser.avatar || '', onConfirm: (imgData) => saveProfilePatch({ avatar: imgData }) });
     }
-
     function openUploadCover() {
-      openImagePickerModal({
-        title: '📷 Đổi Ảnh bìa (Cover)',
-        maxW: 960,
-        maxH: 480,
-        currentUrl: currentUser.cover || '',
-        onConfirm: (imgData) => saveProfilePatch({ cover: imgData })
-      });
+      openImagePickerModal({ title: '📷 Đổi Ảnh bìa (Cover)', maxW: 960, maxH: 480, currentUrl: currentUser.cover || '', onConfirm: (imgData) => saveProfilePatch({ cover: imgData }) });
     }
 
-    function openEditProfileModal() {
-      openModal('⚙️ Chỉnh sửa Hồ sơ cá nhân', (body) => {
+    function openSettingsModal() {
+      openModal('⚙️ Cài đặt nhanh', (body) => {
         body.innerHTML = `
-          <label style="color:#22c55e;font-weight:600;">Giới tính:</label>
-          <select class="m-input" id="m-gender"><option value="Nữ">👩 Nữ</option><option value="Nam">👨 Nam</option></select>
-          <label style="color:#22c55e;font-weight:600;">Dòng Status / Giới thiệu:</label>
-          <input class="m-input" id="m-status" maxlength="120" />
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-            <button type="button" class="p-btn" id="m-pick-av" style="justify-content:center;">📷 Đổi Avatar</button>
-            <button type="button" class="p-btn" id="m-pick-cv" style="justify-content:center;">🖼️ Đổi Ảnh bìa</button>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <a href="/profile/edit" class="m-btn" style="text-align:center;text-decoration:none;">✏️ Sửa thông tin, Sinh nhật, Tỉnh thành</a>
+            <button class="p-btn" id="s-av" style="justify-content:center;">📷 Tải ảnh Avatar mới</button>
+            <button class="p-btn" id="s-cv" style="justify-content:center;">🖼️ Tải ảnh Bìa mới</button>
+            <button class="p-btn" id="s-mood" style="justify-content:center;">💭 Đổi tâm trạng</button>
           </div>
-          <div id="m-msg" style="margin-bottom:10px;font-size:0.86rem;"></div>
-          <button class="m-btn" id="m-save" style="width:100%;">Lưu Giới tính & Status</button>
         `;
-        document.getElementById('m-gender').value = currentUser.gender || 'Nữ';
-        document.getElementById('m-status').value = currentUser.status || '';
-        document.getElementById('m-pick-av').onclick = openUploadAvatar;
-        document.getElementById('m-pick-cv').onclick = openUploadCover;
-        document.getElementById('m-save').onclick = async () => {
-          const res = await fetch('/api/profile', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-            body: JSON.stringify({
-              gender: document.getElementById('m-gender').value,
-              status: document.getElementById('m-status').value
-            })
-          });
-          const d = await res.json();
-          const msg = document.getElementById('m-msg');
-          if (!res.ok) { msg.style.color = '#f87171'; msg.textContent = d.error; }
-          else {
-            currentUser = d.user; updateMyBar();
-            msg.style.color = '#4ade80'; msg.textContent = '✅ Đã lưu thành công!';
-            loadProfile(currentUser.memberId);
-          }
-        };
+        document.getElementById('s-av').onclick = openUploadAvatar;
+        document.getElementById('s-cv').onclick = openUploadCover;
+        document.getElementById('s-mood').onclick = openMoodModal;
       });
     }
 
     function openMoodModal() {
       openModal('💭 Cập nhật tâm trạng', (body) => {
         const moods = ['Vui vẻ', 'Yêu đời', 'Bực mình', 'Buồn bã', 'Không muốn bị làm phiền', 'Đang bận', ''];
-        body.innerHTML = `<p style="margin-bottom:10px;color:#9ca3af;">Chọn nhanh tâm trạng hiển thị ở danh sách Trực tuyến & Hồ sơ:</p>`;
+        body.innerHTML = `<p style="margin-bottom:10px;color:#9ca3af;">Chọn nhanh tâm trạng hiển thị ở Trực tuyến & Hồ sơ:</p>`;
         moods.forEach(m => {
           const btn = document.createElement('button'); btn.className = 'p-btn'; btn.style.margin = '4px';
           btn.textContent = m || '🗑️ Xóa tâm trạng';
@@ -259,17 +292,180 @@
       });
     }
 
+    // ===== TƯỜNG NHÀ =====
+    async function loadWall(ownerId) {
+      const wallEl = document.getElementById('wall-list');
+      try {
+        const res = await fetch('/api/wall/' + ownerId, { headers: { Authorization: 'Bearer ' + token } });
+        const data = await res.json();
+        const posts = data.posts || [];
+        wallEl.innerHTML = '';
+        if (!posts.length) {
+          wallEl.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-sub);">Chưa có bài viết nào trên tường nhà.</div>';
+          return;
+        }
+        posts.forEach(p => {
+          const box = document.createElement('div'); box.className = 'wall-post';
+          const head = document.createElement('div'); head.className = 'wp-head';
+          const left = document.createElement('div'); left.className = 'wp-left';
+          const av = document.createElement('div'); av.className = 'msg-avatar';
+          renderAvatarEl(av, p.authorName, p.authorAvatar);
+
+          const metaWrap = document.createElement('div');
+          const nameRow = document.createElement('div'); nameRow.style.fontWeight = '700';
+          nameRow.textContent = `${genderIcon(p.authorGender)} ${p.authorName}`;
+          const subRow = document.createElement('div'); subRow.className = 'wp-meta';
+          subRow.textContent = `🕒 ${timeAgo(p.createdAt)} · 🌐 Công khai`;
+          metaWrap.append(nameRow, subRow);
+          left.append(av, metaWrap);
+          head.appendChild(left);
+
+          if (p.ownerId === currentUser.memberId || p.authorId === currentUser.memberId || currentUser.role === 'Admin') {
+            const delBtn = document.createElement('button');
+            delBtn.style.cssText = 'background:none;border:none;color:var(--text-sub);font-size:1.1rem;cursor:pointer;';
+            delBtn.textContent = '🗑️';
+            delBtn.onclick = async () => {
+              if (!confirm('Xóa bài viết này?')) return;
+              await fetch('/api/wall/post/' + p._id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
+              loadWall(ownerId);
+            };
+            head.appendChild(delBtn);
+          }
+
+          box.appendChild(head);
+
+          if (p.text) {
+            const txt = document.createElement('div'); txt.className = 'wp-text'; txt.textContent = p.text;
+            box.appendChild(txt);
+          }
+          if (p.image && (/^https?:\/\//i.test(p.image) || /^data:image\//i.test(p.image))) {
+            const img = document.createElement('img'); img.className = 'msg-image'; img.src = p.image;
+            box.appendChild(img);
+          }
+
+          const acts = document.createElement('div'); acts.className = 'wp-actions';
+          const likeBtn = document.createElement('button'); likeBtn.className = 'wp-act-btn';
+          const liked = (p.likes || []).includes(currentUser.memberId);
+          likeBtn.textContent = `${liked ? '❤️' : '🤍'} ${(p.likes || []).length}`;
+          likeBtn.onclick = async () => {
+            const r = await fetch(`/api/wall/post/${p._id}/like`, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+            const d = await r.json();
+            if (r.ok) {
+              p.likes = d.likes;
+              likeBtn.textContent = `${d.likes.includes(currentUser.memberId) ? '❤️' : '🤍'} ${d.likes.length}`;
+            }
+          };
+
+          const cmtBtn = document.createElement('button'); cmtBtn.className = 'wp-act-btn';
+          cmtBtn.textContent = `💬 ${(p.comments || []).length}`;
+          cmtBtn.onclick = () => openCommentModal(p, cmtBtn);
+
+          acts.append(likeBtn, cmtBtn);
+          box.appendChild(acts);
+          wallEl.appendChild(box);
+        });
+      } catch {
+        wallEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--red);">Lỗi tải tường nhà!</div>';
+      }
+    }
+
+    function openCommentModal(post, cmtBtn) {
+      openModal(`💬 Bình luận (${(post.comments || []).length})`, (body) => {
+        const list = document.createElement('div');
+        list.style.cssText = 'max-height:240px;overflow-y:auto;margin-bottom:12px;';
+        function renderCmts() {
+          list.innerHTML = '';
+          if (!post.comments || !post.comments.length) {
+            list.innerHTML = '<div style="color:#9ca3af;padding:10px 0;">Chưa có bình luận nào.</div>';
+            return;
+          }
+          post.comments.forEach(c => {
+            const row = document.createElement('div'); row.className = 'list-row'; row.style.flexDirection = 'column'; row.style.alignItems = 'flex-start';
+            const top = document.createElement('div'); top.style.cssText = 'font-weight:700;font-size:0.84rem;color:#f59e0b;';
+            top.textContent = `${genderIcon(c.authorGender)} ${c.authorName} · ${timeAgo(c.createdAt)}`;
+            const txt = document.createElement('div'); txt.style.color = '#e5e7eb'; txt.textContent = c.text;
+            row.append(top, txt); list.appendChild(row);
+          });
+        }
+        renderCmts();
+
+        const form = document.createElement('form'); form.style.cssText = 'display:flex;gap:8px;';
+        const inp = document.createElement('input'); inp.className = 'm-input'; inp.style.margin = '0'; inp.placeholder = 'Viết bình luận...'; inp.required = true;
+        const btn = document.createElement('button'); btn.className = 'm-btn'; btn.textContent = 'Gửi';
+        form.append(inp, btn);
+        form.onsubmit = async (e) => {
+          e.preventDefault();
+          const text = inp.value.trim();
+          if (!text) return;
+          inp.value = '';
+          const r = await fetch(`/api/wall/post/${post._id}/comment`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+            body: JSON.stringify({ text })
+          });
+          const d = await r.json();
+          if (r.ok) {
+            post.comments = d.comments;
+            cmtBtn.textContent = `💬 ${d.comments.length}`;
+            document.getElementById('modal-title').textContent = `💬 Bình luận (${d.comments.length})`;
+            renderCmts();
+          }
+        };
+        body.append(list, form);
+      });
+    }
+
+    document.getElementById('btn-new-wall-post').onclick = () => {
+      let postImage = '';
+      openModal('📝 Đăng bài lên Tường nhà', (body) => {
+        body.innerHTML = `
+          <textarea class="m-input" id="wp-new-text" style="min-height:90px;resize:vertical;" placeholder="Bạn đang nghĩ gì thế?..."></textarea>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <button type="button" class="p-btn" id="wp-pick-img">🖼️ Đính kèm ảnh / Chụp ảnh</button>
+          </div>
+          <div class="img-preview-box" id="wp-prev-box"><img id="wp-prev-img" /></div>
+          <button class="m-btn" id="wp-submit" style="width:100%;">Đăng bài ngay</button>
+        `;
+        document.getElementById('wp-pick-img').onclick = () => {
+          openImagePickerModal({
+            title: '🖼️ Chọn ảnh đăng tường', maxW: 800, maxH: 800,
+            onConfirm: (imgData) => {
+              postImage = imgData;
+              openModal('📝 Đăng bài lên Tường nhà', (b2) => {
+                b2.innerHTML = `<textarea class="m-input" id="wp-new-text" style="min-height:90px;resize:vertical;" placeholder="Bạn đang nghĩ gì thế?..."></textarea><div class="img-preview-box" style="display:block;"><img src="${postImage}" /></div><button class="m-btn" id="wp-submit" style="width:100%;">Đăng bài ngay</button>`;
+                bindPostSubmit();
+              });
+            }
+          });
+        };
+        function bindPostSubmit() {
+          document.getElementById('wp-submit').onclick = async () => {
+            const text = document.getElementById('wp-new-text').value.trim();
+            const r = await fetch('/api/wall/' + viewingId, {
+              method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+              body: JSON.stringify({ text, image: postImage })
+            });
+            const d = await r.json();
+            if (!r.ok) return alert(d.error);
+            closeModal();
+            loadWall(viewingId);
+          };
+        }
+        bindPostSubmit();
+      });
+    };
+
     async function loadProfile(memberId) {
       viewingId = memberId;
       const res = await fetch('/api/user/' + memberId, { headers: { Authorization: 'Bearer ' + token } });
       if (!res.ok) { alert('Không tìm thấy thành viên này!'); return; }
       const u = await res.json();
+      viewingUser = u;
       const isMe = u.memberId === currentUser.memberId;
 
-      document.getElementById('profile-box-title').textContent = isMe ? '🪪 Hồ sơ của tôi' : `🪪 Hồ sơ của ${u.username}`;
+      document.getElementById('profile-box-title').textContent = isMe ? '🪪 Hồ sơ của tôi' : `🪪 Hồ sơ của ${u.nickname || u.username}`;
       document.getElementById('p-role-label').textContent = u.role || 'Thành viên';
       document.getElementById('p-gender-ico').textContent = genderIcon(u.gender);
-      document.getElementById('p-username').textContent = u.username;
+      document.getElementById('p-username').textContent = u.nickname || u.username;
       document.getElementById('p-id').textContent = u.memberId;
       document.getElementById('p-location').textContent = isMe ? 'Hồ sơ của tôi' : (u.location || 'Ngoại tuyến');
       document.getElementById('p-bio').textContent = u.status || 'Chưa cập nhật giới thiệu';
@@ -297,6 +493,30 @@
       document.getElementById('p-friend-cnt').textContent = (u.friends || []).length;
       renderGifts(u.gifts || []);
 
+      // Đổ dữ liệu hộp Thông tin
+      const mEl = document.getElementById('info-marriage');
+      const spBtn = document.getElementById('btn-view-spouse');
+      if (u.spouseId) {
+        mEl.innerHTML = `Đã kết hôn với: <strong style="color:#f472b6;"></strong>`;
+        mEl.querySelector('strong').textContent = u.spouseName || ('ID ' + u.spouseId);
+        spBtn.href = '/profile?user=' + u.spouseId;
+        spBtn.classList.remove('hidden');
+      } else {
+        mEl.textContent = 'Độc thân';
+        spBtn.classList.add('hidden');
+      }
+      document.getElementById('info-gender').textContent = u.gender || 'Nữ';
+      document.getElementById('info-level').textContent = u.level || 1;
+      document.getElementById('info-xu').textContent = fmt(u.xu);
+      document.getElementById('info-online').textContent = fmt(u.onlineMinutes || 1);
+      document.getElementById('info-ctop').textContent = fmt(u.ctop || 0);
+      document.getElementById('info-joined').textContent = fmtDate(u.createdAt);
+
+      document.getElementById('btn-check-level').onclick = () => {
+        const nextNeed = 10 - ((u.ctop || 0) % 10);
+        openInfoModal('📊 Kiểm tra Level', `${u.nickname || u.username} đang ở Level ${u.level || 1} (Chattop: ${fmt(u.ctop)}).\nCần thêm ${nextNeed} tin nhắn nữa để lên Level ${(u.level || 1) + 1}!`);
+      };
+
       if (!isMe) {
         const fBtn = document.getElementById('p-btn-friend');
         fBtn.textContent = (currentUser.friends || []).includes(u.memberId) ? '✅ Đã là bạn bè' : '➕ Kết bạn';
@@ -318,7 +538,25 @@
           loadProfile(u.memberId);
         };
         document.getElementById('p-btn-gift').onclick = () => openGiftModal(u);
+
+        const marryBtn = document.getElementById('p-btn-marry');
+        if (u.spouseId || currentUser.spouseId) {
+          marryBtn.classList.add('hidden');
+        } else {
+          marryBtn.classList.remove('hidden');
+          marryBtn.textContent = currentUser.marriageRequestFrom === u.memberId ? '💍 Đồng ý kết hôn' : '💍 Cầu hôn';
+          marryBtn.onclick = async () => {
+            const r = await fetch(`/api/user/${u.memberId}/marry`, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+            const d = await r.json();
+            if (!r.ok) return alert(d.error);
+            if (d.me) currentUser = d.me;
+            alert(d.message);
+            loadProfile(u.memberId);
+          };
+        }
       }
+
+      loadWall(memberId);
     }
 
     document.getElementById('p-edit-cover').onclick = openUploadCover;

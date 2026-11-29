@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRINCES - Chỉnh sửa hồ sơ</title>
+  <link rel="stylesheet" href="/common.css">
+  <style>
+    .crumb-bar {
+      background: var(--bg-header-grad);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 12px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .crumb-bar a { color: var(--orange); text-decoration: none; }
+    .crumb-bar a:hover { text-decoration: underline; }
+    .edit-body { padding: 14px 12px 20px; }
+    .info-line { margin-bottom: 10px; font-size: 0.94rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .info-line .lbl { color: var(--green); font-weight: 600; }
+    .edit-link { color: var(--orange); cursor: pointer; font-weight: 600; background: none; border: none; font-size: 0.92rem; }
+    .edit-link:hover { text-decoration: underline; }
+
+    .f-group { margin: 14px 0; }
+    .f-label { display: block; color: var(--green); font-size: 0.92rem; font-weight: 600; margin-bottom: 6px; }
+    .f-label span { color: var(--orange); cursor: pointer; }
+    .f-input, .f-select {
+      width: 100%; max-width: 340px; padding: 10px 12px;
+      background: #14171c; border: 1px solid #374151; border-radius: 6px;
+      color: #f8fafc; font-size: 0.94rem; outline: none;
+    }
+    body.light .f-input, body.light .f-select { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+    .f-input:focus, .f-select:focus { border-color: var(--blue); }
+
+    .bday-row { display: flex; gap: 8px; max-width: 340px; }
+    .bday-row .f-select { flex: 1; }
+    .save-msg { margin: 10px 0; font-size: 0.9rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wap-container">
+    <div id="wap-header"></div>
+
+    <div class="box">
+      <div class="crumb-bar">
+        <a href="/profile">👤 Hồ sơ</a>
+        <span style="color:var(--text-sub);">|</span>
+        <span style="color:var(--green);">✏️ Chỉnh sửa hồ sơ</span>
+      </div>
+
+      <div class="edit-body">
+        <div class="info-line">
+          <span>🔒</span>
+          <span class="lbl">Tên đăng nhập:</span>
+          <strong id="ep-username">...</strong>
+          <span>·</span>
+          <button type="button" class="edit-link" id="btn-edit-username">Sửa</button>
+        </div>
+
+        <div class="info-line">
+          <span>🪪</span>
+          <span class="lbl">Tên nick name:</span>
+          <strong id="ep-nickname">...</strong>
+          <span>·</span>
+          <button type="button" class="edit-link" id="btn-edit-nickname">Sửa</button>
+        </div>
+
+        <form id="edit-form">
+          <div class="f-group">
+            <label class="f-label" for="ep-status">Tâm trạng: (max 50 kí tự)</label>
+            <input class="f-input" id="ep-status" maxlength="50" placeholder="Nhập tâm trạng / giới thiệu ngắn..." />
+          </div>
+
+          <div class="f-group">
+            <label class="f-label" for="ep-email">E-mail: <span onclick="openInfoModal('Xác minh Email','Email này dùng để đăng nhập và khôi phục tài khoản của bạn.')">Xác minh</span></label>
+            <input class="f-input" type="email" id="ep-email" required />
+          </div>
+
+          <div class="f-group">
+            <label class="f-label" for="ep-province">Tỉnh thành:</label>
+            <select class="f-select" id="ep-province"></select>
+          </div>
+
+          <div class="f-group">
+            <label class="f-label">Sinh nhật:</label>
+            <div class="bday-row">
+              <select class="f-select" id="ep-day"></select>
+              <select class="f-select" id="ep-month"></select>
+              <select class="f-select" id="ep-year"></select>
+            </div>
+          </div>
+
+          <div class="f-group">
+            <label class="f-label" for="ep-gender">Giới tính:</label>
+            <select class="f-select" id="ep-gender" style="max-width:190px;">
+              <option value="Nữ">Nữ</option>
+              <option value="Nam">Nam</option>
+            </select>
+          </div>
+
+          <div class="save-msg" id="ep-msg"></div>
+          <button type="submit" class="btn-send">Chỉnh sửa</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="wap-footer"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/common.js"></script>
+  <script>
+    const provinces = [
+      '...', 'Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Hải Phòng', 'Cần Thơ', 'An Giang', 'Bà Rịa - Vũng Tàu',
+      'Bắc Giang', 'Bắc Kạn', 'Bạc Liêu', 'Bắc Ninh', 'Bến Tre', 'Bình Định', 'Bình Dương', 'Bình Phước',
+      'Bình Thuận', 'Cà Mau', 'Cao Bằng', 'Đắk Lắk', 'Đắk Nông', 'Điện Biên', 'Đồng Nai', 'Đồng Tháp',
+      'Gia Lai', 'Hà Giang', 'Hà Nam', 'Hà Tĩnh', 'Hải Dương', 'Hậu Giang', 'Hòa Bình', 'Hưng Yên',
+      'Khánh Hòa', 'Kiên Giang', 'Kon Tum', 'Lai Châu', 'Lâm Đồng', 'Lạng Sơn', 'Lào Cai', 'Long An',
+      'Nam Định', 'Nghệ An', 'Ninh Bình', 'Ninh Thuận', 'Phú Thọ', 'Phú Yên', 'Quảng Bình', 'Quảng Nam',
+      'Quảng Ngãi', 'Quảng Ninh', 'Quảng Trị', 'Sóc Trăng', 'Sơn La', 'Tây Ninh', 'Thái Bình', 'Thái Nguyên',
+      'Thanh Hóa', 'Thừa Thiên Huế', 'Tiền Giang', 'Trà Vinh', 'Tuyên Quang', 'Vĩnh Long', 'Vĩnh Phúc', 'Yên Bái'
+    ];
+
+    const provEl = document.getElementById('ep-province');
+    provinces.forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; provEl.appendChild(o); });
+
+    const dayEl = document.getElementById('ep-day');
+    for (let d = 1; d <= 31; d++) { const o = document.createElement('option'); o.value = d; o.textContent = d; dayEl.appendChild(o); }
+    const monEl = document.getElementById('ep-month');
+    for (let m = 1; m <= 12; m++) { const o = document.createElement('option'); o.value = m; o.textContent = m; monEl.appendChild(o); }
+    const yearEl = document.getElementById('ep-year');
+    for (let y = 2015; y >= 1960; y--) { const o = document.createElement('option'); o.value = y; o.textContent = y; yearEl.appendChild(o); }
+
+    function fillForm(u) {
+      document.getElementById('ep-username').textContent = u.username;
+      document.getElementById('ep-nickname').textContent = u.nickname || u.username;
+      document.getElementById('ep-status').value = u.status || '';
+      document.getElementById('ep-email').value = u.email || '';
+      provEl.value = provinces.includes(u.province) ? u.province : '...';
+      dayEl.value = u.birthDay || 1;
+      monEl.value = u.birthMonth || 1;
+      yearEl.value = u.birthYear || 2000;
+      document.getElementById('ep-gender').value = u.gender || 'Nữ';
+    }
+
+    document.getElementById('btn-edit-username').onclick = () => {
+      openModal('🔒 Đổi Tên đăng nhập', (body) => {
+        body.innerHTML = `<label style="color:#22c55e;font-weight:600;">Tên đăng nhập mới (3–20 ký tự):</label><input class="m-input" id="m-uname" maxlength="20" /><div id="m-err" style="color:#f87171;font-size:0.84rem;margin-bottom:8px;"></div><button class="m-btn" id="m-save-u" style="width:100%;">Lưu tên đăng nhập</button>`;
+        document.getElementById('m-uname').value = currentUser.username;
+        document.getElementById('m-save-u').onclick = async () => {
+          const res = await fetch('/api/profile', {
+            method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+            body: JSON.stringify({ username: document.getElementById('m-uname').value.trim() })
+          });
+          const d = await res.json();
+          if (!res.ok) document.getElementById('m-err').textContent = d.error;
+          else { currentUser = d.user; updateMyBar(); fillForm(currentUser); closeModal(); }
+        };
+      });
+    };
+
+    document.getElementById('btn-edit-nickname').onclick = () => {
+      openModal('🪪 Đổi Tên nick name', (body) => {
+        body.innerHTML = `<label style="color:#22c55e;font-weight:600;">Nick name hiển thị (2–25 ký tự):</label><input class="m-input" id="m-nname" maxlength="25" /><div id="m-err" style="color:#f87171;font-size:0.84rem;margin-bottom:8px;"></div><button class="m-btn" id="m-save-n" style="width:100%;">Lưu nick name</button>`;
+        document.getElementById('m-nname').value = currentUser.nickname || currentUser.username;
+        document.getElementById('m-save-n').onclick = async () => {
+          const res = await fetch('/api/profile', {
+            method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+            body: JSON.stringify({ nickname: document.getElementById('m-nname').value.trim() })
+          });
+          const d = await res.json();
+          if (!res.ok) document.getElementById('m-err').textContent = d.error;
+          else { currentUser = d.user; updateMyBar(); fillForm(currentUser); closeModal(); }
+        };
+      });
+    };
+
+    document.getElementById('edit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById('ep-msg');
+      msgEl.style.color = '#9ca3af'; msgEl.textContent = 'Đang lưu...';
+      try {
+        const res = await fetch('/api/profile', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({
+            status: document.getElementById('ep-status').value,
+            email: document.getElementById('ep-email').value,
+            province: provEl.value,
+            birthDay: Number(dayEl.value),
+            birthMonth: Number(monEl.value),
+            birthYear: Number(yearEl.value),
+            gender: document.getElementById('ep-gender').value
+          })
+        });
+        const d = await res.json();
+        if (!res.ok) { msgEl.style.color = '#f87171'; msgEl.textContent = d.error; }
+        else {
+          currentUser = d.user;
+          updateMyBar();
+          fillForm(currentUser);
+          msgEl.style.color = '#4ade80';
+          msgEl.textContent = '✅ Đã cập nhật hồ sơ thành công!';
+        }
+      } catch {
+        msgEl.style.color = '#f87171'; msgEl.textContent = 'Lỗi kết nối máy chủ!';
+      }
+    });
+
+    initWapPage({
+      activeTab: 'profile',
+      locationName: 'Chỉnh sửa hồ sơ',
+      onReady: ({ user }) => fillForm(user)
+    });
+  </script>
+</body>
+</html>
