@@ -47,6 +47,9 @@ function updateMyBar() {
   document.getElementById('my-admin-badge').classList.toggle('hidden', currentUser.role !== 'Admin');
   document.getElementById('top-profile-link').href = '/profile?user=' + currentUser.memberId;
   renderAvatarEl(document.getElementById('my-avatar'), currentUser.username, currentUser.avatar);
+
+  const adminLink = document.getElementById('sm-admin-link');
+  if (adminLink) adminLink.classList.toggle('hidden', currentUser.role !== 'Admin');
 }
 
 function openModal(title, fn) {
@@ -67,6 +70,76 @@ function openInfoModal(title, text) {
     p.style.lineHeight = '1.6';
     p.textContent = text;
     b.appendChild(p);
+  });
+}
+
+function openSearchNickModal() {
+  openModal('🔍 Tìm kiếm thành viên', (body) => {
+    body.innerHTML = `
+      <label style="color:#22c55e;font-weight:600;">Nhập ID hoặc Tên nick đang online:</label>
+      <input class="m-input" id="sm-search-val" placeholder="Ví dụ: 1 hoặc tên thành viên..." />
+      <div id="sm-search-res" style="margin-bottom:10px;font-size:0.86rem;"></div>
+      <button class="m-btn" id="sm-search-go" style="width:100%;">Tìm kiếm</button>
+    `;
+    const inp = document.getElementById('sm-search-val');
+    const resBox = document.getElementById('sm-search-res');
+
+    async function doSearch() {
+      const q = inp.value.trim();
+      if (!q) return;
+      if (/^\d+$/.test(q)) {
+        window.location.href = '/profile?user=' + encodeURIComponent(q);
+        return;
+      }
+      resBox.textContent = 'Đang tìm...';
+      try {
+        const r = await fetch('/api/online', { headers: { Authorization: 'Bearer ' + token } });
+        const d = await r.json();
+        const matches = (d.users || []).filter(u => u.username.toLowerCase().includes(q.toLowerCase()));
+        resBox.innerHTML = '';
+        if (!matches.length) {
+          resBox.style.color = '#f87171';
+          resBox.textContent = 'Không tìm thấy nick này đang online. Thử nhập số ID để tìm kể cả khi offline!';
+          return;
+        }
+        matches.forEach(u => {
+          const row = document.createElement('div');
+          row.className = 'list-row';
+          row.style.cursor = 'pointer';
+          row.textContent = `${genderIcon(u.gender)} ${u.username} [ID:${u.memberId}]`;
+          row.onclick = () => { window.location.href = '/profile?user=' + u.memberId; };
+          resBox.appendChild(row);
+        });
+      } catch {
+        resBox.textContent = 'Lỗi tìm kiếm!';
+      }
+    }
+    document.getElementById('sm-search-go').onclick = doSearch;
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
+    setTimeout(() => inp.focus(), 50);
+  });
+}
+
+function openShopModal() {
+  openModal('🛒 Cửa hàng Quà tặng', (body) => {
+    const items = [
+      { icon: '🌹', name: 'Hoa hồng', price: 300 },
+      { icon: '🎂', name: 'Bánh kem', price: 500 },
+      { icon: '🧸', name: 'Gấu bông', price: 1000 },
+      { icon: '👑', name: 'Vương miện', price: 3000 },
+      { icon: '💍', name: 'Nhẫn kim cương', price: 5000 }
+    ];
+    body.innerHTML = `<div style="margin-bottom:10px;color:#9ca3af;">Số dư hiện tại: <strong style="color:#facc15;">${fmt(currentUser ? currentUser.xu : 0)} Xu</strong></div>`;
+    items.forEach(it => {
+      const row = document.createElement('div');
+      row.className = 'list-row';
+      row.innerHTML = `<span>${it.icon} <strong>${it.name}</strong></span><span style="color:#facc15;font-weight:700;">${fmt(it.price)} Xu</span>`;
+      body.appendChild(row);
+    });
+    const note = document.createElement('div');
+    note.style.cssText = 'margin-top:12px;font-size:0.83rem;color:#22c55e;';
+    note.textContent = '💡 Vào Trang cá nhân của bạn bè bấm nút "🎁 Tặng quà" để mua và gửi tặng ngay!';
+    body.appendChild(note);
   });
 }
 
@@ -182,10 +255,18 @@ function openImagePickerModal({ title = '📷 Tải ảnh lên', maxW = 800, max
   });
 }
 
+function doLogout() {
+  localStorage.removeItem('wap_token');
+  sessionStorage.removeItem('wap_token');
+  if (socket) socket.disconnect();
+  window.location.href = '/';
+}
+
 function renderSharedLayout(activeTab) {
   const headerEl = document.getElementById('wap-header');
   if (headerEl) {
     headerEl.innerHTML = `
+      <div class="menu-backdrop" id="menu-backdrop"></div>
       <div class="box">
         <div class="banner">
           <a href="/home" class="site-logo">PRINCESS</a>
@@ -195,26 +276,51 @@ function renderSharedLayout(activeTab) {
             <span class="c-pink">Giải</span> <span class="c-cyan">trí</span>
           </div>
         </div>
-        <div class="icon-nav">
-          <a href="/home" class="icon-nav-item ${activeTab === 'home' ? 'active' : ''}">
-            <span class="ico">🏠</span><span class="lbl">Home</span>
-          </a>
-          <a href="/online" class="icon-nav-item ${activeTab === 'online' ? 'active' : ''}">
-            <span class="ico">👥<span class="badge-red" id="badge-online">1</span></span><span class="lbl">Trực tuyến</span>
-          </a>
-          <a href="/feed" class="icon-nav-item ${activeTab === 'feed' ? 'active' : ''}">
-            <span class="ico">📋</span><span class="lbl">Bảng tin</span>
-          </a>
-          <a href="/notifications" class="icon-nav-item ${activeTab === 'notifs' ? 'active' : ''}">
-            <span class="ico">🔔<span class="badge-red hidden" id="badge-notifs">0</span></span><span class="lbl">Thông báo</span>
-          </a>
-          <a href="/mail" class="icon-nav-item ${activeTab === 'mail' ? 'active' : ''}">
-            <span class="ico">✉️<span class="badge-red hidden" id="badge-mails">0</span></span><span class="lbl">Tin nhắn</span>
-          </a>
-          <a href="/home#menu-section" class="icon-nav-item ${activeTab === 'menu' ? 'active' : ''}">
-            <span class="ico">☰</span><span class="lbl">Menu</span>
-          </a>
+
+        <div class="nav-wrap">
+          <div class="icon-nav">
+            <a href="/home" class="icon-nav-item ${activeTab === 'home' ? 'active' : ''}">
+              <span class="ico">🏠</span><span class="lbl">Home</span>
+            </a>
+            <a href="/online" class="icon-nav-item ${activeTab === 'online' ? 'active' : ''}">
+              <span class="ico">👥<span class="badge-red" id="badge-online">1</span></span><span class="lbl">Trực tuyến</span>
+            </a>
+            <a href="/feed" class="icon-nav-item ${activeTab === 'feed' ? 'active' : ''}">
+              <span class="ico">📋</span><span class="lbl">Bảng tin</span>
+            </a>
+            <a href="/notifications" class="icon-nav-item ${activeTab === 'notifs' ? 'active' : ''}">
+              <span class="ico">🔔<span class="badge-red hidden" id="badge-notifs">0</span></span><span class="lbl">Thông báo</span>
+            </a>
+            <a href="/mail" class="icon-nav-item ${activeTab === 'mail' ? 'active' : ''}">
+              <span class="ico">✉️<span class="badge-red hidden" id="badge-mails">0</span></span><span class="lbl">Tin nhắn</span>
+            </a>
+            <button type="button" class="icon-nav-item ${activeTab === 'menu' ? 'active' : ''}" id="btn-top-menu">
+              <span class="ico" id="top-menu-ico">☰</span><span class="lbl">Menu</span>
+            </button>
+          </div>
+
+          <!-- BẢNG MENU TRƯỢT TỪ PHẢI SANG TRÁI -->
+          <div class="side-menu-panel" id="side-menu-panel">
+            <div class="sm-group">
+              <a href="/profile" class="sm-item"><span class="sm-ico">👤</span><span>Trang cá nhân</span></a>
+              <button type="button" class="sm-item" id="sm-search-btn"><span class="sm-ico">🔍</span><span>Tìm kiếm nick</span></button>
+              <a href="/friends" class="sm-item"><span class="sm-ico">👥</span><span>Bạn bè</span></a>
+            </div>
+            <div class="sm-spacer"></div>
+            <div class="sm-group">
+              <button type="button" class="sm-item" id="sm-shop-btn"><span class="sm-ico">🛒</span><span>Cửa hàng</span></button>
+              <a href="/diendan" class="sm-item"><span class="sm-ico">👥</span><span>Diễn đàn</span></a>
+              <a href="/home#chat-section" class="sm-item" id="sm-game-btn"><span class="sm-ico">🎮</span><span>Khu giải trí</span></a>
+            </div>
+            <div class="sm-spacer"></div>
+            <div class="sm-group">
+              <a href="/profile/settings" class="sm-item"><span class="sm-ico">⚙️</span><span>Cài đặt</span></a>
+              <a href="/admin" class="sm-item hidden" id="sm-admin-link" style="color:var(--orange);"><span class="sm-ico">🛡️</span><span>Quản trị Admin</span></a>
+              <button type="button" class="sm-item" id="sm-logout-btn"><span class="sm-ico">↪️</span><span>Đăng xuất</span></button>
+            </div>
+          </div>
         </div>
+
         <div class="user-bar">
           <a href="/profile" class="user-left" id="top-profile-link" title="Xem Trang cá nhân">
             <div class="avatar-circle" id="my-avatar">?</div>
@@ -235,6 +341,42 @@ function renderSharedLayout(activeTab) {
         </div>
       </div>
     `;
+
+    // Xử lý bật/tắt Menu trượt (☰ <-> ✖)
+    const menuBtn = document.getElementById('btn-top-menu');
+    const menuIco = document.getElementById('top-menu-ico');
+    const menuPanel = document.getElementById('side-menu-panel');
+    const backdrop = document.getElementById('menu-backdrop');
+
+    function setMenuOpen(open) {
+      menuPanel.classList.toggle('open', open);
+      backdrop.classList.toggle('open', open);
+      menuBtn.classList.toggle('menu-opened', open);
+      menuIco.textContent = open ? '✕' : '☰';
+    }
+
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMenuOpen(!menuPanel.classList.contains('open'));
+    });
+    backdrop.addEventListener('click', () => setMenuOpen(false));
+
+    document.getElementById('sm-search-btn').onclick = () => {
+      setMenuOpen(false);
+      openSearchNickModal();
+    };
+    document.getElementById('sm-shop-btn').onclick = () => {
+      setMenuOpen(false);
+      openShopModal();
+    };
+    document.getElementById('sm-game-btn').onclick = (e) => {
+      setMenuOpen(false);
+      if (typeof switchRoom === 'function') {
+        e.preventDefault();
+        switchRoom('Trò chơi');
+      }
+    };
+    document.getElementById('sm-logout-btn').onclick = doLogout;
   }
 
   const footerEl = document.getElementById('wap-footer');
@@ -258,7 +400,7 @@ function renderSharedLayout(activeTab) {
                 <option value="light">Light</option>
               </select>
             </div>
-            <div style="color:var(--text-sub);font-size:0.8rem;">Version: 3.3.0</div>
+            <div style="color:var(--text-sub);font-size:0.8rem;">Version: 3.4.0</div>
           </div>
           <button class="top-scroll-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Lên đầu trang">↑</button>
         </div>
@@ -286,12 +428,7 @@ function renderSharedLayout(activeTab) {
 
     document.getElementById('modal-close').onclick = closeModal;
     document.getElementById('modal-overlay').onclick = (e) => { if (e.target.id === 'modal-overlay') closeModal(); };
-    document.getElementById('btn-logout').onclick = () => {
-      localStorage.removeItem('wap_token');
-      sessionStorage.removeItem('wap_token');
-      if (socket) socket.disconnect();
-      window.location.href = '/';
-    };
+    document.getElementById('btn-logout').onclick = doLogout;
   }
 }
 
