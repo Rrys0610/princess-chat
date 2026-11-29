@@ -165,6 +165,7 @@
         });
         const data = await res.json();
         if (res.ok && data.message) appendPmBubble(data.message);
+else if (data.error) alert(data.error);
       } catch {}
     });
 

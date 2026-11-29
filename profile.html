@@ -712,18 +712,35 @@
           loadProfile(u.memberId);
         };
         document.getElementById('p-btn-gift').onclick = () => openGiftModal(u);
-
-        const marryBtn = document.getElementById('p-btn-marry');
+const marryBtn = document.getElementById('p-btn-marry');
         if (u.memberId === currentUser.spouseId) {
           marryBtn.classList.remove('hidden');
           marryBtn.textContent = '💔 Hủy kết hôn';
           marryBtn.style.color = '#f87171';
+          marryBtn.style.borderColor = '#7f1d1d';
           marryBtn.onclick = handleDivorce;
         } else if (u.spouseId || currentUser.spouseId) {
           marryBtn.classList.add('hidden');
+        } else if (u.marriageRequestFrom === currentUser.memberId) {
+          marryBtn.classList.remove('hidden');
+          marryBtn.textContent = '💔 Hủy cầu hôn';
+          marryBtn.style.color = '#f59e0b';
+          marryBtn.style.borderColor = '#b45309';
+          marryBtn.onclick = async () => {
+            if (!confirm(`Hủy lời mời cầu hôn đã gửi cho ${u.nickname || u.username}?`)) return;
+            const r = await fetch(`/api/user/${u.memberId}/cancel-marry`, {
+              method: 'POST',
+              headers: { Authorization: 'Bearer ' + token }
+            });
+            const d = await r.json();
+            if (!r.ok) return alert(d.error || 'Lỗi hủy cầu hôn!');
+            alert(d.message);
+            loadProfile(u.memberId);
+          };
         } else {
           marryBtn.classList.remove('hidden');
           marryBtn.style.color = '';
+          marryBtn.style.borderColor = '';
           marryBtn.textContent = currentUser.marriageRequestFrom === u.memberId ? '💍 Đồng ý kết hôn' : '💍 Cầu hôn';
           marryBtn.onclick = async () => {
             const r = await fetch(`/api/user/${u.memberId}/marry`, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
@@ -734,7 +751,6 @@
             loadProfile(u.memberId);
           };
         }
-      }
 
       loadWall(memberId);
     }

@@ -101,6 +101,8 @@ const userSchema = new mongoose.Schema({
   cover: { type: String, default: '' },
   role: { type: String, default: 'Thành viên' },
   banned: { type: Boolean, default: false },
+  privacyMessage: { type: String, default: 'all' },
+  privacyOnline: { type: String, default: 'visible' },
   spouseId: { type: Number, default: null },
   spouseName: { type: String, default: '' },
   marriageRequestFrom: { type: Number, default: null },
@@ -244,6 +246,8 @@ function sanitizeUser(u) {
     avatar: u.avatar || '',
     cover: u.cover || '',
     role: u.role || 'Thành viên',
+    privacyMessage: u.privacyMessage || 'all',
+    privacyOnline: u.privacyOnline || 'visible',
     spouseId: u.spouseId || null,
     spouseName: u.spouseName || '',
     marriageRequestFrom: u.marriageRequestFrom || null,
@@ -275,6 +279,7 @@ function buildOnlinePayload() {
   const roomCounts = { 'Bữa tiệc': 0, 'Trò chơi': 0, 'Giao lưu': 0, 'Chat room': 0 };
   const uniqueMap = new Map();
   for (const info of onlineUsers.values()) {
+    if (info.hideOnline) continue; // Ẩn khỏi danh sách online nếu người dùng bật quyền riêng tư
     const rm = info.room === 'Chát room' ? 'Chat room' : info.room;
     if (roomCounts[rm] !== undefined) roomCounts[rm]++;
     uniqueMap.set(info.memberId, {
@@ -298,6 +303,13 @@ function emitToMember(memberId, event, data) {
   for (const [sockId, info] of onlineUsers.entries()) {
     if (info.memberId === memberId) io.to(sockId).emit(event, data);
   }
+}
+
+function isMemberVisiblyOnline(memberId) {
+  for (const info of onlineUsers.values()) {
+    if (info.memberId === memberId && !info.hideOnline) return true;
+  }
+  return false;
 }
 
 async function createAndPushNotif({ toId, fromUser, text }) {
@@ -366,7 +378,7 @@ app.post('/api/login', async (req, res) => {
   } catch { res.status(500).json({ error: 'Lỗi máy chủ khi đăng nhập.' }); }
 });
 
-// ===== HỒ SƠ & TRỰC TUYẾN =====
+// ===== HỒ SƠ, ĐỔI MẬT KHẨU, QUYỀN RIÊNG TƯ & TRỰC TUYẾN =====
 app.get('/api/me', async (req, res) => {
   const payload = getAuthUser(req);
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
@@ -388,6 +400,26 @@ app.get('/api/online', (req, res) => {
   res.json(buildOnlinePayload());
 });
 
+app.post('/api/profile/change-password', async (req, res) => {
+  const payload = getAuthUser(req);
+  if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  const currentPassword = String(req.body.currentPassword || '');
+  const newPassword = String(req.body.newPassword || '');
+  if (!currentPassword || newPassword.length < 6) {
+    return res.status(400).json({ error: 'Vui lòng nhập đúng mật khẩu cũ và mật khẩu mới từ 6 ký tự trở lên.' });
+  }
+  try {
+    const user = await User.findOne({ memberId: payload.memberId });
+    if (!user) return res.status(404).json({ error: 'Tài khoản không tồn tại.' });
+    if (!verifyPassword(currentPassword, user.passwordHash)) {
+      return res.status(400).json({ error: 'Mật khẩu hiện tại không chính xác!' });
+    }
+    user.passwordHash = hashPassword(newPassword);
+    await user.save();
+    res.json({ message: '✅ Đã đổi mật khẩu thành công!' });
+  } catch { res.status(500).json({ error: 'Lỗi khi đổi mật khẩu.' }); }
+});
+
 app.put('/api/profile', async (req, res) => {
   const payload = getAuthUser(req);
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
@@ -400,6 +432,9 @@ app.put('/api/profile', async (req, res) => {
     if (req.body.birthDay !== undefined) updateData.birthDay = Math.min(31, Math.max(1, parseInt(req.body.birthDay, 10) || 1));
     if (req.body.birthMonth !== undefined) updateData.birthMonth = Math.min(12, Math.max(1, parseInt(req.body.birthMonth, 10) || 1));
     if (req.body.birthYear !== undefined) updateData.birthYear = Math.min(2020, Math.max(1950, parseInt(req.body.birthYear, 10) || 2000));
+
+    if (['all', 'contacts', 'friends'].includes(req.body.privacyMessage)) updateData.privacyMessage = req.body.privacyMessage;
+    if (['visible', 'hidden'].includes(req.body.privacyOnline)) updateData.privacyOnline = req.body.privacyOnline;
 
     if (req.body.nickname !== undefined) {
       const nick = String(req.body.nickname).trim().slice(0, 25);
@@ -443,6 +478,7 @@ app.put('/api/profile', async (req, res) => {
         info.gender = updated.gender || 'Nữ';
         info.mood = updated.mood || '';
         info.avatar = updated.avatar || '';
+        info.hideOnline = updated.privacyOnline === 'hidden';
       }
     }
     broadcastOnlineStats();
@@ -451,7 +487,8 @@ app.put('/api/profile', async (req, res) => {
 });
 
 app.get('/api/user/:id', async (req, res) => {
-  if (!getAuthUser(req)) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  const payload = getAuthUser(req);
+  if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
   const idNum = Number(req.params.id);
   if (!Number.isInteger(idNum)) return res.status(400).json({ error: 'ID không hợp lệ.' });
   try {
@@ -460,12 +497,15 @@ app.get('/api/user/:id', async (req, res) => {
     let location = 'Ngoại tuyến';
     let isOnline = false;
     let liveMins = 0;
-    for (const info of onlineUsers.values()) {
-      if (info.memberId === idNum) {
-        isOnline = true;
-        location = info.location || 'Trang chủ';
-        if (info.connectedAt) liveMins = Math.floor((Date.now() - info.connectedAt) / 60000);
-        break;
+    const hideFromOthers = user.privacyOnline === 'hidden' && payload.memberId !== idNum;
+    if (!hideFromOthers) {
+      for (const info of onlineUsers.values()) {
+        if (info.memberId === idNum) {
+          isOnline = true;
+          location = info.location || 'Trang chủ';
+          if (info.connectedAt) liveMins = Math.floor((Date.now() - info.connectedAt) / 60000);
+          break;
+        }
       }
     }
     const data = sanitizeUser(user);
@@ -503,7 +543,23 @@ app.post('/api/user/:id/marry', async (req, res) => {
     res.json({ status: 'proposed', message: `💍 Đã gửi lời cầu hôn tới ${target.username}!` });
   } catch { res.status(500).json({ error: 'Lỗi xử lý kết hôn.' }); }
 });
-
+app.post('/api/user/:id/cancel-marry', async (req, res) => {
+  const payload = getAuthUser(req);
+  if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  const targetId = Number(req.params.id);
+  if (!Number.isInteger(targetId)) return res.status(400).json({ error: 'ID không hợp lệ.' });
+  try {
+    const target = await User.findOne({ memberId: targetId });
+    if (!target) return res.status(404).json({ error: 'Không tìm thấy người dùng.' });
+    if (target.marriageRequestFrom === payload.memberId) {
+      target.marriageRequestFrom = null;
+      await target.save();
+    }
+    res.json({ status: 'cancelled', message: '💔 Đã hủy lời mời cầu hôn.' });
+  } catch {
+    res.status(500).json({ error: 'Lỗi hủy lời mời cầu hôn.' });
+  }
+});
 app.post('/api/marry/divorce', async (req, res) => {
   const payload = getAuthUser(req);
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
@@ -680,7 +736,7 @@ app.get('/api/forum', async (req, res) => {
       threads: threads.map(t => ({ ...t, replyCount: t.replies ? t.replies.length : 0, replies: undefined })),
       totalThreads: allCount,
       totalReplies: replyAgg[0] ? replyAgg[0].total : 0,
-      onlineCount: onlineUsers.size
+      onlineCount: buildOnlinePayload().totalOnline
     });
   } catch { res.status(500).json({ error: 'Lỗi tải diễn đàn.' }); }
 });
@@ -804,10 +860,7 @@ app.post('/api/user/:id/unfriend', async (req, res) => {
     if (!me) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
     me.friends = me.friends.filter(id => id !== targetId);
     await me.save();
-    if (target) {
-      target.friends = target.friends.filter(id => id !== me.memberId);
-      await target.save();
-    }
+    if (target) { target.friends = target.friends.filter(id => id !== me.memberId); await target.save(); }
     res.json({ message: 'Đã hủy kết bạn.', me: sanitizeUser(me) });
   } catch { res.status(500).json({ error: 'Lỗi hủy kết bạn.' }); }
 });
@@ -871,18 +924,17 @@ app.get('/api/friends', async (req, res) => {
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
   try {
     const me = await User.findOne({ memberId: payload.memberId }).lean();
-    const onlineIds = new Set([...onlineUsers.values()].map(u => u.memberId));
     const [friendsRaw, requestsRaw, sentRaw] = await Promise.all([
       User.find({ memberId: { $in: me.friends || [] } }).select('memberId username nickname avatar gender role mood lastActiveAt').lean(),
       User.find({ memberId: { $in: me.friendRequests || [] } }).select('memberId username nickname avatar gender role lastActiveAt').lean(),
       User.find({ friendRequests: payload.memberId }).select('memberId username nickname avatar gender role lastActiveAt').lean()
     ]);
-    const decorate = (list) => list.map(u => ({ ...u, username: u.nickname || u.username, isOnline: onlineIds.has(u.memberId) }));
+    const decorate = (list) => list.map(u => ({ ...u, username: u.nickname || u.username, isOnline: isMemberVisiblyOnline(u.memberId) }));
     res.json({ friends: decorate(friendsRaw), requests: decorate(requestsRaw), sent: decorate(sentRaw) });
   } catch { res.status(500).json({ error: 'Lỗi tải bạn bè.' }); }
 });
 
-// ===== THÔNG BÁO & TIN NHẮN RIÊNG =====
+// ===== THÔNG BÁO & TIN NHẮN RIÊNG (KIỂM TRA QUYỀN RIÊNG TƯ) =====
 app.get('/api/notifications', async (req, res) => {
   const payload = getAuthUser(req);
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
@@ -909,10 +961,9 @@ app.get('/api/mail/conversations', async (req, res) => {
     const partnerIds = Array.from(partnerMap.keys());
     const users = await User.find({ memberId: { $in: partnerIds } }).select('memberId username nickname avatar gender role').lean();
     const userById = new Map(users.map(u => [u.memberId, u]));
-    const onlineIds = new Set([...onlineUsers.values()].map(u => u.memberId));
     const conversations = partnerIds.map(pid => {
       const u = userById.get(pid) || { memberId: pid, username: `ID ${pid}`, avatar: '', gender: 'Nữ', role: 'Thành viên' };
-      return { ...partnerMap.get(pid), username: u.nickname || u.username, avatar: u.avatar, gender: u.gender, role: u.role, isOnline: onlineIds.has(pid) };
+      return { ...partnerMap.get(pid), username: u.nickname || u.username, avatar: u.avatar, gender: u.gender, role: u.role, isOnline: isMemberVisiblyOnline(pid) };
     });
     res.json({ conversations });
   } catch { res.status(500).json({ error: 'Lỗi tải hộp thoại.' }); }
@@ -944,6 +995,23 @@ app.post('/api/mail/send', async (req, res) => {
   try {
     const [me, target] = await Promise.all([User.findOne({ memberId: payload.memberId }).lean(), User.findOne({ memberId: toId }).lean()]);
     if (!me || !target) return res.status(404).json({ error: 'Không tìm thấy người nhận.' });
+
+    const isAdmin = String(me.role || '').toLowerCase() === 'admin';
+    if (!isAdmin) {
+      const rule = target.privacyMessage || 'all';
+      if (rule === 'friends' && !(target.friends || []).includes(me.memberId)) {
+        return res.status(403).json({ error: 'Người dùng này cài đặt chỉ cho phép bạn bè mới có thể nhắn tin!' });
+      }
+      if (rule === 'contacts') {
+        const isContact = (target.friends || []).includes(me.memberId) ||
+          (target.following || []).includes(me.memberId) ||
+          !!(await PrivateMessage.exists({ fromId: target.memberId, toId: me.memberId }));
+        if (!isContact) {
+          return res.status(403).json({ error: 'Người dùng này cài đặt chỉ nhận tin nhắn từ người trong danh bạ!' });
+        }
+      }
+    }
+
     const msg = await PrivateMessage.create({ fromId: me.memberId, toId, text });
     emitToMember(toId, 'new mail', { ...msg.toObject(), fromName: me.nickname || me.username });
     res.json({ message: msg });
@@ -1104,6 +1172,7 @@ app.get('/mail/box', (req, res) => res.sendFile(path.join(__dirname, 'mail.html'
 app.get('/profile', (req, res) => res.sendFile(path.join(__dirname, 'profile.html')));
 app.get('/profile/edit', (req, res) => res.sendFile(path.join(__dirname, 'edit-profile.html')));
 app.get('/profile/settings', (req, res) => res.sendFile(path.join(__dirname, 'settings.html')));
+app.get('/profile/settings/privacy', (req, res) => res.sendFile(path.join(__dirname, 'settings.html')));
 app.get('/settings', (req, res) => res.sendFile(path.join(__dirname, 'settings.html')));
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 
@@ -1126,6 +1195,7 @@ io.on('connection', async (socket) => {
   onlineUsers.set(socket.id, {
     memberId: dbUser.memberId, username: dbUser.nickname || dbUser.username, avatar: dbUser.avatar || '',
     gender: dbUser.gender || 'Nữ', role: dbUser.role || 'Thành viên', mood: dbUser.mood || '',
+    hideOnline: dbUser.privacyOnline === 'hidden',
     room: initialRoom, location: 'Trang chủ', connectedAt
   });
   broadcastOnlineStats();

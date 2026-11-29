@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PRINCESS - Cài đặt chung</title>
+  <title>PRINCESS - Cài đặt</title>
   <link rel="stylesheet" href="/common.css">
   <style>
     .crumb-bar {
@@ -15,8 +15,9 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
-    .crumb-bar a { color: var(--orange); text-decoration: none; }
+    .crumb-bar a { color: var(--orange); text-decoration: none; cursor: pointer; }
     .crumb-bar a:hover { text-decoration: underline; }
 
     .settings-wrap { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
@@ -74,6 +75,48 @@
     }
     body.light .num-input { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
 
+    /* Card Cài đặt tài khoản (Ảnh 2) */
+    .acc-list {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #07090c;
+      overflow: hidden;
+    }
+    body.light .acc-list { background: #fff; }
+    .acc-item {
+      width: 100%;
+      padding: 11px 13px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--orange);
+      font-size: 0.93rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+    }
+    .acc-item:last-child { border-bottom: none; }
+    .acc-item:hover { background: rgba(245, 158, 11, 0.08); }
+
+    /* Giao diện Cài đặt quyền riêng tư (Ảnh 3) */
+    .priv-group { margin-bottom: 16px; }
+    .priv-title { color: var(--green); font-weight: 700; font-size: 0.95rem; margin-bottom: 8px; }
+    .priv-radio {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 2px;
+      cursor: pointer;
+      color: var(--green);
+      font-size: 0.93rem;
+      font-weight: 500;
+    }
+    .priv-radio input { width: 17px; height: 17px; accent-color: #3b82f6; cursor: pointer; }
+
     @media (max-width: 580px) {
       .set-grid-2 { grid-template-columns: 1fr; }
     }
@@ -83,7 +126,8 @@
   <div class="wap-container">
     <div id="wap-header"></div>
 
-    <div class="box">
+    <!-- MÀN HÌNH 1: CÀI ĐẶT CHUNG -->
+    <div class="box" id="general-view">
       <div class="crumb-bar">
         <a href="/profile">👤 Hồ sơ</a>
         <span style="color:var(--text-sub);">|</span>
@@ -91,7 +135,6 @@
       </div>
 
       <div class="settings-wrap">
-        <!-- 1. Thông báo đẩy -->
         <div class="set-card">
           <div class="set-title">🔔 Thông báo đẩy</div>
           <div class="set-desc">Nhận thông báo khi có tin nhắn mới. Cài đặt áp dụng riêng cho thiết bị này.</div>
@@ -99,7 +142,6 @@
           <button type="button" class="btn-send" id="btn-enable-push">Bật thông báo</button>
         </div>
 
-        <!-- 2. Cài đặt chức năng -->
         <div class="set-card">
           <div class="set-title">Cài đặt chức năng</div>
           <div class="set-grid-2">
@@ -114,7 +156,6 @@
           </div>
         </div>
 
-        <!-- 3. Hiển thị hiệu ứng người dùng -->
         <div class="set-card">
           <div class="set-title">👁️ Hiển thị hiệu ứng người dùng</div>
           <label class="chk-box">
@@ -126,7 +167,6 @@
           </label>
         </div>
 
-        <!-- 4. Giao diện nhập liệu -->
         <div class="set-card">
           <div class="set-title">✏️ Giao diện nhập liệu</div>
           <div class="set-grid-2">
@@ -147,7 +187,6 @@
           </div>
         </div>
 
-        <!-- 5. Chọn ngôn ngữ -->
         <div class="set-card">
           <div class="set-title">Chọn ngôn ngữ</div>
           <div class="set-grid-2">
@@ -162,8 +201,65 @@
           </div>
         </div>
 
+        <!-- CÀI ĐẶT TÀI KHOẢN (THEO ẢNH MẪU) -->
+        <div class="set-card">
+          <div class="set-title">Cài đặt tài khoản</div>
+          <div class="acc-list">
+            <button type="button" class="acc-item" id="btn-open-pass">
+              <span>🔑</span><span>Thay đổi mật khẩu</span>
+            </button>
+            <a href="/profile/settings/privacy" class="acc-item" id="btn-open-privacy">
+              <span>🔒</span><span>Cài đặt quyền riêng tư</span>
+            </a>
+            <button type="button" class="acc-item" id="btn-reset-settings">
+              <span>🔄</span><span>Khôi phục cài đặt</span>
+            </button>
+          </div>
+        </div>
+
         <div id="set-msg" style="color:var(--green); font-weight:600; font-size:0.9rem;"></div>
-        <button type="button" class="btn-send" id="btn-save-settings" style="width:fit-content;">💾 Lưu cài đặt</button>
+        <button type="button" class="btn-send" id="btn-save-settings" style="width:fit-content;">💾 Lưu</button>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH 2: CÀI ĐẶT QUYỀN RIÊNG TƯ (THEO ẢNH 3) -->
+    <div class="box hidden" id="privacy-view">
+      <div class="crumb-bar" style="justify-content:space-between;">
+        <span style="color:var(--green);">⚙️ Cài đặt quyền riêng tư</span>
+        <a href="/profile/settings" id="btn-back-general" style="font-size:0.86rem;">← Quay lại</a>
+      </div>
+
+      <div class="settings-wrap">
+        <div class="priv-group">
+          <div class="priv-title">Ai có thể nhắn tin cho bạn</div>
+          <label class="priv-radio">
+            <input type="radio" name="privMsg" value="all" checked />
+            <span>Tất cả có thể nhắn tin</span>
+          </label>
+          <label class="priv-radio">
+            <input type="radio" name="privMsg" value="contacts" />
+            <span>Chỉ được nhắn trong danh bạ</span>
+          </label>
+          <label class="priv-radio">
+            <input type="radio" name="privMsg" value="friends" />
+            <span>Chỉ bạn bè mới có thể nhắn</span>
+          </label>
+        </div>
+
+        <div class="priv-group">
+          <div class="priv-title">Xuất hiện bạn trong danh sách online</div>
+          <label class="priv-radio">
+            <input type="radio" name="privOnline" value="visible" checked />
+            <span>Tất cả mọi người đều thấy</span>
+          </label>
+          <label class="priv-radio">
+            <input type="radio" name="privOnline" value="hidden" />
+            <span>Ẩn khỏi danh sách online</span>
+          </label>
+        </div>
+
+        <div id="priv-msg" style="font-size:0.9rem; font-weight:600;"></div>
+        <button type="button" class="btn-send" id="btn-save-privacy" style="width:fit-content;">Lưu</button>
       </div>
     </div>
 
@@ -173,6 +269,44 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/common.js"></script>
   <script>
+    const generalView = document.getElementById('general-view');
+    const privacyView = document.getElementById('privacy-view');
+
+    function showPrivacyView() {
+      generalView.classList.add('hidden');
+      privacyView.classList.remove('hidden');
+      if (currentUser) {
+        const pm = currentUser.privacyMessage || 'all';
+        const po = currentUser.privacyOnline || 'visible';
+        const pmRadio = document.querySelector(`input[name="privMsg"][value="${pm}"]`);
+        const poRadio = document.querySelector(`input[name="privOnline"][value="${po}"]`);
+        if (pmRadio) pmRadio.checked = true;
+        if (poRadio) poRadio.checked = true;
+      }
+    }
+
+    function showGeneralView() {
+      privacyView.classList.add('hidden');
+      generalView.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-open-privacy').addEventListener('click', (e) => {
+      e.preventDefault();
+      history.pushState({}, '', '/profile/settings/privacy');
+      showPrivacyView();
+    });
+
+    document.getElementById('btn-back-general').addEventListener('click', (e) => {
+      e.preventDefault();
+      history.pushState({}, '', '/profile/settings');
+      showGeneralView();
+    });
+
+    window.addEventListener('popstate', () => {
+      if (window.location.pathname.endsWith('/privacy')) showPrivacyView();
+      else showGeneralView();
+    });
+
     function loadSavedSettings() {
       let s = {};
       try { s = JSON.parse(localStorage.getItem('wap_settings') || '{}'); } catch {}
@@ -190,6 +324,10 @@
         else pushEl.textContent = 'Chưa bật';
       } else {
         pushEl.textContent = 'Trình duyệt không hỗ trợ thông báo đẩy';
+      }
+
+      if (window.location.pathname.endsWith('/privacy')) {
+        showPrivacyView();
       }
     }
 
@@ -223,9 +361,94 @@
     }
 
     document.getElementById('btn-save-settings').onclick = () => saveSettings(true);
-    document.querySelectorAll('.settings-wrap input').forEach(el => {
+    document.querySelectorAll('#general-view input').forEach(el => {
       el.addEventListener('change', () => saveSettings(true));
     });
+
+    // Khôi phục cài đặt mặc định
+    document.getElementById('btn-reset-settings').onclick = () => {
+      if (!confirm('Khôi phục toàn bộ cài đặt giao diện về mặc định?')) return;
+      localStorage.removeItem('wap_settings');
+      loadSavedSettings();
+      document.getElementById('set-msg').textContent = '🔄 Đã khôi phục cài đặt mặc định!';
+    };
+
+    // Modal Thay đổi mật khẩu
+    document.getElementById('btn-open-pass').onclick = () => {
+      openModal('🔑 Thay đổi mật khẩu', (body) => {
+        body.innerHTML = `
+          <label style="color:#22c55e;font-weight:600;">Mật khẩu hiện tại:</label>
+          <input type="password" class="m-input" id="pw-old" placeholder="Nhập mật khẩu cũ..." />
+          <label style="color:#22c55e;font-weight:600;">Mật khẩu mới (tối thiểu 6 ký tự):</label>
+          <input type="password" class="m-input" id="pw-new" placeholder="Nhập mật khẩu mới..." />
+          <label style="color:#22c55e;font-weight:600;">Nhập lại mật khẩu mới:</label>
+          <input type="password" class="m-input" id="pw-confirm" placeholder="Nhập lại mật khẩu mới..." />
+          <div id="pw-msg" style="margin-bottom:10px;font-size:0.86rem;"></div>
+          <button class="m-btn" id="pw-save" style="width:100%;">Xác nhận đổi mật khẩu</button>
+        `;
+        document.getElementById('pw-save').onclick = async () => {
+          const oldPw = document.getElementById('pw-old').value;
+          const newPw = document.getElementById('pw-new').value;
+          const cfPw = document.getElementById('pw-confirm').value;
+          const msgEl = document.getElementById('pw-msg');
+
+          if (newPw.length < 6) {
+            msgEl.style.color = '#f87171';
+            msgEl.textContent = 'Mật khẩu mới phải có ít nhất 6 ký tự!';
+            return;
+          }
+          if (newPw !== cfPw) {
+            msgEl.style.color = '#f87171';
+            msgEl.textContent = 'Mật khẩu nhập lại không khớp!';
+            return;
+          }
+
+          const res = await fetch('/api/profile/change-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+            body: JSON.stringify({ currentPassword: oldPw, newPassword: newPw })
+          });
+          const d = await res.json();
+          if (!res.ok) {
+            msgEl.style.color = '#f87171';
+            msgEl.textContent = d.error;
+          } else {
+            msgEl.style.color = '#4ade80';
+            msgEl.textContent = d.message;
+            setTimeout(closeModal, 1000);
+          }
+        };
+      });
+    };
+
+    // Lưu Cài đặt quyền riêng tư lên MongoDB
+    document.getElementById('btn-save-privacy').onclick = async () => {
+      const privacyMessage = document.querySelector('input[name="privMsg"]:checked').value;
+      const privacyOnline = document.querySelector('input[name="privOnline"]:checked').value;
+      const msgEl = document.getElementById('priv-msg');
+      msgEl.style.color = '#9ca3af';
+      msgEl.textContent = 'Đang lưu...';
+
+      try {
+        const res = await fetch('/api/profile', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ privacyMessage, privacyOnline })
+        });
+        const d = await res.json();
+        if (!res.ok) {
+          msgEl.style.color = '#f87171';
+          msgEl.textContent = d.error || 'Lỗi lưu cài đặt!';
+        } else {
+          currentUser = d.user;
+          msgEl.style.color = '#4ade80';
+          msgEl.textContent = '✅ Đã lưu cài đặt quyền riêng tư!';
+        }
+      } catch {
+        msgEl.style.color = '#f87171';
+        msgEl.textContent = 'Không thể kết nối máy chủ!';
+      }
+    };
 
     initWapPage({
       activeTab: 'profile',
