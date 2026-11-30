@@ -142,7 +142,84 @@
       45% { transform: scale(1.05); }
       65% { transform: scale(1.22); }
     }
+/* 2 Nút phòng Ngắm sao & Đèn lồng sáng lấp lánh có trái tim */
+    .xmas-room-links {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      z-index: 3;
+    }
+    .heart-room-btn {
+      position: relative;
+      overflow: hidden;
+      padding: 8px 15px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+      transition: transform 0.18s ease;
+    }
+    .heart-room-btn:hover { transform: translateY(-2px) scale(1.04); }
+    .heart-room-btn:active { transform: scale(0.96); }
 
+    /* Tia sáng lấp lánh quét qua nút */
+    .heart-room-btn::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: -60%;
+      width: 45%;
+      height: 140%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      transform: skewX(-24deg);
+      animation: btnShine 2.6s infinite ease-in-out;
+    }
+    @keyframes btnShine {
+      0% { left: -60%; }
+      45%, 100% { left: 135%; }
+    }
+
+    /* Nút màu hồng sáng lấp lánh */
+    .heart-room-btn.pink {
+      background: linear-gradient(135deg, #ff7eb3, #f472b6, #fda4af, #ec4899);
+      background-size: 220% 220%;
+      border: 1px solid rgba(255, 210, 232, 0.9);
+      animation: pinkGlow 1.8s infinite alternate ease-in-out, gradShift 4s linear infinite;
+    }
+    @keyframes pinkGlow {
+      from { box-shadow: 0 0 10px rgba(244, 114, 182, 0.6), 0 0 20px rgba(255, 130, 195, 0.35); }
+      to { box-shadow: 0 0 18px rgba(244, 114, 182, 0.95), 0 0 32px rgba(255, 160, 215, 0.7); }
+    }
+
+    /* Nút màu xanh dương nhạt sáng lấp lánh */
+    .heart-room-btn.sky {
+      background: linear-gradient(135deg, #7dd3fc, #38bdf8, #bae6fd, #60a5fa);
+      background-size: 220% 220%;
+      border: 1px solid rgba(224, 242, 254, 0.95);
+      animation: skyGlow 1.8s infinite alternate ease-in-out, gradShift 4s linear infinite;
+      animation-delay: 0.5s, 0s;
+    }
+    @keyframes skyGlow {
+      from { box-shadow: 0 0 10px rgba(56, 189, 248, 0.6), 0 0 20px rgba(125, 211, 252, 0.35); }
+      to { box-shadow: 0 0 18px rgba(56, 189, 248, 0.95), 0 0 32px rgba(186, 230, 253, 0.75); }
+    }
+    @keyframes gradShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .btn-heart-ico {
+      display: inline-block;
+      animation: heartBeat 1.2s infinite ease-in-out;
+    }
     .compose-box { padding: 10px 12px 12px; }
     .compose-label { display: flex; justify-content: space-between; align-items: center; color: var(--green); font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
     .active-room-tag { color: var(--orange); font-size: 0.82rem; background: rgba(245, 158, 11, 0.12); padding: 2px 8px; border-radius: 5px; }
@@ -273,12 +350,22 @@
           </svg>
         </div>
 
-        <!-- Chữ chúc mừng -->
+       <!-- Chữ chúc mừng -->
         <div class="xmas-text-wrap">
           <div class="xmas-line1">Merry Christmas &amp;</div>
           <div class="xmas-line2">
             <span>Happy Birthday to you</span>
             <span class="beating-heart">❤️</span>
+          </div>
+          <div class="xmas-room-links">
+            <a href="/phong-ngam-sao" class="heart-room-btn pink">
+              <span class="btn-heart-ico">💖</span>
+              <span>Phòng ngắm sao</span>
+            </a>
+            <a href="/troi-den-long" class="heart-room-btn sky">
+              <span class="btn-heart-ico">🩵</span>
+              <span>Bầu trời đèn lồng</span>
+            </a>
           </div>
         </div>
       </div>
