@@ -216,6 +216,17 @@
       50% { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
+    /* Nút Ngắm biển đêm sáng lấp lánh */
+    .heart-room-btn.ocean {
+      background: linear-gradient(135deg, #1e3a8a, #0284c7, #38bdf8, #312e81);
+      background-size: 220% 220%;
+      border: 1px solid rgba(147, 197, 253, 0.9);
+      animation: oceanGlow 1.8s infinite alternate ease-in-out, gradShift 4s linear infinite;
+    }
+    @keyframes oceanGlow {
+      from { box-shadow: 0 0 10px rgba(14, 165, 233, 0.6), 0 0 20px rgba(30, 58, 138, 0.45); }
+      to { box-shadow: 0 0 18px rgba(56, 189, 248, 0.95), 0 0 32px rgba(99, 102, 241, 0.7); }
+    }
     .btn-heart-ico {
       display: inline-block;
       animation: heartBeat 1.2s infinite ease-in-out;
@@ -367,6 +378,12 @@
               <span>Bầu trời đèn lồng</span>
             </a>
           </div>
+          <div class="xmas-room-links" style="margin-top:8px;">
+         <a href="/bien-dem" class="heart-room-btn ocean">
+           <span class="btn-heart-ico">🌊</span>
+           <span>Ngắm biển đêm</span>
+         </a>
+       </div>
         </div>
       </div>
     </div>

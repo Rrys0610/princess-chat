@@ -1162,6 +1162,7 @@ app.get('/login', (req, res) => res.sendFile(path.join(__dirname, 'login.html'))
 app.get('/home', (req, res) => res.sendFile(path.join(__dirname, 'home.html')));
 app.get('/phong-ngam-sao', (req, res) => res.sendFile(path.join(__dirname, 'phong-ngam-sao.html')));
 app.get('/troi-den-long', (req, res) => res.sendFile(path.join(__dirname, 'troi-den-long.html')));
+app.get('/bien-dem', (req, res) => res.sendFile(path.join(__dirname, 'bien-dem.html')));
 app.get('/online', (req, res) => res.sendFile(path.join(__dirname, 'online.html')));
 app.get('/feed', (req, res) => res.sendFile(path.join(__dirname, 'feed.html')));
 app.get('/users/feed', (req, res) => res.sendFile(path.join(__dirname, 'feed.html')));
@@ -1179,7 +1180,7 @@ app.get('/settings', (req, res) => res.sendFile(path.join(__dirname, 'settings.h
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 
 // ===== SOCKET.IO REAL-TIME =====
-const chillHistory = { 'phong-ngam-sao': [], 'troi-den-long': [] };
+const chillHistory = { 'phong-ngam-sao': [], 'troi-den-long': [], 'bien-dem': [] };
 io.on('connection', async (socket) => {
   const token = socket.handshake.auth && socket.handshake.auth.token;
   const user = verifyToken(token);
@@ -1268,8 +1269,12 @@ io.on('connection', async (socket) => {
       if (info.room) socket.leave(info.room);
       socket.join('chill:' + roomKey);
       info.room = 'chill:' + roomKey;
-      info.location = roomKey === 'phong-ngam-sao' ? 'Phòng ngắm sao' : 'Bầu trời đèn lồng';
-      broadcastOnlineStats();
+     const locNames = {
+  'phong-ngam-sao': 'Phòng ngắm sao',
+  'troi-den-long': 'Bầu trời đèn lồng',
+  'bien-dem': 'Ngắm biển đêm'
+};
+info.location = locNames[roomKey] || 'Phòng chill';
     } else {
       socket.join('chill:' + roomKey);
     }
