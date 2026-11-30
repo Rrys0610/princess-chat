@@ -1179,6 +1179,7 @@ app.get('/settings', (req, res) => res.sendFile(path.join(__dirname, 'settings.h
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 
 // ===== SOCKET.IO REAL-TIME =====
+const chillHistory = { 'phong-ngam-sao': [], 'troi-den-long': [] };
 io.on('connection', async (socket) => {
   const token = socket.handshake.auth && socket.handshake.auth.token;
   const user = verifyToken(token);
@@ -1259,7 +1260,31 @@ io.on('connection', async (socket) => {
       }
     } catch (err) { console.error('Lỗi gửi tin nhắn:', err.message); }
   });
+// Phòng chill ẩn danh: mọi người đăng nhập vào cùng thấy cùng chat
+  socket.on('join chill', (roomKey) => {
+    if (!chillHistory[roomKey]) return;
+    const info = onlineUsers.get(socket.id);
+    if (info) {
+      if (info.room) socket.leave(info.room);
+      socket.join('chill:' + roomKey);
+      info.room = 'chill:' + roomKey;
+      info.location = roomKey === 'phong-ngam-sao' ? 'Phòng ngắm sao' : 'Bầu trời đèn lồng';
+      broadcastOnlineStats();
+    } else {
+      socket.join('chill:' + roomKey);
+    }
+    socket.emit('chill history', chillHistory[roomKey]);
+  });
 
+  socket.on('chill message', (payload) => {
+    const roomKey = payload && payload.room;
+    if (!chillHistory[roomKey]) return;
+    const text = String((payload && payload.text) || '').trim().slice(0, 60);
+    if (!text) return;
+    chillHistory[roomKey].push(text);
+    if (chillHistory[roomKey].length > 5) chillHistory[roomKey].shift();
+    io.to('chill:' + roomKey).emit('chill message', { text });
+  });
   socket.on('disconnect', async () => {
     onlineUsers.delete(socket.id);
     broadcastOnlineStats();

@@ -134,7 +134,10 @@
 <canvas id="fx"></canvas>
 
 <div id="music">
+  <div style="display:flex;gap:8px;align-items:center;">
   <button id="musicBtn" type="button" aria-label="Chọn nhạc nền">🎵</button>
+  <a href="/home" title="Về Trang chủ" style="width:44px;height:44px;border-radius:50%;font-size:18px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.25);background:rgba(20,16,50,.5);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;">🏠</a>
+</div>
   <div id="panel" class="hide">
     <div class="ptitle">Nhạc nền</div>
     <div id="opts"></div>
@@ -160,8 +163,15 @@
   </div>
 </div>
 
+<script src="/socket.io/socket.io.js"></script>
 <script>
 (() => {
+  'use strict';
+  const token = localStorage.getItem('wap_token') || sessionStorage.getItem('wap_token');
+  if (!token) { window.location.href = '/'; return; }
+  fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } })
+    .then(r => { if (!r.ok) window.location.href = '/'; })
+    .catch(() => {});
   'use strict';
   const $ = id => document.getElementById(id);
   const rand = (a, b) => Math.random() * (b - a) + a;
@@ -581,12 +591,37 @@
     document.body.classList.add('ready');
   });
 
-  // gửi lời nhắn
+  // Chat ẩn danh thời gian thực cho mọi người trong phòng
+  const ROOM_KEY = 'phong-ngam-sao';
+  const chillSocket = io({ auth: { token } });
+  chillSocket.on('connect', () => chillSocket.emit('join chill', ROOM_KEY));
+
+  function addQuietToStack(text) {
+    const m = makeMsg(text);
+    m.phase = 'stack';
+    m.x = W - 120; m.y = 40;
+    m.el.classList.add('small');
+    msgs.unshift(m);
+    const stack = msgs.filter(x => x.phase === 'stack');
+    stack.slice(MAX_CORNER).forEach(x => { x.phase = 'dying'; });
+  }
+
+  chillSocket.on('chill history', (list) => {
+    if (msgs.length > 0) return;
+    (list || []).forEach(addQuietToStack);
+  });
+
+  chillSocket.on('chill message', (data) => {
+    if (!data || !data.text) return;
+    if (!document.body.classList.contains('ready')) addQuietToStack(data.text);
+    else sendMsg(data.text);
+  });
+
   $('bar').addEventListener('submit', e => {
     e.preventDefault();
     const v = $('txt').value.trim();
     if (!v) return;
-    sendMsg(v);
+    chillSocket.emit('chill message', { room: ROOM_KEY, text: v });
     $('txt').value = '';
     $('hint').classList.add('off');
   });
