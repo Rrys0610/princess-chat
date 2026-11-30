@@ -259,8 +259,181 @@ function openImagePickerModal({ title = '📷 Tải ảnh lên', maxW = 800, max
 function doLogout() {
   localStorage.removeItem('wap_token');
   sessionStorage.removeItem('wap_token');
+  sessionStorage.removeItem('wap_bubble_dismissed');
   if (socket) socket.disconnect();
   window.location.href = '/';
+}
+
+// ===== BONG BÓNG TIN NHẮN GẤU TRÚC CUTE =====
+let bubbleState = { count: 0, partnerId: null, partnerName: '' };
+let previewTimer = null;
+
+function initChatBubble() {
+  if (document.getElementById('panda-bubble')) return;
+
+  const bubble = document.createElement('div');
+  bubble.id = 'panda-bubble';
+  bubble.className = 'panda-bubble';
+  bubble.title = 'Bấm để mở tin nhắn · Kéo xuống dưới để xóa';
+  bubble.innerHTML = `
+    <svg width="46" height="46" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <!-- Tai gấu trúc -->
+      <circle cx="16" cy="17" r="9" fill="#1e293b"/>
+      <circle cx="48" cy="17" r="9" fill="#1e293b"/>
+      <circle cx="16" cy="17" r="4" fill="#fbcfe8"/>
+      <circle cx="48" cy="17" r="4" fill="#fbcfe8"/>
+      <!-- Đầu trắng tròn -->
+      <ellipse cx="32" cy="35" rx="22" ry="20" fill="#ffffff"/>
+      <!-- Quầng mắt đen -->
+      <ellipse cx="22" cy="33" rx="6.5" ry="7.8" transform="rotate(-18 22 33)" fill="#1e293b"/>
+      <ellipse cx="42" cy="33" rx="6.5" ry="7.8" transform="rotate(18 42 33)" fill="#1e293b"/>
+      <!-- Mắt long lanh -->
+      <circle cx="23" cy="32" r="2.3" fill="#ffffff"/>
+      <circle cx="41" cy="32" r="2.3" fill="#ffffff"/>
+      <circle cx="24" cy="31" r="0.9" fill="#38bdf8"/>
+      <circle cx="40" cy="31" r="0.9" fill="#38bdf8"/>
+      <!-- Má hồng cute -->
+      <ellipse cx="15" cy="41" rx="4.2" ry="2.5" fill="#f9a8d4"/>
+      <ellipse cx="49" cy="41" rx="4.2" ry="2.5" fill="#f9a8d4"/>
+      <!-- Mũi & miệng cười -->
+      <ellipse cx="32" cy="39" rx="3.2" ry="2.2" fill="#1e293b"/>
+      <path d="M27 43 Q32 47 37 43" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <span class="panda-badge" id="panda-badge">1</span>
+  `;
+
+  const preview = document.createElement('div');
+  preview.id = 'panda-preview';
+  preview.className = 'panda-preview';
+
+  const trash = document.createElement('div');
+  trash.id = 'bubble-trash-zone';
+  trash.className = 'bubble-trash-zone';
+  trash.textContent = '✕';
+
+  document.body.append(preview, trash, bubble);
+
+  // Khôi phục vị trí đã lưu
+  let pos = { side: 'right', top: Math.round(window.innerHeight * 0.65) };
+  try {
+    const saved = JSON.parse(localStorage.getItem('wap_bubble_pos') || 'null');
+    if (saved && typeof saved.top === 'number') pos = saved;
+  } catch {}
+
+  function applyEdgePosition(side, topVal) {
+    const clampedTop = Math.max(58, Math.min(window.innerHeight - 90, topVal));
+    const leftVal = side === 'left' ? 10 : Math.max(10, window.innerWidth - 70);
+    bubble.style.left = leftVal + 'px';
+    bubble.style.top = clampedTop + 'px';
+    pos = { side, top: clampedTop };
+  }
+  applyEdgePosition(pos.side, pos.top);
+  window.addEventListener('resize', () => applyEdgePosition(pos.side, pos.top));
+
+  let isDragging = false;
+  let hasMoved = false;
+  let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+  bubble.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    isDragging = true;
+    hasMoved = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    const rect = bubble.getBoundingClientRect();
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+    bubble.style.transition = 'none';
+    try { bubble.setPointerCapture(e.pointerId); } catch {}
+  });
+
+  bubble.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!hasMoved && Math.hypot(dx, dy) > 6) {
+      hasMoved = true;
+      trash.classList.add('show');
+      preview.classList.remove('show');
+    }
+    if (!hasMoved) return;
+
+    const newLeft = Math.max(4, Math.min(window.innerWidth - 64, e.clientX - offsetX));
+    const newTop = Math.max(4, Math.min(window.innerHeight - 64, e.clientY - offsetY));
+    bubble.style.left = newLeft + 'px';
+    bubble.style.top = newTop + 'px';
+
+    const centerY = newTop + 30;
+    const inTrashZone = centerY >= window.innerHeight - 105;
+    trash.classList.toggle('active', inTrashZone);
+    bubble.classList.toggle('near-trash', inTrashZone);
+  });
+
+  function endDrag() {
+    if (!isDragging) return;
+    isDragging = false;
+    bubble.style.transition = '';
+
+    if (!hasMoved) {
+      // Bấm vào bong bóng -> nhảy đúng tới cuộc trò chuyện người vừa nhắn
+      window.location.href = bubbleState.partnerId ? ('/mail?user=' + bubbleState.partnerId) : '/mail';
+      return;
+    }
+
+    const shouldDelete = trash.classList.contains('active');
+    trash.classList.remove('show', 'active');
+    bubble.classList.remove('near-trash');
+
+    if (shouldDelete) {
+      bubble.classList.remove('visible');
+      sessionStorage.setItem('wap_bubble_dismissed', String(bubbleState.count));
+    } else {
+      const rect = bubble.getBoundingClientRect();
+      const side = (rect.left + rect.width / 2) < window.innerWidth / 2 ? 'left' : 'right';
+      applyEdgePosition(side, rect.top);
+      localStorage.setItem('wap_bubble_pos', JSON.stringify(pos));
+    }
+  }
+
+  bubble.addEventListener('pointerup', endDrag);
+  bubble.addEventListener('pointercancel', endDrag);
+}
+
+function showChatBubble({ count, partnerId, partnerName, previewText }) {
+  const bubble = document.getElementById('panda-bubble');
+  const badge = document.getElementById('panda-badge');
+  const preview = document.getElementById('panda-preview');
+  if (!bubble || !badge) return;
+
+  bubbleState = { count: count || 1, partnerId, partnerName: partnerName || '' };
+  badge.textContent = count > 99 ? '99+' : count;
+  bubble.classList.add('visible');
+  bubble.classList.remove('pop');
+  void bubble.offsetWidth;
+  bubble.classList.add('pop');
+
+  if (preview && previewText) {
+    const rect = bubble.getBoundingClientRect();
+    preview.textContent = `${partnerName ? partnerName + ': ' : ''}${previewText}`;
+    preview.style.top = Math.max(10, rect.top + 12) + 'px';
+    if (rect.left > window.innerWidth / 2) {
+      preview.style.right = (window.innerWidth - rect.left + 8) + 'px';
+      preview.style.left = 'auto';
+    } else {
+      preview.style.left = (rect.right + 8) + 'px';
+      preview.style.right = 'auto';
+    }
+    preview.classList.add('show');
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(() => preview.classList.remove('show'), 3200);
+  }
+}
+
+function hideChatBubble() {
+  const bubble = document.getElementById('panda-bubble');
+  const preview = document.getElementById('panda-preview');
+  if (bubble) bubble.classList.remove('visible');
+  if (preview) preview.classList.remove('show');
 }
 
 function renderSharedLayout(activeTab) {
@@ -300,7 +473,6 @@ function renderSharedLayout(activeTab) {
             </button>
           </div>
 
-          <!-- BẢNG MENU TRƯỢT TỪ PHẢI SANG TRÁI -->
           <div class="side-menu-panel" id="side-menu-panel">
             <div class="sm-group">
               <a href="/profile" class="sm-item"><span class="sm-ico">👤</span><span>Trang cá nhân</span></a>
@@ -343,7 +515,6 @@ function renderSharedLayout(activeTab) {
       </div>
     `;
 
-    // Xử lý bật/tắt Menu trượt (☰ <-> ✖)
     const menuBtn = document.getElementById('btn-top-menu');
     const menuIco = document.getElementById('top-menu-ico');
     const menuPanel = document.getElementById('side-menu-panel');
@@ -362,20 +533,11 @@ function renderSharedLayout(activeTab) {
     });
     backdrop.addEventListener('click', () => setMenuOpen(false));
 
-    document.getElementById('sm-search-btn').onclick = () => {
-      setMenuOpen(false);
-      openSearchNickModal();
-    };
-    document.getElementById('sm-shop-btn').onclick = () => {
-      setMenuOpen(false);
-      openShopModal();
-    };
+    document.getElementById('sm-search-btn').onclick = () => { setMenuOpen(false); openSearchNickModal(); };
+    document.getElementById('sm-shop-btn').onclick = () => { setMenuOpen(false); openShopModal(); };
     document.getElementById('sm-game-btn').onclick = (e) => {
       setMenuOpen(false);
-      if (typeof switchRoom === 'function') {
-        e.preventDefault();
-        switchRoom('Trò chơi');
-      }
+      if (typeof switchRoom === 'function') { e.preventDefault(); switchRoom('Trò chơi'); }
     };
     document.getElementById('sm-logout-btn').onclick = doLogout;
   }
@@ -401,7 +563,7 @@ function renderSharedLayout(activeTab) {
                 <option value="light">Light</option>
               </select>
             </div>
-            <div style="color:var(--text-sub);font-size:0.8rem;">Version: 3.4.0</div>
+            <div style="color:var(--text-sub);font-size:0.8rem;">Version: 3.5.0</div>
           </div>
           <button class="top-scroll-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Lên đầu trang">↑</button>
         </div>
@@ -431,6 +593,34 @@ function renderSharedLayout(activeTab) {
     document.getElementById('modal-overlay').onclick = (e) => { if (e.target.id === 'modal-overlay') closeModal(); };
     document.getElementById('btn-logout').onclick = doLogout;
   }
+
+  initChatBubble();
+}
+
+async function restoreUnreadBubble(unreadMails) {
+  if (!unreadMails || unreadMails <= 0) {
+    sessionStorage.removeItem('wap_bubble_dismissed');
+    hideChatBubble();
+    return;
+  }
+  const dismissedAt = sessionStorage.getItem('wap_bubble_dismissed');
+  if (dismissedAt === String(unreadMails)) return;
+
+  try {
+    const r = await fetch('/api/mail/conversations', { headers: { Authorization: 'Bearer ' + token } });
+    const d = await r.json();
+    const convs = d.conversations || [];
+    const unreadConv = convs.find(c => c.unread > 0) || convs[0];
+    if (unreadConv) {
+      const urlUser = Number(new URLSearchParams(window.location.search).get('user'));
+      if (window.location.pathname === '/mail' && urlUser === unreadConv.partnerId) return;
+      showChatBubble({
+        count: unreadMails,
+        partnerId: unreadConv.partnerId,
+        partnerName: unreadConv.username
+      });
+    }
+  } catch {}
 }
 
 async function initWapPage({ activeTab = 'home', locationName = 'Trang chủ', onReady }) {
@@ -453,6 +643,7 @@ async function initWapPage({ activeTab = 'home', locationName = 'Trang chủ', o
     updateMyBar();
     updateBadge('badge-notifs', data.unreadNotifs || 0);
     updateBadge('badge-mails', data.unreadMails || 0);
+    restoreUnreadBubble(data.unreadMails || 0);
 
     socket = io({ auth: { token } });
     socket.on('connect', () => socket.emit('set location', locationName));
@@ -472,12 +663,21 @@ async function initWapPage({ activeTab = 'home', locationName = 'Trang chủ', o
       updateBadge('badge-notifs', cur + 1);
     });
 
-    socket.on('new mail', () => {
-      if (activeTab !== 'mail') {
-        const b = document.getElementById('badge-mails');
-        const cur = b.classList.contains('hidden') ? 0 : (parseInt(b.textContent, 10) || 0);
-        updateBadge('badge-mails', cur + 1);
-      }
+    socket.on('new mail', (msg) => {
+      const isViewingSender = activeTab === 'mail' && typeof activePmPartnerId !== 'undefined' && activePmPartnerId === msg.fromId;
+      if (isViewingSender) return;
+
+      const b = document.getElementById('badge-mails');
+      const nextCount = (b.classList.contains('hidden') ? 0 : (parseInt(b.textContent, 10) || 0)) + 1;
+      updateBadge('badge-mails', nextCount);
+
+      sessionStorage.removeItem('wap_bubble_dismissed');
+      showChatBubble({
+        count: nextCount,
+        partnerId: msg.fromId,
+        partnerName: msg.fromName,
+        previewText: msg.text
+      });
     });
 
     if (onReady) onReady({ user: currentUser, totalMembers, socket });

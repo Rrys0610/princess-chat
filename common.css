@@ -334,6 +334,107 @@ body.light .theme-select { background: #f1f5f9; color: #0f172a; }
   margin: 6px 0; display: block; cursor: zoom-in; border: 1px solid var(--border);
 }
 
+/* ===== BONG BÓNG TIN NHẮN GẤU TRÚC CUTE ===== */
+.panda-bubble {
+  position: fixed;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid #22c55e;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 14px rgba(34, 197, 94, 0.35);
+  z-index: 250;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1), top 0.25s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+.panda-bubble.visible { display: flex; }
+.panda-bubble:active { cursor: grabbing; transform: scale(1.06); }
+.panda-bubble.pop { animation: pandaPop 0.45s ease; }
+.panda-bubble.near-trash { transform: scale(0.82); border-color: #ef4444; box-shadow: 0 0 18px rgba(239, 68, 68, 0.7); }
+
+@keyframes pandaPop {
+  0% { transform: scale(0.5); }
+  55% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+.panda-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 12px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #000000;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+}
+
+.panda-preview {
+  position: fixed;
+  z-index: 249;
+  max-width: 210px;
+  background: #111827;
+  color: #f8fafc;
+  border: 1px solid #374151;
+  border-radius: 12px;
+  padding: 7px 11px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panda-preview.show { opacity: 1; }
+
+.bubble-trash-zone {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(35px);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.9);
+  border: 2px solid #94a3b8;
+  color: #f8fafc;
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 240;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+  transition: transform 0.2s ease, opacity 0.2s ease, background 0.15s, border-color 0.15s;
+}
+.bubble-trash-zone.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.bubble-trash-zone.active {
+  background: #dc2626;
+  border-color: #fca5a5;
+  transform: translateX(-50%) scale(1.18);
+}
+
 /* ===== TỐI ƯU VỪA KHUNG GIAO DIỆN TRÊN ĐIỆN THOẠI ===== */
 @media (max-width: 600px) {
   body { padding: 2px 3px 20px; }
@@ -346,30 +447,22 @@ body.light .theme-select { background: #f1f5f9; color: #0f172a; }
 
   body .wap-container .icon-nav-item { padding: 7px 2px 5px; }
   body .wap-container .icon-nav-item .ico { font-size: 1.15rem; }
-  body .wap-container .icon-nav-item .lbl {
-    font-size: 0.65rem;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  body .wap-container .icon-nav-item .lbl { font-size: 0.65rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   body .wap-container .badge-red { right: -10px; top: -5px; font-size: 0.58rem; padding: 1px 4px; }
 
   body .wap-container .user-bar { padding: 8px 10px; gap: 6px; }
   body .wap-container .user-left { gap: 8px; }
-  body .wap-container .avatar-circle,
-  body .wap-container .msg-avatar { width: 40px; height: 40px; font-size: 0.98rem; }
+  body .wap-container .avatar-circle, body .wap-container .msg-avatar { width: 40px; height: 40px; font-size: 0.98rem; }
   body .wap-container .user-name-row { font-size: 0.88rem; }
   body .wap-container .user-currency { font-size: 0.8rem; gap: 7px; }
   body .wap-container .user-role { font-size: 0.78rem; }
 
-  /* Trang chủ: Phòng, Menu, Noel, Tin nhắn */
   body .wap-container .rooms-grid { grid-template-columns: repeat(2, 1fr); gap: 7px; padding: 8px; }
   body .wap-container .room-card { padding: 10px 6px; }
   body .wap-container .clock-box { padding: 10px 6px; }
   body .wap-container .clock-time { font-size: 1.45rem; }
   body .wap-container .clock-date { font-size: 0.72rem; text-align: center; }
-  body .wap-container .menu-blue-item,
-  body .wap-container .menu-red-item { padding: 9px 8px; font-size: 0.8rem; gap: 5px; }
+  body .wap-container .menu-blue-item, body .wap-container .menu-red-item { padding: 9px 8px; font-size: 0.8rem; gap: 5px; }
 
   body .wap-container .notice-xmas { padding: 12px 10px; gap: 8px; min-height: 120px; }
   body .wap-container .xmas-tree-wrap svg { width: 72px; height: 86px; }
@@ -381,7 +474,6 @@ body.light .theme-select { background: #f1f5f9; color: #0f172a; }
   body .wap-container .msg-user-info { min-width: 0; flex: 1; }
   body .wap-container .msg-actions { margin-left: auto; }
 
-  /* Bảng tin, Trực tuyến, Bạn bè, Hồ sơ */
   body .wap-container .feed-top-ctrl { padding: 8px; gap: 5px; }
   body .wap-container .pill-group { padding: 3px; gap: 2px; }
   body .wap-container .pill-tab { padding: 5px 8px; font-size: 0.75rem; }
