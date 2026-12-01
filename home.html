@@ -227,6 +227,29 @@
       from { box-shadow: 0 0 10px rgba(14, 165, 233, 0.6), 0 0 20px rgba(30, 58, 138, 0.45); }
       to { box-shadow: 0 0 18px rgba(56, 189, 248, 0.95), 0 0 32px rgba(99, 102, 241, 0.7); }
     }
+    /* Nút Ngắm cực quang sáng lấp lánh */
+    .heart-room-btn.aurora {
+      background: linear-gradient(135deg, #10b981, #06b6d4, #8b5cf6, #10b981);
+      background-size: 240% 240%;
+      border: 1px solid rgba(167, 243, 208, 0.92);
+      animation: auroraGlow 1.8s infinite alternate ease-in-out, gradShift 4s linear infinite;
+      animation-delay: 0.3s, 0s;
+    }
+    @keyframes auroraGlow {
+      from { box-shadow: 0 0 10px rgba(16, 185, 129, 0.65), 0 0 20px rgba(139, 92, 246, 0.4); }
+      to { box-shadow: 0 0 18px rgba(52, 211, 153, 0.95), 0 0 32px rgba(167, 139, 250, 0.78); }
+    }
+    /* Nút Thảo nguyên xanh sáng lấp lánh */
+    .heart-room-btn.meadow {
+      background: linear-gradient(135deg, #16a34a, #22c55e, #f97316, #16a34a);
+      background-size: 240% 240%;
+      border: 1px solid rgba(187, 247, 208, 0.92);
+      animation: meadowGlow 1.8s infinite alternate ease-in-out, gradShift 4s linear infinite;
+    }
+    @keyframes meadowGlow {
+      from { box-shadow: 0 0 10px rgba(34, 197, 94, 0.6), 0 0 20px rgba(249, 115, 22, 0.4); }
+      to { box-shadow: 0 0 18px rgba(74, 222, 128, 0.95), 0 0 32px rgba(251, 146, 60, 0.78); }
+    }
     .btn-heart-ico {
       display: inline-block;
       animation: heartBeat 1.2s infinite ease-in-out;
@@ -382,6 +405,15 @@
          <a href="/bien-dem" class="heart-room-btn ocean">
            <span class="btn-heart-ico">🌊</span>
            <span>Ngắm biển đêm</span>
+         </a> <a href="/cuc-quang" class="heart-room-btn aurora">
+           <span class="btn-heart-ico">🌌</span>
+           <span>Ngắm cực quang</span>
+         </a>
+       </div>
+       <div class="xmas-room-links" style="margin-top:8px;">
+         <a href="/thao-nguyen-xanh" class="heart-room-btn meadow">
+           <span class="btn-heart-ico">🐑</span>
+           <span>Thảo nguyên xanh</span>
          </a>
        </div>
         </div>

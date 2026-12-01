@@ -1,0 +1,3572 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cùng ngắm nhìn cực quang nhé</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #020611;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #ecfeff;
+      user-select: none;
+    }
+
+    /* 1. BẦU TRỜI CỰC QUANG 4K THOÁNG RỘNG & HÒA TAN CHÂN TRỜI SIÊU MƯỢT */
+    #auroraBgLayer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 72vh;
+      overflow: hidden;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 28% 30%, rgba(16, 185, 129, 0.36) 0%, transparent 56%),
+        radial-gradient(ellipse at 74% 24%, rgba(168, 85, 247, 0.30) 0%, transparent 52%),
+        radial-gradient(ellipse at 50% 48%, rgba(6, 182, 212, 0.24) 0%, transparent 62%),
+        linear-gradient(180deg, #020612 0%, #051629 58%, #041520 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgba(0, 0, 0, 0.45) 82%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgba(0, 0, 0, 0.45) 82%, transparent 100%);
+    }
+
+    #auroraPhoto {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 26%;
+      opacity: 0;
+      transition: opacity 1.1s ease;
+      animation: kenBurnsDrift 38s ease-in-out infinite alternate;
+      filter: saturate(1.24) contrast(1.12) brightness(0.76);
+    }
+
+    #auroraPhoto.loaded {
+      opacity: 0.92;
+    }
+
+    #auroraPhoto.dusk-photo {
+      filter: saturate(1.15) contrast(1.12) brightness(0.62);
+      object-position: center 42%;
+    }
+
+    /* Lớp phủ điều chỉnh ánh sáng đêm sâu & hòa sắc cực quang đồng bộ với thảo nguyên */
+    #auroraNightTint {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 24%, rgba(16, 185, 129, 0.16) 0%, rgba(139, 92, 246, 0.12) 45%, transparent 78%),
+        linear-gradient(180deg, rgba(2, 6, 18, 0.34) 0%, rgba(4, 15, 28, 0.18) 55%, rgba(4, 18, 22, 0.62) 100%);
+      mix-blend-mode: multiply;
+      transition: background 0.9s ease, mix-blend-mode 0.9s ease;
+    }
+
+    #auroraNightTint.dusk-mode {
+      background:
+        radial-gradient(ellipse at 50% 44%, rgba(239, 68, 68, 0.14) 0%, rgba(15, 23, 42, 0.48) 65%),
+        linear-gradient(180deg, rgba(2, 5, 18, 0.72) 0%, rgba(6, 10, 24, 0.25) 48%, rgba(4, 11, 18, 0.68) 100%);
+      mix-blend-mode: normal;
+    }
+
+    @keyframes kenBurnsDrift {
+      0% { transform: scale(1.03) translate(0%, 0%); }
+      100% { transform: scale(1.12) translate(-1.5%, -1%); }
+    }
+
+    /* 2. CANVAS CHÍNH */
+    #sceneCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 2;
+    }
+
+    /* 3. GLASSMORPHISM UI */
+    .glass-panel {
+      background: rgba(5, 14, 26, 0.56);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+
+    .glass-btn {
+      background: rgba(6, 18, 34, 0.52);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(103, 232, 249, 0.26);
+      color: #ecfeff;
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .glass-btn:hover {
+      background: rgba(14, 36, 62, 0.76);
+      border-color: rgba(165, 243, 252, 0.65);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.32);
+      transform: translateY(-1px);
+    }
+
+    .glass-btn:active {
+      transform: scale(0.96);
+    }
+
+    .glass-btn.active-toggle {
+      background: rgba(16, 185, 129, 0.34);
+      border-color: rgba(110, 231, 183, 0.72);
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.32);
+    }
+
+    /* 4. MÀN HÌNH CHÀO VÀO PHÒNG */
+    #splashOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 35%, rgba(8, 25, 48, 0.30) 0%, rgba(2, 8, 18, 0.62) 100%);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+    }
+
+    #splashOverlay.hidden-splash {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-emblem {
+      width: 70px;
+      height: 70px;
+      border-radius: 20px;
+      padding: 4px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 28px rgba(52, 211, 153, 0.5);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .splash-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.4rem, 7.5vw, 4.2rem);
+      font-weight: 700;
+      line-height: 1.18;
+      margin-bottom: 12px;
+      padding: 0 8px;
+      background: linear-gradient(135deg, #fef3c7 0%, #a7f3d0 50%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px rgba(110, 231, 183, 0.45));
+    }
+
+    .splash-subtitle {
+      font-size: clamp(0.88rem, 2.6vw, 1.04rem);
+      color: rgba(224, 242, 254, 0.9);
+      max-width: 420px;
+      line-height: 1.55;
+      font-weight: 300;
+      margin-bottom: 30px;
+    }
+
+    .enter-btn {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.88) 0%, rgba(236, 72, 153, 0.84) 50%, rgba(16, 185, 129, 0.9) 100%);
+      border: 1.5px solid rgba(254, 240, 138, 0.78);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 600;
+      padding: 13px 34px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 0 28px rgba(52, 211, 153, 0.44), 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .enter-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 0 36px rgba(253, 224, 71, 0.58), 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .enter-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* 5. THANH CÔNG CỤ GÓC TRÊN PHẢI */
+    #topToolbar {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 7px;
+      max-width: calc(100vw - 24px);
+    }
+
+    /* 6. BẢNG ĐIỀU KHIỂN NHẠC CHILL */
+    #musicPanel {
+      position: fixed;
+      top: 58px;
+      right: 12px;
+      z-index: 30;
+      width: min(92vw, 308px);
+      border-radius: 20px;
+      padding: 16px;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.25s ease;
+    }
+
+    #musicPanel.panel-hidden {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.96);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #cffafe;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: rgba(165, 243, 252, 0.75);
+      font-size: 16px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(103, 232, 249, 0.18);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn:hover {
+      background: rgba(30, 41, 59, 0.68);
+      color: #ffffff;
+    }
+
+    .mode-btn.active-mode {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.34), rgba(6, 182, 212, 0.34));
+      border-color: rgba(103, 232, 249, 0.8);
+      color: #ffffff;
+      font-weight: 500;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.24);
+    }
+
+    .slider-group {
+      border-top: 1px solid rgba(165, 243, 252, 0.14);
+      border-bottom: 1px solid rgba(165, 243, 252, 0.14);
+      padding: 12px 0;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slider-row-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: rgba(207, 250, 254, 0.85);
+      margin-bottom: 4px;
+    }
+
+    input[type="range"].chill-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.32);
+      outline: none;
+    }
+
+    input[type="range"].chill-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #67e8f9;
+      box-shadow: 0 0 8px rgba(103, 232, 249, 0.85);
+      cursor: pointer;
+    }
+
+    .local-pick-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.32), rgba(139, 92, 246, 0.34));
+      border: 1px solid rgba(103, 232, 249, 0.32);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .local-pick-btn:hover {
+      filter: brightness(1.15);
+    }
+
+    #localPlayerBox {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.56);
+      border: 1px solid rgba(103, 232, 249, 0.2);
+      display: none;
+    }
+
+    #localPlayerBox.show {
+      display: block;
+    }
+
+    #localTrackName {
+      font-size: 12px;
+      font-weight: 500;
+      color: #cffafe;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 8px;
+    }
+
+    .local-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+
+    #localTimeDisplay {
+      font-size: 10.5px;
+      color: rgba(165, 243, 252, 0.72);
+    }
+
+    .mini-ctrl-btn {
+      background: rgba(6, 182, 212, 0.45);
+      border: none;
+      color: #ffffff;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* 7. KHUNG GỬI GẮM ĐẾN VÌ SAO */
+    #wishBarWrapper {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      width: min(94vw, 540px);
+    }
+
+    #wishForm {
+      border-radius: 999px;
+      padding: 5px 7px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #wishInput {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-size: 14px;
+      padding: 7px 12px;
+    }
+
+    #wishInput::placeholder {
+      color: rgba(207, 250, 254, 0.62);
+    }
+
+    .send-btn {
+      background: linear-gradient(135deg, #10b981 0%, #06b6d4 52%, #8b5cf6 100%);
+      border: none;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.35);
+      transition: all 0.22s ease;
+    }
+
+    .send-btn:hover {
+      filter: brightness(1.12);
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .send-btn:active {
+      transform: scale(0.96);
+    }
+
+    .lantern-wish-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 52%, #e11d48 100%);
+      border: 1px solid rgba(254, 240, 138, 0.45);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 16px rgba(234, 88, 12, 0.38);
+      transition: all 0.22s ease;
+    }
+
+    .lantern-wish-btn:hover {
+      filter: brightness(1.12);
+      box-shadow: 0 0 22px rgba(251, 146, 60, 0.62);
+      transform: translateY(-1px);
+    }
+
+    .lantern-wish-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 8. TOAST THÔNG BÁO */
+    #toast {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translate(-50%, -10px);
+      z-index: 40;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: #ecfeff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 600px) {
+      .glass-btn {
+        padding: 7px 11px;
+        font-size: 12px;
+      }
+      .hide-xs {
+        display: none;
+      }
+      #wishInput {
+        font-size: 13.5px;
+        padding: 7px 10px;
+      }
+      .send-btn {
+        padding: 8px 14px;
+        font-size: 12.5px;
+      }
+      .lantern-wish-btn {
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- MÀN HÌNH CHÀO VÀO PHÒNG -->
+  <div id="splashOverlay">
+    <div class="splash-emblem" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="100%" height="100%" style="border-radius:16px;overflow:hidden;">
+        <defs>
+          <linearGradient id="eSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#030b1e" />
+            <stop offset="65%" stop-color="#08243d" />
+            <stop offset="100%" stop-color="#061c22" />
+          </linearGradient>
+          <linearGradient id="eAur" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0.95" />
+            <stop offset="52%" stop-color="#22d3ee" stop-opacity="0.88" />
+            <stop offset="100%" stop-color="#c084fc" stop-opacity="0.88" />
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" fill="url(#eSky)" />
+        <path d="M-4 32 Q16 8 34 22 T68 14 L68 38 Q44 26 24 36 T-4 42 Z" fill="url(#eAur)" opacity="0.88" />
+        <circle cx="14" cy="12" r="1.4" fill="#fef08a" />
+        <circle cx="48" cy="10" r="1.6" fill="#ffffff" />
+        <circle cx="32" cy="8" r="1.0" fill="#a5f3fc" />
+        <path d="M0 46 Q20 41 34 45 T64 43 L64 64 L0 64 Z" fill="#06161c" />
+        <path d="M29 45 Q33 52 28 64 L38 64 Q36 53 31 45 Z" fill="#22d3ee" opacity="0.45" />
+      </svg>
+    </div>
+
+    <h1 class="splash-title">Cùng ngắm nhìn cực quang nhé</h1>
+    <p class="splash-subtitle">Đeo tai nghe để nghe tiếng suối, gió thảo nguyên và nhạc chill</p>
+
+    <button id="enterRoomBtn" type="button" class="enter-btn">
+      <span>✨</span>
+      <span>Bước vào</span>
+      <span>✨</span>
+    </button>
+  </div>
+
+  <!-- LỚP ẢNH CỰC QUANG 4K TÁCH RIÊNG -->
+  <div id="auroraBgLayer" aria-hidden="true">
+    <img
+      id="auroraPhoto"
+      src="https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=2400&q=85"
+      alt="Cực quang 4K"
+      onload="this.classList.add('loaded')"
+      onerror="this.style.display='none'"
+    />
+    <div id="auroraNightTint"></div>
+  </div>
+
+  <!-- CANVAS CHÍNH -->
+  <canvas id="sceneCanvas"></canvas>
+<a href="/home" title="Về Trang chủ" style="position:fixed;top:12px;left:12px;z-index:25;width:40px;height:40px;border-radius:50%;background:rgba(6,18,34,0.58);border:1px solid rgba(103,232,249,0.28);color:#ecfeff;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:17px;backdrop-filter:blur(12px);">🏠</a>
+  <!-- THANH CÔNG CỤ GÓC TRÊN PHẢI -->
+  <div id="topToolbar">
+    <button id="meteorBtn" type="button" class="glass-btn" title="Gọi thêm mưa sao băng bay ngang">
+      <span>🌠</span>
+      <span class="hide-xs">Sao băng</span>
+    </button>
+    <button id="fireflyBtn" type="button" class="glass-btn" title="Thả thêm đàn đom đóm bay lượn">
+      <span>✨</span>
+      <span class="hide-xs">Thả đom đóm</span>
+    </button>
+    <button id="lanternBtn" type="button" class="glass-btn" title="Thả đèn trời lên bầu trời cực quang">
+      <span>🏮</span>
+      <span class="hide-xs">Thả đèn trời</span>
+    </button>
+    <button id="fireworkBtn" type="button" class="glass-btn" title="Bắn pháo hoa 1 tia hoặc nhiều tia (trái tim, cánh hoa) phía chân trời">
+      <span>🎆</span>
+      <span class="hide-xs">Pháo hoa</span>
+    </button>
+    <button id="auroraWaveBtn" type="button" class="glass-btn" title="Bật/Tắt hiệu ứng sóng cực quang">
+      <span>〰️</span>
+      <span id="auroraWaveLabel">Sóng cực quang: Tắt</span>
+    </button>
+    <button id="auroraPresetBtn" type="button" class="glass-btn" title="Đổi bầu trời cực quang 4K">
+      <span>🌌</span>
+      <span>Đổi cực quang</span>
+    </button>
+    <button id="musicToggleBtn" type="button" class="glass-btn" title="Mở bảng nhạc chill & nhạc từ máy">
+      <span>🎵</span>
+      <span>Nhạc chill</span>
+    </button>
+  </div>
+
+  <!-- BẢNG ĐIỀU KHIỂN NHẠC CHILL & NHẠC TỪ MÁY -->
+  <div id="musicPanel" class="glass-panel panel-hidden">
+    <div class="panel-header">
+      <div class="panel-title"><span>🎧</span><span>Không Gian Âm Nhạc</span></div>
+      <button id="closeMusicPanelBtn" type="button" class="close-btn" aria-label="Đóng">✕</button>
+    </div>
+
+    <div class="mode-list">
+      <button type="button" data-mode="nightlullaby" class="mode-btn active-mode">🌙 Đêm Sao Yên Bình</button>
+      <button type="button" data-mode="sunset" class="mode-btn">🌅 Hoàng Hôn Thảo Nguyên</button>
+      <button type="button" data-mode="calm" class="mode-btn">🌤️ Bình Yên Đồng Cỏ</button>
+      <button type="button" data-mode="box" class="mode-btn">🎼 Hộp Nhạc Chiều Tà</button>
+      <button type="button" data-mode="nature" class="mode-btn">💧 Tắt nhạc (Chỉ suối & gió)</button>
+    </div>
+
+    <div class="slider-group">
+      <div>
+        <div class="slider-row-label">
+          <span>🌊 Suối & Gió đêm</span>
+          <span id="natureVolVal">65%</span>
+        </div>
+        <input id="natureVolSlider" type="range" min="0" max="100" value="65" class="chill-slider" />
+      </div>
+      <div>
+        <div class="slider-row-label">
+          <span>🎵 Âm lượng nhạc nền</span>
+          <span id="musicVolVal">70%</span>
+        </div>
+        <input id="musicVolSlider" type="range" min="0" max="100" value="70" class="chill-slider" />
+      </div>
+    </div>
+
+    <input id="localAudioInput" type="file" accept="audio/*" style="display:none;" />
+    <button id="pickLocalMusicBtn" type="button" class="local-pick-btn">
+      <span>📂</span>
+      <span>Mở nhạc từ máy</span>
+    </button>
+
+    <div id="localPlayerBox">
+      <div id="localTrackName">Chưa chọn bài hát</div>
+      <input id="localProgress" type="range" min="0" max="100" value="0" class="chill-slider" />
+      <div class="local-controls">
+        <span id="localTimeDisplay">0:00 / 0:00</span>
+        <button id="playPauseLocalBtn" type="button" class="mini-ctrl-btn">⏸ Tạm dừng</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="localAudioEl" style="display:none;"></audio>
+
+  <!-- TOAST THÔNG BÁO -->
+  <div id="toast" class="glass-panel"></div>
+
+  <!-- KHUNG GỬI GẮM ĐẾN VÌ SAO -->
+  <div id="wishBarWrapper">
+    <form id="wishForm" class="glass-panel" autocomplete="off">
+      <input
+        id="wishInput"
+        type="text"
+        maxlength="68"
+        placeholder="Gửi gắm điều ước của bạn đến vì sao..."
+      />
+      <button type="submit" class="send-btn" title="Gửi lời nhắn bay lên trời sao">
+        <span>✨</span>
+        <span>Gửi lên sao</span>
+      </button>
+      <button id="sendLanternWishBtn" type="button" class="lantern-wish-btn" title="Thả đoàn đèn trời lấp lánh kèm đèn trời lớn mang thư">
+        <span>🏮</span>
+        <span>Gửi đèn trời</span>
+      </button>
+    </form>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+<script>
+  (function () {
+    'use strict';
+    const token = localStorage.getItem('wap_token') || sessionStorage.getItem('wap_token');
+    if (!token) { window.location.href = '/'; return; }
+    fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } })
+      .then(r => { if (!r.ok) window.location.href = '/'; })
+      .catch(() => {});
+
+      // =====================================================================
+      // 1. THAM CHIẾU DOM & KHỞI TẠO CANVAS
+      // =====================================================================
+      const canvas = document.getElementById('sceneCanvas');
+      const ctx = canvas.getContext('2d');
+      const terrainBuffer = document.createElement('canvas');
+      const tCtx = terrainBuffer.getContext('2d');
+
+      const auroraPhoto = document.getElementById('auroraPhoto');
+      const auroraNightTint = document.getElementById('auroraNightTint');
+      const splashOverlay = document.getElementById('splashOverlay');
+      const enterRoomBtn = document.getElementById('enterRoomBtn');
+      const meteorBtn = document.getElementById('meteorBtn');
+      const fireflyBtn = document.getElementById('fireflyBtn');
+      const lanternBtn = document.getElementById('lanternBtn');
+      const fireworkBtn = document.getElementById('fireworkBtn');
+      const auroraWaveBtn = document.getElementById('auroraWaveBtn');
+      const auroraWaveLabel = document.getElementById('auroraWaveLabel');
+      const auroraPresetBtn = document.getElementById('auroraPresetBtn');
+      const musicToggleBtn = document.getElementById('musicToggleBtn');
+      const musicPanel = document.getElementById('musicPanel');
+      const closeMusicPanelBtn = document.getElementById('closeMusicPanelBtn');
+      const modeButtons = Array.from(document.querySelectorAll('#musicPanel .mode-btn'));
+      const natureVolSlider = document.getElementById('natureVolSlider');
+      const natureVolVal = document.getElementById('natureVolVal');
+      const musicVolSlider = document.getElementById('musicVolSlider');
+      const musicVolVal = document.getElementById('musicVolVal');
+      const pickLocalMusicBtn = document.getElementById('pickLocalMusicBtn');
+      const localAudioInput = document.getElementById('localAudioInput');
+      const localPlayerBox = document.getElementById('localPlayerBox');
+      const localTrackName = document.getElementById('localTrackName');
+      const localProgress = document.getElementById('localProgress');
+      const localTimeDisplay = document.getElementById('localTimeDisplay');
+      const playPauseLocalBtn = document.getElementById('playPauseLocalBtn');
+      const localAudioEl = document.getElementById('localAudioEl');
+      const toastEl = document.getElementById('toast');
+      const wishForm = document.getElementById('wishForm');
+      const wishInput = document.getElementById('wishInput');
+      const sendLanternWishBtn = document.getElementById('sendLanternWishBtn');
+
+      // =====================================================================
+      // 2. CẤU HÌNH CỰC QUANG 4K & TRẠNG THÁI THẾ GIỚI
+      // =====================================================================
+      let stars = [];
+      let fireflies = [];
+      let lanterns = [];
+      let wishLanterns = [];
+      let animals = [];
+      let swayingGrassClusters = [];
+      let swayingFlowers = [];
+      let foregroundReeds = [];
+      let meteors = [];
+      let fireworkRockets = [];
+      let fireworkParticles = [];
+      let skyFlashes = [];
+      let fireworkClickCycle = 0;
+      let waterRipples = [];
+      let sparkles = [];
+
+      const AURORA_PRESETS = [
+        {
+          name: 'Cực Quang Xanh Tím 4K',
+          url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=2400&q=85',
+          waveColors: ['rgba(52, 211, 153, 0.30)', 'rgba(34, 211, 238, 0.22)', 'rgba(192, 132, 252, 0.22)'],
+          rimColor: 'rgba(110, 231, 183, 0.42)',
+          waterTint: 'rgba(16, 185, 129, 0.16)'
+        },
+        {
+          name: 'Cực Quang Ngọc Bích 4K',
+          url: 'https://images.unsplash.com/photo-1483347756197-71ef80e95f73?auto=format&fit=crop&w=2400&q=85',
+          waveColors: ['rgba(16, 185, 129, 0.34)', 'rgba(45, 212, 191, 0.24)', 'rgba(56, 189, 248, 0.18)'],
+          rimColor: 'rgba(94, 234, 212, 0.44)',
+          waterTint: 'rgba(20, 184, 166, 0.18)'
+        },
+        {
+          name: 'Cực Quang Băng Giá 4K',
+          url: 'https://images.unsplash.com/photo-1579033461380-adb41c3eb163?auto=format&fit=crop&w=2400&q=85',
+          waveColors: ['rgba(74, 222, 128, 0.28)', 'rgba(167, 139, 250, 0.28)', 'rgba(103, 232, 249, 0.22)'],
+          rimColor: 'rgba(165, 243, 252, 0.42)',
+          waterTint: 'rgba(56, 189, 248, 0.16)'
+        },
+        {
+          name: 'Hoàng Hôn Chập Tối Đỏ Rực 4K',
+          isDuskSunset: true,
+          url: 'https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?auto=format&fit=crop&w=2400&q=85',
+          waveColors: ['rgba(248, 113, 113, 0.26)', 'rgba(251, 146, 60, 0.22)', 'rgba(168, 85, 247, 0.20)'],
+          rimColor: 'rgba(253, 186, 116, 0.58)',
+          waterTint: 'rgba(239, 68, 68, 0.24)'
+        }
+      ];
+
+      let currentPresetIdx = 0;
+      let auroraWaveEnabled = false;
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      let activeWish = null;
+      let archivedWishes = [];
+      const MAX_ARCHIVED_WISHES = 5;
+
+      let meteorShowerQueue = 0;
+      let meteorShowerTimer = 0;
+      let nextAutoMeteorIn = 5.5;
+
+      let toastTimer = null;
+
+      function rand(min, max) {
+        return min + Math.random() * (max - min);
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function easeOutCubic(x) {
+        return 1 - Math.pow(1 - x, 3);
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2600);
+      }
+
+      // Tính toán hình học dòng suối uốn lượn cân đối theo tâm màn hình (từ thung lũng tới tiền cảnh)
+      function getStreamMetrics(y) {
+        const topY = H * 0.642;
+        const botY = H * 1.02;
+        const u = Math.max(0, Math.min(1, (y - topY) / Math.max(1, botY - topY)));
+        const eased = Math.pow(u, 1.32);
+
+        const centerOffsetBase = W < 600 ? 0.015 : 0.012;
+        const centerX =
+          W * 0.5 +
+          Math.sin(u * Math.PI * 1.45 - 0.35) * (W * centerOffsetBase * (0.28 + u * 0.85)) +
+          Math.cos(u * Math.PI * 2.5) * (W * 0.004 * u);
+
+        const minHalfW = W < 600 ? 1.8 : 2.2;
+        const maxHalfW = W < 600 ? W * 0.082 : Math.min(W * 0.068, 86);
+        const halfWidth = lerp(minHalfW, maxHalfW, eased);
+
+        return { centerX, halfWidth, u };
+      }
+
+      // Tạo bộ đệm địa hình & thảo nguyên chân thực (offscreen canvas)
+      function buildTerrainBuffer() {
+        terrainBuffer.width = Math.max(1, Math.floor(W * dpr));
+        terrainBuffer.height = Math.max(1, Math.floor(H * dpr));
+        tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        tCtx.clearRect(0, 0, W, H);
+
+        const horizonY = H * 0.642;
+
+        // 1. Thảm cỏ thảo nguyên nhiều lớp sáng tối
+        const meadowGrad = tCtx.createLinearGradient(0, horizonY - 12, 0, H);
+        meadowGrad.addColorStop(0.0, 'rgba(6, 22, 27, 0.25)');
+        meadowGrad.addColorStop(0.08, '#071c22');
+        meadowGrad.addColorStop(0.35, '#092329');
+        meadowGrad.addColorStop(0.72, '#061a1f');
+        meadowGrad.addColorStop(1.0, '#030e12');
+
+        tCtx.fillStyle = meadowGrad;
+        tCtx.beginPath();
+        tCtx.moveTo(-10, H + 10);
+        tCtx.lineTo(-10, horizonY);
+        for (let x = -10; x <= W + 10; x += 24) {
+          const nx = (x - W * 0.5) / Math.max(300, W * 0.5);
+          const ridge =
+            Math.sin(nx * 2.2) * (H * 0.011) +
+            Math.cos(nx * 5.1 + 0.6) * (H * 0.0045);
+          tCtx.lineTo(x, horizonY + ridge);
+        }
+        tCtx.lineTo(W + 10, H + 10);
+        tCtx.closePath();
+        tCtx.fill();
+
+        tCtx.save();
+        tCtx.globalCompositeOperation = 'destination-out';
+        const topFeather = tCtx.createLinearGradient(0, horizonY - 10, 0, horizonY + H * 0.075);
+        topFeather.addColorStop(0, 'rgba(0, 0, 0, 1)');
+        topFeather.addColorStop(0.55, 'rgba(0, 0, 0, 0.45)');
+        topFeather.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        tCtx.fillStyle = topFeather;
+        tCtx.fillRect(0, horizonY - 15, W, H * 0.1);
+        tCtx.restore();
+
+        for (let p = 0; p < 24; p++) {
+          const px = rand(0.05, 0.95) * W;
+          const py = rand(horizonY + H * 0.04, H * 0.96);
+          const rx = rand(W * 0.08, W * 0.24);
+          const ry = rand(H * 0.025, H * 0.075);
+          const patchGrad = tCtx.createRadialGradient(px, py, 2, px, py, Math.max(rx, ry));
+          if (p % 2 === 0) {
+            patchGrad.addColorStop(0, 'rgba(16, 48, 54, 0.26)');
+            patchGrad.addColorStop(1, 'rgba(16, 48, 54, 0)');
+          } else {
+            patchGrad.addColorStop(0, 'rgba(2, 10, 14, 0.34)');
+            patchGrad.addColorStop(1, 'rgba(2, 10, 14, 0)');
+          }
+          tCtx.save();
+          tCtx.translate(px, py);
+          tCtx.scale(1, ry / Math.max(1, rx));
+          tCtx.fillStyle = patchGrad;
+          tCtx.beginPath();
+          tCtx.arc(0, 0, rx, 0, Math.PI * 2);
+          tCtx.fill();
+          tCtx.restore();
+        }
+
+        // 2. Bờ suối với lớp đất ẩm tối & đá cuội nhỏ dọc mép nước
+        const steps = 95;
+        for (let i = 0; i <= steps; i++) {
+          const y = lerp(horizonY + H * 0.015, H, i / steps);
+          const sm = getStreamMetrics(y);
+          const edgeAlpha = Math.min(1, Math.max(0, (sm.u - 0.03) * 1.45));
+          if (edgeAlpha <= 0.02) continue;
+
+          const bankSpread = sm.halfWidth + (4 + sm.u * 14);
+          const bankGrad = tCtx.createLinearGradient(sm.centerX - bankSpread, y, sm.centerX + bankSpread, y);
+          bankGrad.addColorStop(0, 'rgba(3, 12, 15, 0)');
+          bankGrad.addColorStop(0.28, `rgba(2, 10, 13, ${0.55 * edgeAlpha})`);
+          bankGrad.addColorStop(0.5, `rgba(1, 7, 10, ${0.72 * edgeAlpha})`);
+          bankGrad.addColorStop(0.72, `rgba(2, 10, 13, ${0.55 * edgeAlpha})`);
+          bankGrad.addColorStop(1, 'rgba(3, 12, 15, 0)');
+
+          tCtx.fillStyle = bankGrad;
+          tCtx.fillRect(sm.centerX - bankSpread, y - 2, bankSpread * 2, 5);
+        }
+
+        const stoneCount = W < 600 ? 38 : 68;
+        for (let s = 0; s < stoneCount; s++) {
+          const u = Math.pow(rand(0.18, 0.99), 0.85);
+          const y = lerp(horizonY + H * 0.02, H * 0.99, u);
+          const sm = getStreamMetrics(y);
+          const side = s % 2 === 0 ? -1 : 1;
+          const sc = 0.35 + u * 1.15;
+          const sx = sm.centerX + side * (sm.halfWidth + rand(1.5, 11) * sc);
+
+          tCtx.save();
+          tCtx.translate(sx, y);
+          tCtx.rotate(rand(-0.4, 0.4));
+          tCtx.fillStyle = `rgba(${Math.floor(rand(12, 26))}, ${Math.floor(rand(24, 42))}, ${Math.floor(rand(30, 48))}, ${0.55 + u * 0.35})`;
+          tCtx.beginPath();
+          tCtx.ellipse(0, 0, rand(2.5, 6.2) * sc, rand(1.4, 3.2) * sc, 0, 0, Math.PI * 2);
+          tCtx.fill();
+          tCtx.restore();
+        }
+
+        // 3. Hàng nghìn ngọn cỏ phối cảnh
+        const grassCount = W < 600 ? 2800 : 5600;
+        for (let g = 0; g < grassCount; g++) {
+          const depth = Math.pow(rand(0.04, 1), 1.3);
+          const gy = lerp(horizonY + H * 0.012, H, depth);
+          const gx = rand(-10, W + 10);
+
+          const sm = getStreamMetrics(gy);
+          if (Math.abs(gx - sm.centerX) < sm.halfWidth * 0.90) continue;
+
+          const bladeH = lerp(2.5, 22.0, depth) * rand(0.68, 1.38);
+          const lean = rand(-5.2, 5.2) * (0.28 + depth);
+          const alpha = lerp(0.16, 0.74, depth);
+          const greenR = Math.floor(lerp(6, 20, depth) + rand(-3, 5));
+          const greenG = Math.floor(lerp(24, 66, depth) + rand(-6, 12));
+          const greenB = Math.floor(lerp(30, 68, depth) + rand(-5, 9));
+
+          tCtx.strokeStyle = `rgba(${greenR}, ${greenG}, ${greenB}, ${alpha})`;
+          tCtx.lineWidth = lerp(0.55, 1.65, depth);
+          tCtx.lineCap = 'round';
+          tCtx.beginPath();
+          tCtx.moveTo(gx, gy);
+          tCtx.quadraticCurveTo(gx + lean * 0.48, gy - bladeH * 0.56, gx + lean, gy - bladeH);
+          tCtx.stroke();
+        }
+
+        // 4. Các khóm cỏ dày tự nhiên dọc bờ suối & triền đồi
+        const tuftCount = W < 600 ? 85 : 165;
+        for (let tf = 0; tf < tuftCount; tf++) {
+          const depth = Math.pow(rand(0.15, 0.99), 1.15);
+          const ty = lerp(horizonY + H * 0.02, H * 0.99, depth);
+          const sm = getStreamMetrics(ty);
+          const nearBank = Math.random() < 0.42;
+          const side = tf % 2 === 0 ? -1 : 1;
+          const tx = nearBank
+            ? sm.centerX + side * (sm.halfWidth + rand(3, 24) * (0.4 + depth))
+            : rand(10, W - 10);
+          if (Math.abs(tx - sm.centerX) < sm.halfWidth * 0.92) continue;
+
+          const bladesInTuft = Math.floor(rand(5, 10));
+          for (let b = 0; b < bladesInTuft; b++) {
+            const spread = ((b / (bladesInTuft - 1)) - 0.5) * 2;
+            const bh = lerp(6, 26, depth) * rand(0.72, 1.25);
+            const tipX = tx + spread * lerp(3, 12, depth) + rand(-2, 2);
+            const tipY = ty - bh;
+
+            const bGrad = tCtx.createLinearGradient(tx, ty, tipX, tipY);
+            bGrad.addColorStop(0, `rgba(4, 15, 19, ${0.75 * depth})`);
+            bGrad.addColorStop(0.65, `rgba(14, 48, 52, ${0.68 * depth})`);
+            bGrad.addColorStop(1, `rgba(45, 118, 106, ${0.42 * depth})`);
+
+            tCtx.strokeStyle = bGrad;
+            tCtx.lineWidth = lerp(0.7, 1.75, depth);
+            tCtx.beginPath();
+            tCtx.moveTo(tx + spread * 1.5, ty);
+            tCtx.quadraticCurveTo(tx + spread * 3.5, ty - bh * 0.52, tipX, tipY);
+            tCtx.stroke();
+          }
+        }
+      }
+
+      // Khởi tạo bầu trời sao, đom đóm, đàn cừu & dê, thảm cỏ hoa đung đưa & cỏ lau tiền cảnh
+      function initWorldEntities() {
+        stars = [];
+        const starCount = Math.min(230, Math.floor((W * H) / 6200));
+        for (let i = 0; i < starCount; i++) {
+          const isBright = Math.random() < 0.14;
+          stars.push({
+            x: rand(0, W),
+            y: rand(0, H * 0.58),
+            r: isBright ? rand(1.3, 2.3) : rand(0.55, 1.3),
+            baseAlpha: isBright ? rand(0.65, 0.98) : rand(0.28, 0.72),
+            twinkleSpeed: rand(1.1, 3.6),
+            phase: rand(0, Math.PI * 2),
+            tint: Math.random() < 0.22 ? '#bae6fd' : Math.random() < 0.14 ? '#fef08a' : '#ffffff',
+            crossSparkle: isBright && Math.random() < 0.45
+          });
+        }
+
+        fireflies = [];
+        const ffCount = W < 600 ? 28 : 42;
+        for (let i = 0; i < ffCount; i++) {
+          const yRatio = rand(0.58, 0.96);
+          fireflies.push({
+            x: rand(0.04, 0.96) * W,
+            y: yRatio * H,
+            vx: rand(-10, 10),
+            vy: rand(-6, 6),
+            r: rand(1.3, 2.9) * (0.6 + (yRatio - 0.55) * 1.4),
+            phase: rand(0, Math.PI * 2),
+            pulseSpeed: rand(1.4, 3.2),
+            driftPhase: rand(0, Math.PI * 2),
+            ephemeral: false,
+            life: 0,
+            maxLife: Infinity
+          });
+        }
+
+        animals = [];
+        const herdSpecs = [
+          { type: 'sheep', tY: 0.14, side: -1, offset: 8,  state: 'drink' },
+          { type: 'goat',  tY: 0.20, side:  1, offset: 10, state: 'walk' },
+          { type: 'sheep', tY: 0.28, side: -1, offset: 22, state: 'walk' },
+          { type: 'sheep', tY: 0.34, side:  1, offset: 9,  state: 'drink' },
+          { type: 'goat',  tY: 0.42, side: -1, offset: 12, state: 'graze' },
+          { type: 'sheep', tY: 0.50, side:  1, offset: 28, state: 'walk' },
+          { type: 'goat',  tY: 0.58, side: -1, offset: 14, state: 'drink' },
+          { type: 'sheep', tY: 0.65, side:  1, offset: 12, state: 'walk' },
+          { type: 'goat',  tY: 0.72, side: -1, offset: 30, state: 'graze' },
+          { type: 'sheep', tY: 0.79, side: -1, offset: 15, state: 'drink' },
+          { type: 'goat',  tY: 0.84, side:  1, offset: 20, state: 'walk' }
+        ];
+
+        herdSpecs.forEach((spec, idx) => {
+          const y = lerp(H * 0.65, H * 0.90, spec.tY);
+          const sm = getStreamMetrics(y);
+          const scale = (0.44 + spec.tY * 0.64) * (W < 600 ? 0.84 : 1.0);
+          const x = sm.centerX + spec.side * (sm.halfWidth + spec.offset * scale + 6);
+          const animal = {
+            type: spec.type,
+            x,
+            y,
+            side: spec.side,
+            facing: -spec.side,
+            scale,
+            phase: idx * 1.15 + rand(0, 1.5),
+            state: spec.state,
+            stateTimer: rand(2.5, 6.5),
+            targetX: x,
+            targetY: y,
+            walkPhase: rand(0, Math.PI * 2),
+            speed: spec.type === 'goat' ? rand(13, 19) : rand(9, 14),
+            headDip: spec.state === 'drink' ? 0.7 : 0,
+            drinkCycleSpeed: rand(0.35, 0.58),
+            rippleCooldown: rand(0.5, 2.5)
+          };
+          if (animal.state === 'walk') {
+            pickAnimalWalkTarget(animal);
+          }
+          animals.push(animal);
+        });
+        animals.sort((a, b) => a.y - b.y);
+
+        swayingGrassClusters = [];
+        const clusterCount = W < 600 ? 75 : 145;
+        for (let c = 0; c < clusterCount; c++) {
+          const depth = Math.pow(rand(0.18, 0.99), 1.1);
+          const cy = lerp(H * 0.66, H * 0.995, depth);
+          const cx = rand(8, W - 8);
+          const sm = getStreamMetrics(cy);
+          if (Math.abs(cx - sm.centerX) < sm.halfWidth + 6 * depth) continue;
+
+          const count = Math.floor(rand(4, 8));
+          const blades = [];
+          for (let b = 0; b < count; b++) {
+            const fan = ((b / Math.max(1, count - 1)) - 0.5) * 2;
+            blades.push({
+              dx: fan * lerp(1.5, 4.5, depth),
+              h: lerp(9, 34, depth) * rand(0.75, 1.3),
+              lean: fan * lerp(3, 14, depth) + rand(-2, 2),
+              width: lerp(0.8, 2.0, depth),
+              tintMix: rand(0, 1)
+            });
+          }
+          swayingGrassClusters.push({
+            x: cx,
+            y: cy,
+            depth,
+            phase: cx * 0.015 + cy * 0.02 + rand(0, 1.5),
+            swayAmp: lerp(2.2, 8.5, depth),
+            blades
+          });
+        }
+        swayingGrassClusters.sort((a, b) => a.y - b.y);
+
+        swayingFlowers = [];
+        const flowerTypes = ['daisy', 'bell', 'starflower', 'buttercup'];
+        const flowerCount = W < 600 ? 38 : 74;
+        for (let f = 0; f < flowerCount; f++) {
+          const depth = Math.pow(rand(0.22, 0.98), 1.05);
+          const fy = lerp(H * 0.67, H * 0.985, depth);
+          const fx = rand(14, W - 14);
+          const sm = getStreamMetrics(fy);
+          if (Math.abs(fx - sm.centerX) < sm.halfWidth + 10 * depth) continue;
+
+          swayingFlowers.push({
+            x: fx,
+            y: fy,
+            depth,
+            type: flowerTypes[f % flowerTypes.length],
+            stemH: lerp(10, 36, depth) * rand(0.8, 1.25),
+            lean: rand(-8, 8) * depth,
+            headSize: lerp(1.8, 5.2, depth),
+            phase: fx * 0.018 + fy * 0.022 + rand(0, 2),
+            swayAmp: lerp(2.5, 9.5, depth),
+            hasLeaf: Math.random() < 0.72,
+            leafDir: Math.random() < 0.5 ? -1 : 1
+          });
+        }
+        swayingFlowers.sort((a, b) => a.y - b.y);
+
+        foregroundReeds = [];
+        const reedCount = W < 600 ? 28 : 48;
+        for (let i = 0; i < reedCount; i++) {
+          const leftSide = i < reedCount / 2;
+          const rx = leftSide
+            ? rand(-12, W * (W < 600 ? 0.28 : 0.22))
+            : rand(W * (W < 600 ? 0.72 : 0.78), W + 12);
+          foregroundReeds.push({
+            x: rx,
+            y: H + rand(2, 12),
+            h: rand(48, 112) * (W < 600 ? 0.78 : 1.0),
+            bend: leftSide ? rand(8, 24) : rand(-24, -8),
+            phase: rand(0, Math.PI * 2),
+            swayAmp: rand(4.5, 11.0),
+            width: rand(1.4, 2.8),
+            hasPlume: i % 3 === 0
+          });
+        }
+
+        const baseLeft = W < 600 ? 16 : 24;
+        const baseTop = W < 600 ? 64 : 74;
+        const rowGap = W < 600 ? 28 : 34;
+        archivedWishes.forEach((w, i) => {
+          w.targetX = baseLeft;
+          w.targetY = baseTop + i * rowGap;
+        });
+
+        if (activeWish) {
+          activeWish.targetX = W * 0.5;
+          activeWish.targetY = H * (W < 600 ? 0.24 : 0.21);
+        }
+      }
+
+      function handleResize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.max(1, Math.floor(W * dpr));
+        canvas.height = Math.max(1, Math.floor(H * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        buildTerrainBuffer();
+        initWorldEntities();
+      }
+
+      // =====================================================================
+      // 3. PHÁO HOA NGHỆ THUẬT PHÍA XA (1 TIA HOẶC NHIỀU TIA: TRÁI TIM, CÁNH HOA)
+      // =====================================================================
+      const FIREWORK_PALETTES = [
+        { core: '#fff1f2', mid: '#fb7185', outer: '#e11d48', glow: 'rgba(244, 63, 94, 0.34)' },
+        { core: '#fefce8', mid: '#facc15', outer: '#f97316', glow: 'rgba(251, 146, 60, 0.34)' },
+        { core: '#ecfeff', mid: '#67e8f9', outer: '#3b82f6', glow: 'rgba(56, 189, 248, 0.32)' },
+        { core: '#faf5ff', mid: '#e879f9', outer: '#9333ea', glow: 'rgba(192, 132, 252, 0.32)' },
+        { core: '#f0fdf4', mid: '#6ee7b7', outer: '#10b981', glow: 'rgba(52, 211, 153, 0.32)' }
+      ];
+
+      function playFireworkLaunchSound() {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(840, now + 0.55);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.045, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.65);
+      }
+
+      function playFireworkBoomSound(scale = 1) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        const boomOsc = audioCtx.createOscillator();
+        const boomGain = audioCtx.createGain();
+        boomOsc.type = 'sine';
+        boomOsc.frequency.setValueAtTime(118, now);
+        boomOsc.frequency.exponentialRampToValueAtTime(34, now + 0.85);
+        boomGain.gain.setValueAtTime(0.0001, now);
+        boomGain.gain.linearRampToValueAtTime(0.18 * scale, now + 0.02);
+        boomGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+        boomOsc.connect(boomGain);
+        boomGain.connect(audioCtx.destination);
+        boomOsc.start(now);
+        boomOsc.stop(now + 1.0);
+
+        const crackleBuf = createPinkNoiseBuffer(audioCtx);
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = crackleBuf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1400;
+        filter.Q.value = 0.7;
+        const nGain = audioCtx.createGain();
+        nGain.gain.setValueAtTime(0.0001, now);
+        nGain.gain.linearRampToValueAtTime(0.24 * scale, now + 0.04);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(audioCtx.destination);
+        noise.start(now);
+        noise.stop(now + 1.2);
+      }
+
+      function launchSingleFirework(xRatio, targetYRatio, shape, palIdx, delay = 0) {
+        const startX = W * xRatio + rand(-18, 18);
+        const startY = H * 0.635;
+        const targetX = startX + rand(-W * 0.045, W * 0.045);
+        const targetY = H * targetYRatio;
+        const palette = FIREWORK_PALETTES[palIdx % FIREWORK_PALETTES.length];
+
+        fireworkRockets.push({
+          x: startX,
+          y: startY,
+          startX,
+          startY,
+          targetX,
+          targetY,
+          shape,
+          palette,
+          delay,
+          age: 0,
+          flightDur: rand(0.95, 1.28),
+          launched: false,
+          trail: []
+        });
+      }
+
+      function triggerFireworksShow() {
+        const isMultiShot = fireworkClickCycle % 2 === 1;
+        const shapeMode = fireworkClickCycle % 3;
+        fireworkClickCycle++;
+
+        if (!isMultiShot) {
+          const shape = shapeMode === 0 ? 'heart' : 'flower';
+          const palIdx = shape === 'heart' ? 0 : Math.floor(rand(1, FIREWORK_PALETTES.length));
+          launchSingleFirework(rand(0.32, 0.68), rand(0.16, 0.27), shape, palIdx, 0);
+          return shape === 'heart'
+            ? '💖 Đã bắn 1 tia pháo hoa trái tim rực sáng bầu trời!'
+            : '🌸 Đã bắn 1 tia pháo hoa cánh hoa nở rộ phía chân trời!';
+        } else {
+          const count = W < 600 ? 3 : 4;
+          const basePal = Math.floor(rand(0, FIREWORK_PALETTES.length));
+          for (let i = 0; i < count; i++) {
+            const u = count === 1 ? 0.5 : lerp(0.24, 0.76, i / (count - 1));
+            const shape = i % 2 === 0 ? 'heart' : 'flower';
+            launchSingleFirework(u, rand(0.14, 0.29), shape, basePal + i, i * 0.22);
+          }
+          return '🎆 Đã bắn chùm pháo hoa trái tim & cánh hoa rực sáng!';
+        }
+      }
+
+      function explodeFirework(rocket) {
+        const { x, y, shape, palette } = rocket;
+        const scale = W < 600 ? 0.74 : 1.05;
+
+        skyFlashes.push({
+          x,
+          y,
+          radius: (W < 600 ? 190 : 320),
+          color: palette.glow,
+          coreColor: palette.mid,
+          life: 0,
+          maxLife: 1.45
+        });
+
+        playFireworkBoomSound(scale);
+
+        if (shape === 'heart') {
+          const pts = 72;
+          for (let i = 0; i < pts; i++) {
+            const a = (i / pts) * Math.PI * 2;
+            const hx = 16 * Math.pow(Math.sin(a), 3);
+            const hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a));
+            const speed = 7.4 * scale;
+
+            fireworkParticles.push({
+              x,
+              y,
+              vx: hx * speed + rand(-4, 4),
+              vy: hy * speed + rand(-4, 4),
+              drag: 0.945,
+              gravity: 22,
+              size: rand(2.1, 3.2) * scale,
+              color: i % 3 === 0 ? palette.core : palette.mid,
+              glowColor: palette.outer,
+              life: 0,
+              maxLife: rand(1.45, 1.95),
+              twinkle: rand(0, Math.PI * 2),
+              history: []
+            });
+
+            if (i % 2 === 0) {
+              fireworkParticles.push({
+                x,
+                y,
+                vx: hx * speed * 0.56 + rand(-3, 3),
+                vy: hy * speed * 0.56 + rand(-3, 3),
+                drag: 0.94,
+                gravity: 20,
+                size: rand(1.5, 2.3) * scale,
+                color: palette.core,
+                glowColor: palette.mid,
+                life: 0,
+                maxLife: rand(1.15, 1.55),
+                twinkle: rand(0, Math.PI * 2),
+                history: []
+              });
+            }
+          }
+        } else {
+          const petals = 6;
+          const pts = 90;
+          for (let i = 0; i < pts; i++) {
+            const theta = (i / pts) * Math.PI * 2;
+            const petalEnvelope = 0.42 + 0.58 * Math.abs(Math.cos((petals * theta) / 2));
+            const speed = (128 * petalEnvelope + rand(-6, 6)) * scale;
+
+            fireworkParticles.push({
+              x,
+              y,
+              vx: Math.cos(theta) * speed,
+              vy: Math.sin(theta) * speed,
+              drag: 0.945,
+              gravity: 24,
+              size: rand(2.0, 3.2) * scale,
+              color: petalEnvelope > 0.82 ? palette.core : palette.mid,
+              glowColor: palette.outer,
+              life: 0,
+              maxLife: rand(1.4, 1.9),
+              twinkle: rand(0, Math.PI * 2),
+              history: []
+            });
+          }
+
+          for (let c = 0; c < 22; c++) {
+            const ang = rand(0, Math.PI * 2);
+            const sp = rand(12, 42) * scale;
+            fireworkParticles.push({
+              x,
+              y,
+              vx: Math.cos(ang) * sp,
+              vy: Math.sin(ang) * sp,
+              drag: 0.93,
+              gravity: 18,
+              size: rand(1.8, 2.8) * scale,
+              color: '#fef08a',
+              glowColor: '#f59e0b',
+              life: 0,
+              maxLife: rand(1.1, 1.5),
+              twinkle: rand(0, Math.PI * 2),
+              history: []
+            });
+          }
+        }
+      }
+
+      function updateAndDrawFireworks(t, dt) {
+        if (skyFlashes.length === 0 && fireworkRockets.length === 0 && fireworkParticles.length === 0) return;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+
+        for (let i = skyFlashes.length - 1; i >= 0; i--) {
+          const fl = skyFlashes[i];
+          fl.life += dt;
+          if (fl.life >= fl.maxLife) {
+            skyFlashes.splice(i, 1);
+            continue;
+          }
+          const p = fl.life / fl.maxLife;
+          const fade = p < 0.12 ? p / 0.12 : Math.pow(1 - (p - 0.12) / 0.88, 1.6);
+          const curR = fl.radius * (0.65 + p * 0.55);
+
+          const skyGlow = ctx.createRadialGradient(fl.x, fl.y, 4, fl.x, fl.y, curR);
+          skyGlow.addColorStop(0, fl.color.replace(/[\d.]+\)$/, `${0.68 * fade})`));
+          skyGlow.addColorStop(0.45, fl.color.replace(/[\d.]+\)$/, `${0.28 * fade})`));
+          skyGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+          ctx.fillStyle = skyGlow;
+          ctx.beginPath();
+          ctx.arc(fl.x, fl.y, curR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let i = fireworkRockets.length - 1; i >= 0; i--) {
+          const r = fireworkRockets[i];
+          if (r.delay > 0) {
+            r.delay -= dt;
+            continue;
+          }
+          if (!r.launched) {
+            r.launched = true;
+            playFireworkLaunchSound();
+          }
+
+          r.age += dt;
+          const u = Math.min(1, r.age / r.flightDur);
+          const ease = 1 - Math.pow(1 - u, 2.2);
+
+          r.x = lerp(r.startX, r.targetX, ease) + Math.sin(u * Math.PI * 3) * 3;
+          r.y = lerp(r.startY, r.targetY, ease);
+
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 12) r.trail.shift();
+
+          if (r.trail.length > 1) {
+            for (let k = 1; k < r.trail.length; k++) {
+              const alpha = (k / r.trail.length) * 0.75;
+              ctx.strokeStyle = `rgba(254, 240, 138, ${alpha})`;
+              ctx.lineWidth = (k / r.trail.length) * 2.2;
+              ctx.beginPath();
+              ctx.moveTo(r.trail[k - 1].x, r.trail[k - 1].y);
+              ctx.lineTo(r.trail[k].x, r.trail[k].y);
+              ctx.stroke();
+            }
+          }
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (u >= 1) {
+            explodeFirework(r);
+            fireworkRockets.splice(i, 1);
+          }
+        }
+
+        for (let i = fireworkParticles.length - 1; i >= 0; i--) {
+          const pt = fireworkParticles[i];
+          pt.life += dt;
+          if (pt.life >= pt.maxLife) {
+            fireworkParticles.splice(i, 1);
+            continue;
+          }
+
+          pt.history.push({ x: pt.x, y: pt.y });
+          if (pt.history.length > 5) pt.history.shift();
+
+          const dragFactor = Math.pow(pt.drag, dt * 60);
+          pt.vx *= dragFactor;
+          pt.vy = pt.vy * dragFactor + pt.gravity * dt;
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+
+          const p = pt.life / pt.maxLife;
+          const shimmer = p > 0.55 ? (0.55 + 0.45 * Math.sin(t * 24 + pt.twinkle)) : 1;
+          const alpha = Math.max(0, (1 - Math.pow(p, 1.5)) * shimmer);
+
+          if (pt.history.length > 1) {
+            ctx.strokeStyle = pt.glowColor;
+            ctx.globalAlpha = alpha * 0.55;
+            ctx.lineWidth = pt.size * 0.9;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(pt.history[0].x, pt.history[0].y);
+            ctx.lineTo(pt.x, pt.y);
+            ctx.stroke();
+          }
+
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size * (1 - p * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // 4. VẼ BẦU TRỜI SAO, CỎ HOA ĐUNG ĐƯA & CỰC QUANG
+      // =====================================================================
+      function drawStars(t) {
+        ctx.save();
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const twinkle = 0.55 + 0.45 * Math.sin(t * s.twinkleSpeed + s.phase);
+          const alpha = s.baseAlpha * twinkle;
+
+          ctx.fillStyle = s.tint;
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (s.crossSparkle && twinkle > 0.72) {
+            const len = s.r * 3.4 * twinkle;
+            ctx.strokeStyle = s.tint;
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.moveTo(s.x - len, s.y);
+            ctx.lineTo(s.x + len, s.y);
+            ctx.moveTo(s.x, s.y - len);
+            ctx.lineTo(s.x, s.y + len);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawSwayingMeadowFlora(t) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (let i = 0; i < swayingGrassClusters.length; i++) {
+          const cl = swayingGrassClusters[i];
+          const windWave =
+            Math.sin(t * 1.35 + cl.phase) * 0.68 +
+            Math.sin(t * 2.45 + cl.phase * 1.7) * 0.32;
+          const sway = windWave * cl.swayAmp;
+
+          for (let b = 0; b < cl.blades.length; b++) {
+            const bl = cl.blades[b];
+            const bx = cl.x + bl.dx;
+            const by = cl.y;
+            const tipX = bx + bl.lean + sway * (0.85 + bl.tintMix * 0.3);
+            const tipY = by - bl.h + Math.abs(sway) * 0.14;
+            const ctrlX = bx + (bl.lean + sway) * 0.42;
+            const ctrlY = by - bl.h * 0.54;
+
+            const grad = ctx.createLinearGradient(bx, by, tipX, tipY);
+            grad.addColorStop(0, `rgba(4, 16, 20, ${0.82 * cl.depth})`);
+            grad.addColorStop(0.55, `rgba(14, 52, 56, ${0.76 * cl.depth})`);
+            grad.addColorStop(
+              1,
+              bl.tintMix > 0.55
+                ? `rgba(74, 168, 146, ${0.46 * cl.depth})`
+                : `rgba(34, 112, 108, ${0.42 * cl.depth})`
+            );
+
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = bl.width;
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        ctx.save();
+        for (let i = 0; i < swayingFlowers.length; i++) {
+          const fl = swayingFlowers[i];
+          const windWave =
+            Math.sin(t * 1.35 + fl.phase) * 0.7 +
+            Math.cos(t * 2.2 + fl.phase * 1.4) * 0.3;
+          const sway = windWave * fl.swayAmp;
+          const tipX = fl.x + fl.lean + sway;
+          const tipY = fl.y - fl.stemH + Math.abs(sway) * 0.15;
+          const ctrlX = fl.x + (fl.lean + sway) * 0.45;
+          const ctrlY = fl.y - fl.stemH * 0.52;
+
+          ctx.strokeStyle = `rgba(18, 62, 62, ${0.75 * fl.depth})`;
+          ctx.lineWidth = Math.max(0.7, 1.3 * fl.depth);
+          ctx.beginPath();
+          ctx.moveTo(fl.x, fl.y);
+          ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+          ctx.stroke();
+
+          if (fl.hasLeaf && fl.depth > 0.35) {
+            const lx = lerp(fl.x, tipX, 0.42);
+            const ly = lerp(fl.y, tipY, 0.42);
+            const leafLen = 6.5 * fl.depth;
+            ctx.fillStyle = `rgba(14, 54, 54, ${0.72 * fl.depth})`;
+            ctx.beginPath();
+            ctx.moveTo(lx, ly);
+            ctx.quadraticCurveTo(
+              lx + fl.leafDir * leafLen * 0.7,
+              ly - leafLen * 0.55,
+              lx + fl.leafDir * leafLen,
+              ly - leafLen * 0.15
+            );
+            ctx.quadraticCurveTo(lx + fl.leafDir * leafLen * 0.5, ly + leafLen * 0.12, lx, ly);
+            ctx.fill();
+          }
+
+          const r = fl.headSize;
+          const alpha = Math.min(0.92, 0.38 + fl.depth * 0.55);
+          ctx.save();
+          ctx.translate(tipX, tipY);
+          ctx.rotate((sway / Math.max(8, fl.stemH)) * 0.8);
+
+          if (fl.type === 'daisy') {
+            ctx.fillStyle = `rgba(224, 242, 254, ${alpha * 0.85})`;
+            for (let p = 0; p < 6; p++) {
+              ctx.save();
+              ctx.rotate((p * Math.PI) / 3);
+              ctx.beginPath();
+              ctx.ellipse(0, -r * 0.72, r * 0.28, r * 0.58, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            ctx.fillStyle = `rgba(253, 224, 71, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (fl.type === 'bell') {
+            ctx.fillStyle = `rgba(196, 181, 253, ${alpha * 0.85})`;
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.3, -r * 0.5);
+            ctx.quadraticCurveTo(0, -r * 0.75, r * 0.3, -r * 0.5);
+            ctx.lineTo(r * 0.65, r * 0.45);
+            ctx.quadraticCurveTo(0, r * 0.25, -r * 0.65, r * 0.45);
+            ctx.closePath();
+            ctx.fill();
+          } else if (fl.type === 'starflower') {
+            ctx.fillStyle = `rgba(167, 243, 208, ${alpha * 0.86})`;
+            for (let p = 0; p < 5; p++) {
+              ctx.save();
+              ctx.rotate((p * Math.PI * 2) / 5);
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(-r * 0.24, -r * 0.65);
+              ctx.lineTo(0, -r * 1.05);
+              ctx.lineTo(r * 0.24, -r * 0.65);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = `rgba(254, 240, 138, ${alpha * 0.82})`;
+            for (let p = 0; p < 5; p++) {
+              ctx.save();
+              ctx.rotate((p * Math.PI * 2) / 5);
+              ctx.beginPath();
+              ctx.arc(0, -r * 0.52, r * 0.42, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            ctx.fillStyle = `rgba(217, 119, 6, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function drawForegroundReeds(t) {
+        const preset = AURORA_PRESETS[currentPresetIdx];
+        ctx.save();
+        ctx.lineCap = 'round';
+
+        for (let i = 0; i < foregroundReeds.length; i++) {
+          const r = foregroundReeds[i];
+          const sway = Math.sin(t * 1.15 + r.phase) * r.swayAmp + Math.cos(t * 2.1 + r.phase) * 2.2;
+          const tipX = r.x + r.bend + sway;
+          const tipY = r.y - r.h + Math.abs(sway) * 0.2;
+          const ctrlX = r.x + (r.bend + sway) * 0.45;
+          const ctrlY = r.y - r.h * 0.52;
+
+          const grad = ctx.createLinearGradient(r.x, r.y, tipX, tipY);
+          grad.addColorStop(0, 'rgba(2, 10, 14, 0.96)');
+          grad.addColorStop(0.65, 'rgba(8, 34, 38, 0.88)');
+          grad.addColorStop(
+            1,
+            preset.isDuskSunset ? 'rgba(180, 83, 54, 0.62)' : 'rgba(45, 135, 118, 0.58)'
+          );
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = r.width;
+          ctx.beginPath();
+          ctx.moveTo(r.x, r.y);
+          ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+          ctx.stroke();
+
+          if (r.hasPlume) {
+            const angle = Math.atan2(tipY - ctrlY, tipX - ctrlX);
+            ctx.save();
+            ctx.translate(tipX, tipY);
+            ctx.rotate(angle + Math.PI * 0.5);
+            const plumeGrad = ctx.createLinearGradient(0, 4, 0, -16);
+            plumeGrad.addColorStop(0, 'rgba(15, 45, 48, 0.85)');
+            plumeGrad.addColorStop(
+              1,
+              preset.isDuskSunset ? 'rgba(253, 186, 116, 0.52)' : 'rgba(167, 243, 208, 0.45)'
+            );
+            ctx.fillStyle = plumeGrad;
+            ctx.beginPath();
+            ctx.ellipse(0, -6, 2.6, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawDuskCrimsonSun(t) {
+        const preset = AURORA_PRESETS[currentPresetIdx];
+        if (!preset.isDuskSunset) return;
+
+        const sunX = W * 0.50;
+        const sunY = H * 0.36;
+        const pulse = 0.94 + 0.06 * Math.sin(t * 0.35);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+
+        const horizonGlow = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, W * 0.42 * pulse);
+        horizonGlow.addColorStop(0, 'rgba(254, 215, 170, 0.26)');
+        horizonGlow.addColorStop(0.18, 'rgba(239, 68, 68, 0.22)');
+        horizonGlow.addColorStop(0.45, 'rgba(185, 28, 28, 0.10)');
+        horizonGlow.addColorStop(1, 'rgba(2, 6, 23, 0)');
+        ctx.fillStyle = horizonGlow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, W * 0.42 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawAuroraWaveOverlay(t) {
+        if (!auroraWaveEnabled) return;
+        const preset = AURORA_PRESETS[currentPresetIdx];
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+
+        const waveMask = ctx.createLinearGradient(0, H * 0.04, 0, H * 0.62);
+        waveMask.addColorStop(0, 'rgba(255,255,255,0)');
+        waveMask.addColorStop(0.25, 'rgba(255,255,255,0.85)');
+        waveMask.addColorStop(0.75, 'rgba(255,255,255,0.45)');
+        waveMask.addColorStop(1, 'rgba(255,255,255,0)');
+
+        for (let layer = 0; layer < 2; layer++) {
+          const baseY = H * (0.20 + layer * 0.09);
+          const amp = H * (0.032 + layer * 0.015);
+          const freq = 0.0032 + layer * 0.0011;
+          const speed = (layer === 0 ? 0.28 : -0.21);
+
+          const grad = ctx.createLinearGradient(0, baseY - amp * 2.2, 0, baseY + amp * 2.8);
+          grad.addColorStop(0, 'rgba(0,0,0,0)');
+          grad.addColorStop(0.35, preset.waveColors[layer % preset.waveColors.length]);
+          grad.addColorStop(0.72, preset.waveColors[(layer + 1) % preset.waveColors.length]);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(-20, baseY + amp * 2.5);
+          for (let x = -20; x <= W + 20; x += 18) {
+            const y =
+              baseY +
+              Math.sin(x * freq + t * speed + layer * 1.7) * amp +
+              Math.cos(x * freq * 1.9 - t * speed * 0.7) * (amp * 0.35);
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(W + 20, baseY + amp * 2.5);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.globalCompositeOperation = 'destination-in';
+        ctx.fillStyle = waveMask;
+        ctx.fillRect(0, 0, W, H * 0.64);
+        ctx.restore();
+      }
+
+      function spawnHorizontalMeteor() {
+        const fromLeft = Math.random() < 0.72;
+        const startY = rand(H * 0.05, H * 0.34);
+        const startX = fromLeft ? rand(-W * 0.06, W * 0.35) : rand(W * 0.65, W * 1.06);
+        const angleDeg = fromLeft ? rand(-9, 9) : rand(171, 189);
+        const rad = (angleDeg * Math.PI) / 180;
+        const speed = rand(520, 820);
+
+        meteors.push({
+          x: startX,
+          y: startY,
+          vx: Math.cos(rad) * speed,
+          vy: Math.sin(rad) * speed,
+          len: rand(120, 210),
+          life: 0,
+          maxLife: rand(0.75, 1.25),
+          hue: Math.random() < 0.35 ? '#a7f3d0' : Math.random() < 0.25 ? '#e9d5ff' : '#ffffff'
+        });
+      }
+
+      function updateAndDrawMeteors(dt) {
+        nextAutoMeteorIn -= dt;
+        if (nextAutoMeteorIn <= 0) {
+          spawnHorizontalMeteor();
+          nextAutoMeteorIn = rand(5.5, 9.5);
+        }
+
+        if (meteorShowerQueue > 0) {
+          meteorShowerTimer -= dt;
+          if (meteorShowerTimer <= 0) {
+            spawnHorizontalMeteor();
+            meteorShowerQueue--;
+            meteorShowerTimer = rand(0.18, 0.38);
+          }
+        }
+
+        if (meteors.length === 0) return;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          m.life += dt;
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+
+          if (m.life >= m.maxLife || m.x < -260 || m.x > W + 260) {
+            meteors.splice(i, 1);
+            continue;
+          }
+
+          const progress = m.life / m.maxLife;
+          const alpha = progress < 0.2 ? progress / 0.2 : Math.max(0, 1 - (progress - 0.2) / 0.8);
+
+          const speedMag = Math.hypot(m.vx, m.vy) || 1;
+          const ux = m.vx / speedMag;
+          const uy = m.vy / speedMag;
+          const tailX = m.x - ux * m.len;
+          const tailY = m.y - uy * m.len;
+
+          const grad = ctx.createLinearGradient(tailX, tailY, m.x, m.y);
+          grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          grad.addColorStop(0.65, `rgba(167, 243, 208, ${0.38 * alpha})`);
+          grad.addColorStop(1, `rgba(255, 255, 255, ${0.95 * alpha})`);
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(tailX, tailY);
+          ctx.lineTo(m.x, m.y);
+          ctx.stroke();
+
+          const headGlow = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 11);
+          headGlow.addColorStop(0, `rgba(255, 255, 255, ${0.95 * alpha})`);
+          headGlow.addColorStop(0.45, `rgba(110, 231, 183, ${0.45 * alpha})`);
+          headGlow.addColorStop(1, 'rgba(110, 231, 183, 0)');
+          ctx.fillStyle = headGlow;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, 11, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // 5. THẢO NGUYÊN, SƯƠNG MỜ THUNG LŨNG & CON SUỐI PHẢN CHIẾU CỰC QUANG
+      // =====================================================================
+      function drawValleyMist(t) {
+        const preset = AURORA_PRESETS[currentPresetIdx];
+        const horizonY = H * 0.642;
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+
+        for (let i = 0; i < 3; i++) {
+          const yCenter = horizonY + H * (0.015 + i * 0.042);
+          const mistH = H * (0.048 + i * 0.022);
+          const driftX = Math.sin(t * (0.08 + i * 0.03) + i * 2.1) * (W * 0.04);
+
+          const mistGrad = ctx.createLinearGradient(0, yCenter - mistH * 0.5, 0, yCenter + mistH * 0.5);
+          if (preset.isDuskSunset) {
+            mistGrad.addColorStop(0, 'rgba(254, 202, 202, 0)');
+            mistGrad.addColorStop(0.5, `rgba(251, 146, 60, ${0.105 - i * 0.024})`);
+            mistGrad.addColorStop(1, 'rgba(254, 202, 202, 0)');
+          } else {
+            mistGrad.addColorStop(0, 'rgba(167, 243, 208, 0)');
+            mistGrad.addColorStop(0.5, `rgba(153, 246, 228, ${0.095 - i * 0.022})`);
+            mistGrad.addColorStop(1, 'rgba(167, 243, 208, 0)');
+          }
+
+          ctx.fillStyle = mistGrad;
+          ctx.fillRect(-W * 0.08 + driftX, yCenter - mistH * 0.5, W * 1.16, mistH);
+        }
+
+        ctx.restore();
+      }
+
+      function drawStreamAndReflections(t, dt) {
+        const preset = AURORA_PRESETS[currentPresetIdx];
+        const topY = H * 0.642;
+        const botY = H;
+        const slices = 110;
+
+        ctx.save();
+
+        for (let i = 0; i < slices; i++) {
+          const y0 = lerp(topY, botY, i / slices);
+          const y1 = lerp(topY, botY, (i + 1) / slices);
+          const ym = (y0 + y1) * 0.5;
+
+          const sm0 = getStreamMetrics(y0);
+          const sm1 = getStreamMetrics(y1);
+          const smM = getStreamMetrics(ym);
+
+          const headFade = Math.min(1, Math.pow(Math.max(0, (smM.u - 0.01) / 0.24), 1.45));
+          if (headFade <= 0.01) continue;
+
+          ctx.beginPath();
+          ctx.moveTo(sm0.centerX - sm0.halfWidth, y0);
+          ctx.lineTo(sm0.centerX + sm0.halfWidth, y0);
+          ctx.lineTo(sm1.centerX + sm1.halfWidth, y1);
+          ctx.lineTo(sm1.centerX - sm1.halfWidth, y1);
+          ctx.closePath();
+
+          const waterGrad = ctx.createLinearGradient(
+            smM.centerX - smM.halfWidth,
+            ym,
+            smM.centerX + smM.halfWidth,
+            ym
+          );
+          waterGrad.addColorStop(0, `rgba(4, 24, 30, ${0.72 * headFade})`);
+          waterGrad.addColorStop(0.5, `rgba(7, 36, 44, ${0.88 * headFade})`);
+          waterGrad.addColorStop(1, `rgba(4, 24, 30, ${0.72 * headFade})`);
+          ctx.fillStyle = waterGrad;
+          ctx.fill();
+
+          const shimmerOffset =
+            Math.sin(ym * 0.065 - t * 2.4 + Math.sin(ym * 0.02 + t * 0.8) * 2.5) *
+            (smM.halfWidth * 0.34);
+          const reflW = Math.max(1.2, smM.halfWidth * (0.48 + 0.14 * Math.cos(ym * 0.09 - t * 3.1)));
+          const reflCenter = smM.centerX + shimmerOffset;
+
+          const reflGrad = ctx.createLinearGradient(reflCenter - reflW, ym, reflCenter + reflW, ym);
+          if (preset.isDuskSunset) {
+            reflGrad.addColorStop(0, 'rgba(239, 68, 68, 0)');
+            reflGrad.addColorStop(0.5, `rgba(248, 113, 113, ${0.30 * headFade})`);
+            reflGrad.addColorStop(1, 'rgba(251, 146, 60, 0)');
+          } else {
+            reflGrad.addColorStop(0, 'rgba(52, 211, 153, 0)');
+            reflGrad.addColorStop(0.5, preset.waterTint.replace(/[\d.]+\)$/, `${0.26 * headFade})`));
+            reflGrad.addColorStop(1, 'rgba(167, 139, 250, 0)');
+          }
+
+          ctx.fillStyle = reflGrad;
+          ctx.fillRect(reflCenter - reflW, y0, reflW * 2, y1 - y0 + 0.6);
+
+          if (smM.u > 0.14 && (i + Math.floor(t * 6)) % 3 === 0) {
+            const glintX = smM.centerX + Math.sin(t * 1.9 + i * 0.7) * (smM.halfWidth * 0.48);
+            const glintLen = Math.max(3, smM.halfWidth * rand(0.25, 0.65));
+            ctx.strokeStyle = preset.isDuskSunset
+              ? `rgba(254, 215, 170, ${0.24 * headFade * smM.u})`
+              : `rgba(207, 250, 254, ${0.18 * headFade * smM.u})`;
+            ctx.lineWidth = Math.max(0.6, smM.u * 1.2);
+            ctx.beginPath();
+            ctx.moveTo(glintX - glintLen * 0.5, ym);
+            ctx.lineTo(glintX + glintLen * 0.5, ym);
+            ctx.stroke();
+          }
+        }
+
+        for (let r = waterRipples.length - 1; r >= 0; r--) {
+          const rip = waterRipples[r];
+          rip.life += dt;
+          if (rip.life >= rip.maxLife) {
+            waterRipples.splice(r, 1);
+            continue;
+          }
+          const p = rip.life / rip.maxLife;
+          const radiusX = Math.max(2, rip.maxR * (0.2 + p * 0.95));
+          const radiusY = Math.max(0.8, radiusX * 0.28);
+          const alpha = (1 - p) * 0.45;
+
+          ctx.strokeStyle = `rgba(165, 243, 252, ${alpha})`;
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.ellipse(rip.x, rip.y, radiusX, radiusY, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // 6. ĐÀN CỪU & DÊ ĐI LẠI TỰ NHIÊN, ĐOM ĐÓM & ĐÈN TRỜI
+      // =====================================================================
+      function pickAnimalWalkTarget(a) {
+        const minY = H * 0.645;
+        const maxY = H * 0.905;
+        const nextY = Math.max(minY, Math.min(maxY, a.y + rand(-H * 0.065, H * 0.065)));
+        const sm = getStreamMetrics(nextY);
+        const tY = (nextY - H * 0.65) / (H * 0.25);
+        const sc = (0.44 + Math.max(0, Math.min(1, tY)) * 0.64) * (W < 600 ? 0.84 : 1.0);
+
+        const goDrink = Math.random() < 0.45;
+        const maxMeadowSpan = W < 600 ? W * 0.30 : Math.min(W * 0.24, 240);
+        const offsetFromBank = goDrink ? rand(7, 15) * sc : rand(22, maxMeadowSpan);
+        const rawX = sm.centerX + a.side * (sm.halfWidth + offsetFromBank + 6);
+        const clampedX = Math.max(24, Math.min(W - 24, rawX));
+
+        a.targetX = clampedX;
+        a.targetY = nextY;
+        a.wantDrinkOnArrive = goDrink;
+      }
+
+      function drawAnimals(t, dt) {
+        const preset = AURORA_PRESETS[currentPresetIdx];
+
+        for (let i = 0; i < animals.length; i++) {
+          const a = animals[i];
+          a.stateTimer -= dt;
+
+          if (a.state === 'walk') {
+            const dx = a.targetX - a.x;
+            const dy = a.targetY - a.y;
+            const dist = Math.hypot(dx, dy);
+            const moveStep = a.speed * (0.6 + a.scale * 0.5) * dt;
+
+            if (dist <= moveStep + 1.5 || a.stateTimer <= 0) {
+              const sm = getStreamMetrics(a.y);
+              const distBank = Math.abs(a.x - sm.centerX) - sm.halfWidth;
+              if (a.wantDrinkOnArrive && distBank < 26 * a.scale + 10) {
+                a.state = 'drink';
+                a.facing = -a.side;
+                a.stateTimer = rand(4.5, 8.5);
+              } else if (Math.random() < 0.62) {
+                a.state = 'graze';
+                a.stateTimer = rand(3.5, 7.0);
+              } else {
+                a.state = 'idle';
+                a.stateTimer = rand(2.2, 4.8);
+              }
+            } else {
+              const nx = a.x + (dx / dist) * moveStep;
+              const ny = a.y + (dy / dist) * moveStep;
+
+              const sm = getStreamMetrics(ny);
+              const minBankX = sm.centerX + a.side * (sm.halfWidth + 8);
+              a.x = a.side < 0 ? Math.min(nx, minBankX) : Math.max(nx, minBankX);
+              a.y = ny;
+
+              if (Math.abs(dx) > 2) {
+                a.facing = dx > 0 ? 1 : -1;
+              }
+              a.walkPhase += dt * (a.type === 'goat' ? 6.4 : 5.2);
+            }
+          } else if (a.stateTimer <= 0) {
+            const r = Math.random();
+            if (r < 0.68) {
+              a.state = 'walk';
+              pickAnimalWalkTarget(a);
+              a.stateTimer = rand(5.5, 11.0);
+            } else if (r < 0.86) {
+              a.state = 'graze';
+              a.stateTimer = rand(3.0, 6.2);
+            } else {
+              a.state = 'idle';
+              a.stateTimer = rand(2.5, 5.0);
+            }
+          }
+
+          const tY = Math.max(0, Math.min(1, (a.y - H * 0.65) / (H * 0.25)));
+          a.scale = (0.44 + tY * 0.64) * (W < 600 ? 0.84 : 1.0);
+
+          let targetDip = 0;
+          if (a.state === 'drink') {
+            const wave = Math.sin(t * a.drinkCycleSpeed + a.phase);
+            targetDip = Math.max(0.15, wave * 0.55 + 0.58);
+            if (targetDip > 0.72) {
+              a.rippleCooldown -= dt;
+              if (a.rippleCooldown <= 0) {
+                const sm = getStreamMetrics(a.y + 2 * a.scale);
+                waterRipples.push({
+                  x: lerp(a.x + a.facing * 15 * a.scale, sm.centerX, 0.36),
+                  y: a.y + 2 * a.scale,
+                  maxR: 12 * a.scale,
+                  life: 0,
+                  maxLife: 1.8
+                });
+                a.rippleCooldown = rand(1.6, 3.2);
+              }
+            }
+          } else if (a.state === 'graze') {
+            targetDip = 0.78 + Math.sin(t * 2.8 + a.phase) * 0.14;
+          } else if (a.state === 'walk') {
+            targetDip = 0.12 + Math.sin(a.walkPhase) * 0.08;
+          } else {
+            targetDip = 0.06 * Math.sin(t * 0.8 + a.phase);
+          }
+          a.headDip = lerp(a.headDip, targetDip, Math.min(1, dt * 4.2));
+        }
+
+        animals.sort((a, b) => a.y - b.y);
+
+        for (let i = 0; i < animals.length; i++) {
+          const a = animals[i];
+          const dir = a.facing;
+          const sc = a.scale;
+          const isWalking = a.state === 'walk';
+
+          const stride = isWalking ? Math.sin(a.walkPhase) : 0;
+          const liftA = isWalking ? Math.max(0, Math.cos(a.walkPhase)) * 2.2 : 0;
+          const liftB = isWalking ? Math.max(0, -Math.cos(a.walkPhase)) * 2.2 : 0;
+          const bodyBob = isWalking
+            ? -Math.abs(Math.sin(a.walkPhase)) * 1.15
+            : Math.sin(t * 1.8 + a.phase) * 0.25;
+
+          ctx.save();
+          ctx.translate(a.x, a.y);
+          ctx.scale(dir * sc, sc);
+
+          ctx.fillStyle = 'rgba(1, 7, 10, 0.56)';
+          ctx.beginPath();
+          ctx.ellipse(0, 1.5, 16, 4.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (a.type === 'sheep') {
+            ctx.strokeStyle = '#0c1419';
+            ctx.lineWidth = 2.3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-4, -8 + bodyBob);
+            ctx.lineTo(-4.5 - stride * 3.4, 1.4 - liftB);
+            ctx.moveTo(9, -8 + bodyBob);
+            ctx.lineTo(9.5 + stride * 3.4, 1.2 - liftA);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#16232b';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(-9, -8 + bodyBob);
+            ctx.lineTo(-9.5 + stride * 3.4, 1.2 - liftA);
+            ctx.moveTo(5, -8 + bodyBob);
+            ctx.lineTo(5.5 - stride * 3.4, 1.5 - liftB);
+            ctx.stroke();
+
+            const woolGrad = ctx.createLinearGradient(0, -23 + bodyBob, 0, -6 + bodyBob);
+            woolGrad.addColorStop(0, '#5a737d');
+            woolGrad.addColorStop(0.45, '#334852');
+            woolGrad.addColorStop(1, '#18262e');
+            ctx.fillStyle = woolGrad;
+
+            ctx.beginPath();
+            ctx.arc(-8, -13 + bodyBob, 6.2, 0, Math.PI * 2);
+            ctx.arc(-2, -16 + bodyBob, 7.2, 0, Math.PI * 2);
+            ctx.arc(5, -15 + bodyBob, 6.8, 0, Math.PI * 2);
+            ctx.arc(10, -12 + bodyBob, 5.4, 0, Math.PI * 2);
+            ctx.arc(1, -11 + bodyBob, 6.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = preset.rimColor;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(-2, -16 + bodyBob, 7.2, Math.PI * 1.12, Math.PI * 1.85);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(5, -15 + bodyBob, 6.8, Math.PI * 1.18, Math.PI * 1.82);
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(12, -13 + bodyBob);
+            ctx.rotate(a.headDip * 0.78);
+            ctx.fillStyle = '#18242b';
+            ctx.beginPath();
+            ctx.ellipse(4.5, 1.5, 5.4, 3.6, 0.25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#47616b';
+            ctx.beginPath();
+            ctx.arc(2, -1.2, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+            const earWiggle = Math.sin(t * 2.6 + a.phase) * 0.14;
+            ctx.save();
+            ctx.translate(1.5, -0.5);
+            ctx.rotate(-0.4 + earWiggle);
+            ctx.fillStyle = '#141f26';
+            ctx.beginPath();
+            ctx.ellipse(-2.5, 0, 3.0, 1.3, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            ctx.restore();
+          } else {
+            ctx.strokeStyle = '#10191e';
+            ctx.lineWidth = 1.9;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-5, -9 + bodyBob);
+            ctx.lineTo(-5.5 - stride * 4.0, 1.7 - liftB);
+            ctx.moveTo(9, -9 + bodyBob);
+            ctx.lineTo(10.0 + stride * 4.0, 1.4 - liftA);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#1c2a30';
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(-9, -9 + bodyBob);
+            ctx.lineTo(-10.0 + stride * 4.0, 1.5 - liftA);
+            ctx.moveTo(6, -9 + bodyBob);
+            ctx.lineTo(6.5 - stride * 4.0, 1.8 - liftB);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#3c4f57';
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(-11, -13 + bodyBob);
+            ctx.lineTo(-14.5, -16.5 + bodyBob + Math.sin(t * 4 + a.phase) * 0.8);
+            ctx.stroke();
+
+            const goatGrad = ctx.createLinearGradient(0, -19 + bodyBob, 0, -7 + bodyBob);
+            goatGrad.addColorStop(0, '#55656b');
+            goatGrad.addColorStop(0.5, '#334147');
+            goatGrad.addColorStop(1, '#1a2429');
+            ctx.fillStyle = goatGrad;
+            ctx.beginPath();
+            ctx.ellipse(0, -12.5 + bodyBob, 11.5, 5.6, -0.05, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = preset.rimColor;
+            ctx.lineWidth = 1.0;
+            ctx.beginPath();
+            ctx.ellipse(0, -12.5 + bodyBob, 11.5, 5.6, -0.05, Math.PI * 1.18, Math.PI * 1.85);
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(9, -13.5 + bodyBob);
+            ctx.rotate(a.headDip * 0.82);
+            ctx.strokeStyle = '#38484f';
+            ctx.lineWidth = 4.4;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(5, -5.5);
+            ctx.stroke();
+            ctx.fillStyle = '#3d4d54';
+            ctx.beginPath();
+            ctx.ellipse(8.2, -5.0, 4.8, 2.7, 0.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#4e6068';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(9.5, -2.5);
+            ctx.lineTo(8.5, 0.8);
+            ctx.stroke();
+            ctx.strokeStyle = '#7c949e';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(5.5, -7.2);
+            ctx.quadraticCurveTo(2.5, -13.5, -2.5, -12.0);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.restore();
+        }
+      }
+
+      function spawnFireflyBurst() {
+        const count = W < 600 ? 18 : 26;
+        for (let i = 0; i < count; i++) {
+          if (fireflies.length > 115) {
+            const extraIdx = fireflies.findIndex((f) => f.ephemeral);
+            if (extraIdx !== -1) fireflies.splice(extraIdx, 1);
+          }
+          fireflies.push({
+            x: rand(W * 0.14, W * 0.86),
+            y: rand(H * 0.84, H * 1.02),
+            vx: rand(-22, 22),
+            vy: rand(-34, -14),
+            r: rand(1.6, 3.4),
+            phase: rand(0, Math.PI * 2),
+            pulseSpeed: rand(1.8, 3.8),
+            driftPhase: rand(0, Math.PI * 2),
+            ephemeral: true,
+            life: 0,
+            maxLife: rand(14, 24)
+          });
+        }
+      }
+
+      function updateAndDrawFireflies(t, dt) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+
+        for (let i = fireflies.length - 1; i >= 0; i--) {
+          const f = fireflies[i];
+          if (f.ephemeral) {
+            f.life += dt;
+            if (f.life >= f.maxLife) {
+              fireflies.splice(i, 1);
+              continue;
+            }
+            f.vy = lerp(f.vy, rand(-7, 5), dt * 0.45);
+          }
+
+          f.x += (f.vx + Math.sin(t * 0.85 + f.driftPhase) * 10) * dt;
+          f.y += (f.vy + Math.cos(t * 0.72 + f.driftPhase) * 6.5) * dt;
+
+          if (f.x < -15) f.x = W + 15;
+          if (f.x > W + 15) f.x = -15;
+          if (f.y < H * 0.48) f.vy = Math.abs(f.vy) * 0.5;
+          if (f.y > H * 0.99 && !f.ephemeral) f.vy = -Math.abs(f.vy);
+
+          let lifeFade = 1;
+          if (f.ephemeral) {
+            if (f.life < 1.0) lifeFade = f.life;
+            else if (f.life > f.maxLife - 3.0) lifeFade = Math.max(0, (f.maxLife - f.life) / 3.0);
+          }
+
+          const pulse = (0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(t * f.pulseSpeed + f.phase), 1.6)) * lifeFade;
+          const haloR = f.r * (4.2 + pulse * 2.8);
+
+          const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, haloR);
+          grad.addColorStop(0, `rgba(254, 249, 195, ${0.92 * pulse})`);
+          grad.addColorStop(0.32, `rgba(190, 242, 100, ${0.44 * pulse})`);
+          grad.addColorStop(1, 'rgba(132, 204, 22, 0)');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, haloR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function spawnLanterns() {
+        const count = W < 600 ? 4 : 6;
+        for (let i = 0; i < count; i++) {
+          if (lanterns.length > 28) lanterns.shift();
+          const spreadU = count === 1 ? 0.5 : i / (count - 1);
+          lanterns.push({
+            x: lerp(W * 0.22, W * 0.78, spreadU) + rand(-24, 24),
+            y: H * rand(0.68, 0.84) + i * 10,
+            vx: rand(-6, 10),
+            vy: rand(-34, -24),
+            baseScale: rand(0.95, 1.28) * (W < 600 ? 0.92 : 1.08),
+            swayPhase: rand(0, Math.PI * 2),
+            swaySpeed: rand(0.9, 1.5),
+            flickerPhase: rand(0, Math.PI * 2),
+            age: 0,
+            maxAge: rand(26, 38)
+          });
+        }
+      }
+
+      function updateAndDrawLanterns(t, dt) {
+        if (lanterns.length === 0) return;
+
+        for (let i = lanterns.length - 1; i >= 0; i--) {
+          const l = lanterns[i];
+          l.age += dt;
+          if (l.age >= l.maxAge || l.y < -60) {
+            lanterns.splice(i, 1);
+            continue;
+          }
+
+          const windGust = Math.sin(t * 0.55 + l.swayPhase) * 6;
+          l.x += (l.vx + windGust) * dt;
+          l.y += l.vy * dt;
+
+          const altitudeRatio = Math.max(0, Math.min(1, 1 - l.y / H));
+          const sc = l.baseScale * lerp(1.25, 0.34, Math.pow(altitudeRatio, 0.9));
+
+          let alpha = 1;
+          if (l.age < 0.6) alpha = l.age / 0.6;
+          else if (l.y < H * 0.12) alpha = Math.max(0, (l.y + 20) / (H * 0.12 + 20));
+          else if (l.age > l.maxAge - 4) alpha = Math.max(0, (l.maxAge - l.age) / 4);
+
+          const flicker = 0.88 + 0.12 * Math.sin(t * 11.5 + l.flickerPhase) * Math.cos(t * 6.3 + l.swayPhase);
+          const tilt = Math.sin(t * l.swaySpeed + l.swayPhase) * 0.085;
+
+          ctx.save();
+          ctx.translate(l.x, l.y);
+          ctx.rotate(tilt);
+          ctx.globalAlpha = alpha;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          const haloR = 38 * sc * (0.94 + flicker * 0.08);
+          const halo = ctx.createRadialGradient(0, 2 * sc, 2 * sc, 0, 2 * sc, haloR);
+          halo.addColorStop(0, `rgba(255, 224, 150, ${0.42 * flicker})`);
+          halo.addColorStop(0.35, `rgba(251, 146, 60, ${0.20 * flicker})`);
+          halo.addColorStop(1, 'rgba(234, 88, 12, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(0, 2 * sc, haloR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          const wTop = 10.5 * sc;
+          const wBot = 6.2 * sc;
+          const hLan = 22 * sc;
+
+          ctx.beginPath();
+          ctx.moveTo(-wBot, hLan * 0.5);
+          ctx.bezierCurveTo(-wTop * 1.18, hLan * 0.05, -wTop * 1.08, -hLan * 0.48, 0, -hLan * 0.54);
+          ctx.bezierCurveTo(wTop * 1.08, -hLan * 0.48, wTop * 1.18, hLan * 0.05, wBot, hLan * 0.5);
+          ctx.closePath();
+
+          const bodyGrad = ctx.createRadialGradient(0, hLan * 0.24, 1 * sc, 0, -hLan * 0.06, hLan * 0.92);
+          bodyGrad.addColorStop(0, `rgba(255, 252, 225, ${0.98 * flicker})`);
+          bodyGrad.addColorStop(0.28, `rgba(253, 186, 116, ${0.94 * flicker})`);
+          bodyGrad.addColorStop(0.68, `rgba(234, 88, 12, ${0.86 * flicker})`);
+          bodyGrad.addColorStop(1, `rgba(154, 52, 18, ${0.78 * flicker})`);
+          ctx.fillStyle = bodyGrad;
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(124, 45, 18, 0.28)';
+          ctx.lineWidth = Math.max(0.5, 0.75 * sc);
+          ctx.beginPath();
+          ctx.moveTo(-wBot * 0.45, hLan * 0.48);
+          ctx.quadraticCurveTo(-wTop * 0.5, -hLan * 0.05, -wTop * 0.22, -hLan * 0.5);
+          ctx.moveTo(wBot * 0.45, hLan * 0.48);
+          ctx.quadraticCurveTo(wTop * 0.5, -hLan * 0.05, wTop * 0.22, -hLan * 0.5);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(92, 32, 14, 0.72)';
+          ctx.beginPath();
+          ctx.ellipse(0, hLan * 0.5, wBot, 1.9 * sc, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const flameH = (3.4 + (flicker - 0.88) * 9) * sc;
+          ctx.fillStyle = 'rgba(255, 255, 235, 0.98)';
+          ctx.beginPath();
+          ctx.ellipse(0, hLan * 0.36, 2.0 * sc, flameH, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (l.sparkle) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            const tw = 0.45 + 0.55 * Math.sin(t * 7.5 + l.flickerPhase);
+            ctx.fillStyle = `rgba(254, 249, 195, ${0.85 * tw})`;
+            ctx.beginPath();
+            ctx.arc(Math.sin(t * 3 + l.swayPhase) * 6 * sc, -hLan * 0.1, 1.6 * sc, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          ctx.restore();
+        }
+      }
+
+      // =====================================================================
+      // 6B. GỬI THƯ LÊN ĐÈN TRỜI (ĐOÀN ĐÈN TRỜI SÁNG + 1 ĐÈN LỚN TREO THƯ + ĐOM ĐÓM BAY THEO)
+      // =====================================================================
+      function launchWishLanternFleet(text) {
+        const clean = text.trim();
+        if (!clean) return;
+
+        // 1. Thả một loạt đèn trời nhỏ sáng lấp lánh bay xung quanh hộ tống
+        const escortCount = W < 600 ? 10 : 15;
+        for (let i = 0; i < escortCount; i++) {
+          if (lanterns.length > 42) lanterns.shift();
+          const u = escortCount === 1 ? 0.5 : i / (escortCount - 1);
+          const spreadX = lerp(W * 0.14, W * 0.86, u) + rand(-28, 28);
+          const startY = H * rand(0.56, 0.86) - (1 - Math.abs(u - 0.5) * 1.6) * H * 0.08;
+          lanterns.push({
+            x: spreadX,
+            y: startY,
+            vx: rand(-7, 9),
+            vy: rand(-36, -24),
+            baseScale: rand(0.85, 1.32) * (W < 600 ? 0.88 : 1.06),
+            swayPhase: rand(0, Math.PI * 2),
+            swaySpeed: rand(1.0, 1.6),
+            flickerPhase: rand(0, Math.PI * 2),
+            sparkle: true,
+            age: 0,
+            maxAge: rand(28, 40)
+          });
+        }
+
+        // 2. Tạo 1 chiếc đèn trời lớn ở phía dưới gắn tấm thẻ lời nhắn lấp lánh + đàn đom đóm bay theo
+        if (wishLanterns.length >= 2) {
+          wishLanterns.shift();
+        }
+
+        const startX = W * 0.5 + rand(-W * 0.05, W * 0.05);
+        const startY = H * 0.80;
+        const companions = [];
+        const ffNum = W < 600 ? 12 : 18;
+        for (let k = 0; k < ffNum; k++) {
+          companions.push({
+            orbitRx: rand(26, 78) * (W < 600 ? 0.82 : 1.0),
+            orbitRy: rand(14, 48) * (W < 600 ? 0.82 : 1.0),
+            offsetY: rand(-20, 48),
+            speed: rand(1.2, 2.5) * (k % 2 === 0 ? 1 : -1),
+            phase: rand(0, Math.PI * 2),
+            pulseSpeed: rand(2.2, 4.4),
+            r: rand(1.6, 3.0)
+          });
+        }
+
+        wishLanterns.push({
+          text: clean,
+          x: startX,
+          y: startY,
+          vx: rand(-3, 4),
+          vy: -21,
+          swayPhase: rand(0, Math.PI * 2),
+          flickerPhase: rand(0, Math.PI * 2),
+          age: 0,
+          maxAge: 34,
+          sparkleTimer: 0,
+          companions
+        });
+
+        spawnSparkleBurst(startX, startY, ['#fef08a', '#fdba74', '#6ee7b7', '#ffffff'], 34, 65, 24);
+        playWishChime();
+      }
+
+      function updateAndDrawWishLanterns(t, dt) {
+        if (wishLanterns.length === 0) return;
+
+        for (let i = wishLanterns.length - 1; i >= 0; i--) {
+          const wl = wishLanterns[i];
+          wl.age += dt;
+          if (wl.age >= wl.maxAge || wl.y < -120) {
+            wishLanterns.splice(i, 1);
+            continue;
+          }
+
+          // Càng lên cao thì bay chậm rãi và thu nhỏ dần tự nhiên theo phối cảnh
+          const progressY = Math.max(0, Math.min(1, 1 - wl.y / H));
+          const speedScale = lerp(1.0, 0.58, progressY);
+          const windX = Math.sin(t * 0.52 + wl.swayPhase) * 9;
+          wl.x += (wl.vx + windX) * dt;
+          wl.y += wl.vy * speedScale * dt;
+
+          const sc = (W < 600 ? 1.55 : 1.95) * lerp(1.12, 0.52, Math.pow(progressY, 0.92));
+
+          let alpha = 1;
+          if (wl.age < 0.8) alpha = wl.age / 0.8;
+          else if (wl.y < H * 0.14) alpha = Math.max(0, (wl.y + 40) / (H * 0.14 + 40));
+          else if (wl.age > wl.maxAge - 4.5) alpha = Math.max(0, (wl.maxAge - wl.age) / 4.5);
+
+          const flicker = 0.90 + 0.10 * Math.sin(t * 10.5 + wl.flickerPhase) * Math.cos(t * 5.8);
+          const tilt = Math.sin(t * 0.95 + wl.swayPhase) * 0.055;
+
+          // Bụi sao lấp lánh rơi nhẹ quanh đèn trời lớn
+          wl.sparkleTimer -= dt;
+          if (wl.sparkleTimer <= 0 && alpha > 0.35) {
+            spawnSparkleBurst(wl.x, wl.y + 24 * sc, ['#fef08a', '#fdba74', '#a7f3d0'], 2, 24 * sc, 14 * sc);
+            wl.sparkleTimer = 0.14;
+          }
+
+          ctx.save();
+          ctx.translate(wl.x, wl.y);
+          ctx.globalAlpha = alpha;
+
+          // 1. Quầng sáng vàng cam ấm áp lan tỏa rộng quanh đèn trời lớn
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          const haloR = 68 * sc * (0.95 + flicker * 0.06);
+          const halo = ctx.createRadialGradient(0, 4 * sc, 3 * sc, 0, 4 * sc, haloR);
+          halo.addColorStop(0, `rgba(254, 243, 199, ${0.56 * flicker})`);
+          halo.addColorStop(0.32, `rgba(251, 146, 60, ${0.28 * flicker})`);
+          halo.addColorStop(0.68, `rgba(234, 88, 12, ${0.10 * flicker})`);
+          halo.addColorStop(1, 'rgba(234, 88, 12, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(0, 4 * sc, haloR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // 2. Thân chiếc đèn trời lớn ở phía trên
+          ctx.save();
+          ctx.rotate(tilt);
+          const wTop = 15 * sc;
+          const wBot = 9 * sc;
+          const hLan = 31 * sc;
+
+          ctx.beginPath();
+          ctx.moveTo(-wBot, hLan * 0.5);
+          ctx.bezierCurveTo(-wTop * 1.2, hLan * 0.04, -wTop * 1.1, -hLan * 0.5, 0, -hLan * 0.56);
+          ctx.bezierCurveTo(wTop * 1.1, -hLan * 0.5, wTop * 1.2, hLan * 0.04, wBot, hLan * 0.5);
+          ctx.closePath();
+
+          const bodyGrad = ctx.createRadialGradient(0, hLan * 0.22, 2 * sc, 0, -hLan * 0.06, hLan * 0.96);
+          bodyGrad.addColorStop(0, `rgba(255, 253, 232, ${0.99 * flicker})`);
+          bodyGrad.addColorStop(0.32, `rgba(253, 186, 116, ${0.95 * flicker})`);
+          bodyGrad.addColorStop(0.72, `rgba(234, 88, 12, ${0.88 * flicker})`);
+          bodyGrad.addColorStop(1, `rgba(154, 52, 18, ${0.80 * flicker})`);
+          ctx.fillStyle = bodyGrad;
+          ctx.fill();
+
+          // Nan tre đèn trời lớn
+          ctx.strokeStyle = 'rgba(124, 45, 18, 0.34)';
+          ctx.lineWidth = Math.max(0.8, 1.0 * sc);
+          ctx.beginPath();
+          ctx.moveTo(-wBot * 0.48, hLan * 0.48);
+          ctx.quadraticCurveTo(-wTop * 0.52, -hLan * 0.05, -wTop * 0.24, -hLan * 0.52);
+          ctx.moveTo(wBot * 0.48, hLan * 0.48);
+          ctx.quadraticCurveTo(wTop * 0.52, -hLan * 0.05, wTop * 0.24, -hLan * 0.52);
+          ctx.stroke();
+
+          // Vành đáy & ngọn lửa sáng rực
+          ctx.fillStyle = 'rgba(92, 32, 14, 0.78)';
+          ctx.beginPath();
+          ctx.ellipse(0, hLan * 0.5, wBot, 2.5 * sc, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const flameH = (4.8 + (flicker - 0.9) * 12) * sc;
+          ctx.fillStyle = 'rgba(255, 255, 240, 0.98)';
+          ctx.beginPath();
+          ctx.ellipse(0, hLan * 0.34, 2.6 * sc, flameH, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3. Dây lụa mảnh treo tấm thẻ lời nhắn lấp lánh bên dưới đèn trời lớn
+          const tagTopY = hLan * 0.5 + 11 * sc;
+          const tagSwing = Math.sin(t * 1.45 + wl.swayPhase + 0.6) * 0.05;
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.68)';
+          ctx.lineWidth = Math.max(0.8, 1.0 * sc);
+          ctx.beginPath();
+          ctx.moveTo(-wBot * 0.42, hLan * 0.5);
+          ctx.lineTo(-wBot * 0.32, tagTopY);
+          ctx.moveTo(wBot * 0.42, hLan * 0.5);
+          ctx.lineTo(wBot * 0.32, tagTopY);
+          ctx.stroke();
+
+          // Tấm thẻ thư lời nhắn phát sáng lung linh
+          ctx.save();
+          ctx.translate(0, tagTopY);
+          ctx.rotate(tagSwing);
+
+          const fontSize = Math.max(12, Math.round(14.5 * sc));
+          ctx.font = `700 ${fontSize}px "Dancing Script", cursive`;
+          const textMetrics = ctx.measureText(wl.text);
+          const padX = 14 * sc;
+          const boxW = Math.min(W * 0.82, Math.max(66 * sc, textMetrics.width + padX * 2));
+          const boxH = 26 * sc;
+
+          // Nền tấm thẻ lụa ánh vàng hồng bán trong suốt
+          const cardGrad = ctx.createLinearGradient(-boxW * 0.5, 0, boxW * 0.5, boxH);
+          cardGrad.addColorStop(0, 'rgba(30, 16, 28, 0.72)');
+          cardGrad.addColorStop(0.5, 'rgba(67, 24, 34, 0.78)');
+          cardGrad.addColorStop(1, 'rgba(30, 16, 28, 0.72)');
+          ctx.fillStyle = cardGrad;
+          ctx.beginPath();
+          ctx.roundRect(-boxW * 0.5, 0, boxW, boxH, 9 * sc);
+          ctx.fill();
+
+          // Viền ánh kim lấp lánh quanh tấm thẻ
+          const borderShimmer = 0.65 + 0.35 * Math.sin(t * 4.2 + wl.flickerPhase);
+          ctx.strokeStyle = `rgba(254, 240, 138, ${0.82 * borderShimmer})`;
+          ctx.lineWidth = Math.max(1, 1.3 * sc);
+          ctx.stroke();
+
+          // Chữ lời nhắn phát sáng lấp lánh bên trong thẻ
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = '#fbbf24';
+          ctx.shadowBlur = 12 * sc;
+          ctx.fillStyle = '#fef9c3';
+          ctx.fillText(wl.text, 0, boxH * 0.52, boxW - padX);
+
+          // Tua rua vàng nhỏ treo dưới đáy thẻ thư
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.78)';
+          ctx.lineWidth = Math.max(0.8, 1.1 * sc);
+          ctx.beginPath();
+          ctx.moveTo(0, boxH);
+          ctx.lineTo(Math.sin(t * 3 + wl.swayPhase) * 3 * sc, boxH + 8 * sc);
+          ctx.stroke();
+
+          ctx.restore();
+          ctx.restore();
+
+          // 4. Đàn đom đóm bay quấn quýt & lấp lánh xung quanh chiếc đèn trời lớn
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          for (let k = 0; k < wl.companions.length; k++) {
+            const ff = wl.companions[k];
+            const ang = t * ff.speed + ff.phase;
+            const fx = Math.cos(ang) * ff.orbitRx * (sc * 0.68);
+            const fy = ff.offsetY * (sc * 0.68) + Math.sin(ang * 1.4) * ff.orbitRy * (sc * 0.68);
+            const pulse = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * ff.pulseSpeed + ff.phase), 1.5);
+            const haloFf = ff.r * (4.0 + pulse * 2.5) * Math.max(0.65, sc * 0.62);
+
+            const fGrad = ctx.createRadialGradient(fx, fy, 0, fx, fy, haloFf);
+            fGrad.addColorStop(0, `rgba(254, 252, 232, ${0.96 * pulse})`);
+            fGrad.addColorStop(0.35, `rgba(190, 242, 100, ${0.52 * pulse})`);
+            fGrad.addColorStop(1, 'rgba(132, 204, 22, 0)');
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.arc(fx, fy, haloFf, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          ctx.restore();
+        }
+      }
+
+      // =====================================================================
+      // 7. GỬI GẮM ĐIỀU ƯỚC LÊN TRỜI SAO (BAY LÊN XOAY NGANG, TỐI ĐA 5 CÂU)
+      // =====================================================================
+      const WISH_PALETTES = [
+        ['#fef08a', '#6ee7b7', '#67e8f9', '#f9a8d4'],
+        ['#a7f3d0', '#38bdf8', '#e879f9', '#fde047'],
+        ['#fbcfe8', '#c4b5fd', '#67e8f9', '#bbf7d0']
+      ];
+
+      function spawnSparkleBurst(x, y, palette, count, spreadX, spreadY) {
+        for (let i = 0; i < count; i++) {
+          if (sparkles.length > 420) sparkles.shift();
+          sparkles.push({
+            x: x + rand(-spreadX, spreadX),
+            y: y + rand(-spreadY, spreadY),
+            vx: rand(-28, 28),
+            vy: rand(-34, 16),
+            r: rand(1.1, 2.8),
+            color: palette[i % palette.length],
+            life: 0,
+            maxLife: rand(0.65, 1.45),
+            phase: rand(0, Math.PI * 2)
+          });
+        }
+      }
+
+      function launchWishToStars(text) {
+        const clean = text.trim();
+        if (!clean) return;
+
+        if (activeWish) {
+          promoteActiveWishToArchive();
+        }
+
+        const palette = WISH_PALETTES[Math.floor(Math.random() * WISH_PALETTES.length)];
+        activeWish = {
+          text: clean,
+          palette,
+          startX: W * 0.5,
+          startY: H - 72,
+          targetX: W * 0.5,
+          targetY: H * (W < 600 ? 0.24 : 0.21),
+          x: W * 0.5,
+          y: H - 72,
+          scale: 0.72,
+          rotation: -0.22,
+          progress: 0,
+          duration: 1.55,
+          phase: rand(0, Math.PI * 2),
+          trailTimer: 0
+        };
+
+        spawnSparkleBurst(W * 0.5, H - 76, palette, 28, 80, 12);
+        playWishChime();
+      }
+
+      function promoteActiveWishToArchive() {
+        if (!activeWish) return;
+
+        const baseLeft = W < 600 ? 16 : 24;
+        const baseTop = W < 600 ? 64 : 74;
+        const rowGap = W < 600 ? 28 : 34;
+
+        if (archivedWishes.length >= MAX_ARCHIVED_WISHES) {
+          const evicted = archivedWishes.shift();
+          spawnSparkleBurst(evicted.x + 60, evicted.y, evicted.palette, 22, 55, 10);
+          archivedWishes.forEach((w, i) => {
+            w.targetY = baseTop + i * rowGap;
+          });
+        }
+
+        const finalIdx = archivedWishes.length;
+        archivedWishes.push({
+          text: activeWish.text,
+          palette: activeWish.palette,
+          x: activeWish.x,
+          y: activeWish.y,
+          targetX: baseLeft,
+          targetY: baseTop + finalIdx * rowGap,
+          phase: activeWish.phase
+        });
+
+        spawnSparkleBurst(activeWish.x, activeWish.y, activeWish.palette, 20, 60, 14);
+        activeWish = null;
+      }
+
+      function updateAndDrawWishes(t, dt) {
+        if (activeWish) {
+          activeWish.progress = Math.min(1, activeWish.progress + dt / activeWish.duration);
+          const e = easeOutCubic(activeWish.progress);
+
+          activeWish.x = lerp(activeWish.startX, activeWish.targetX, e);
+          activeWish.y = lerp(activeWish.startY, activeWish.targetY, e) + Math.sin(t * 1.6 + activeWish.phase) * 2.5;
+          activeWish.scale = lerp(0.72, 1.06, e);
+          activeWish.rotation = lerp(-0.24, 0, e);
+
+          activeWish.trailTimer -= dt;
+          if (activeWish.trailTimer <= 0) {
+            spawnSparkleBurst(activeWish.x, activeWish.y + 8, activeWish.palette, 4, 75, 8);
+            activeWish.trailTimer = 0.065;
+          }
+
+          drawGlowingWishText(
+            activeWish.text,
+            activeWish.x,
+            activeWish.y,
+            activeWish.palette,
+            W < 600 ? 30 : 42,
+            'center',
+            activeWish.scale,
+            activeWish.rotation,
+            t + activeWish.phase
+          );
+        }
+
+        for (let i = 0; i < archivedWishes.length; i++) {
+          const w = archivedWishes[i];
+          w.x = lerp(w.x, w.targetX, Math.min(1, dt * 4.5));
+          w.y = lerp(w.y, w.targetY, Math.min(1, dt * 4.5));
+          const floatY = w.y + Math.sin(t * 1.3 + w.phase) * 2.2;
+
+          drawGlowingWishText(
+            '✦ ' + w.text,
+            w.x,
+            floatY,
+            w.palette,
+            W < 600 ? 18 : 22,
+            'left',
+            1,
+            0,
+            t + w.phase
+          );
+        }
+      }
+
+      function drawGlowingWishText(text, x, y, palette, fontSize, align, scale, rotation, t) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.scale(scale, scale);
+
+        ctx.font = `700 ${fontSize}px "Dancing Script", cursive`;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'middle';
+
+        const c1 = palette[0];
+        const c2 = palette[1];
+        const c3 = palette[2];
+
+        ctx.shadowColor = c2;
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+        ctx.fillText(text, 0, 0);
+
+        ctx.globalCompositeOperation = 'screen';
+        const shimmer = 0.55 + 0.45 * Math.sin(t * 3.2);
+        ctx.shadowColor = c3;
+        ctx.shadowBlur = 24;
+        ctx.fillStyle = c1;
+        ctx.globalAlpha = 0.42 * shimmer;
+        ctx.fillText(text, 0, -1);
+
+        ctx.fillStyle = c2;
+        ctx.globalAlpha = 0.34 * (1.2 - shimmer * 0.5);
+        ctx.fillText(text, 0, 1);
+
+        ctx.restore();
+      }
+
+      function updateAndDrawSparkles(dt) {
+        if (sparkles.length === 0) return;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          const sp = sparkles[i];
+          sp.life += dt;
+          if (sp.life >= sp.maxLife) {
+            sparkles.splice(i, 1);
+            continue;
+          }
+
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vy *= 0.97;
+
+          const p = sp.life / sp.maxLife;
+          const alpha = (1 - p) * (0.65 + 0.35 * Math.sin(sp.life * 16 + sp.phase));
+
+          ctx.globalAlpha = Math.max(0, alpha);
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r * (1 - p * 0.4), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // 8. HỆ THỐNG ÂM THANH SUỐI/GIÓ & BỘ NHẠC ĐÊM ÊM DỊU NHƯ THẢO NGUYÊN XANH
+      // =====================================================================
+      let audioCtx = null;
+      let natureMasterGain = null;
+      let musicMasterGain = null;
+      let audioStarted = false;
+      let currentMusicMode = 'nightlullaby';
+      let noteStep = 0;
+      let nextNoteTime = 0;
+      let musicSchedulerId = null;
+
+      let natureVolume = 0.65;
+      let musicVolume = 0.70;
+      let localAudioActive = false;
+
+      // Bảng nốt & hợp âm mềm mại (dải trầm và trung ấm, không chói gắt cho ban đêm)
+      const NIGHT_TRACKS = {
+        // 1. Đêm Sao Yên Bình: hợp âm Am - F - C - G với chuông đêm thưa & pad ấm áp
+        nightlullaby: {
+          stepDur: 0.72,
+          chords: [
+            [110.00, 220.00, 261.63, 329.63], // Am
+            [87.31,  174.61, 220.00, 261.63], // F
+            [130.81, 196.00, 261.63, 329.63], // C
+            [98.00,  196.00, 246.94, 293.66]  // G
+          ],
+          arp: [1, 2, 3, 2, 1, 2, 3, 1],
+          melody: [
+            659.25, 0, 523.25, 493.88, 440.00, 0, 392.00, 0,
+            440.00, 0, 523.25, 0, 392.00, 0, 0, 0,
+            523.25, 0, 587.33, 659.25, 523.25, 0, 440.00, 0,
+            493.88, 0, 392.00, 0, 329.63, 0, 0, 0
+          ]
+        },
+        // 2. Hoàng Hôn Thảo Nguyên: hợp âm G - Em - C - D với guitar mộc rải nhẹ & sáo đêm
+        sunset: {
+          stepDur: 0.45,
+          chords: [
+            [98.00,  196.00, 246.94, 293.66], // G
+            [82.41,  164.81, 196.00, 246.94], // Em
+            [130.81, 164.81, 196.00, 261.63], // C
+            [146.83, 185.00, 220.00, 293.66]  // D
+          ],
+          arp: [1, 2, 3, 2, 3, 2, 1, 2],
+          melody: [
+            392.00, 0, 0, 440.00, 493.88, 0, 587.33, 0,
+            493.88, 0, 440.00, 0, 392.00, 0, 0, 0,
+            329.63, 0, 392.00, 0, 440.00, 0, 493.88, 0,
+            440.00, 0, 392.00, 0, 369.99, 0, 0, 0
+          ]
+        },
+        // 3. Bình Yên Đồng Cỏ: hợp âm Am7 - Fmaj7 - Cmaj7 - G6 trải dài rất chậm & êm ái
+        calm: {
+          stepDur: 0.90,
+          chords: [
+            [110.00, 220.00, 261.63, 329.63, 392.00], // Am7
+            [87.31,  174.61, 220.00, 261.63, 329.63], // Fmaj7
+            [130.81, 196.00, 246.94, 329.63, 392.00], // Cmaj7
+            [98.00,  196.00, 246.94, 293.66, 329.63]  // G6
+          ],
+          arp: [1, 2, 3, 4, 3, 2, 1, 2],
+          melody: [
+            0, 659.25, 0, 587.33, 0, 523.25, 0, 0,
+            0, 493.88, 0, 523.25, 0, 392.00, 0, 0,
+            0, 440.00, 0, 523.25, 0, 587.33, 0, 0,
+            0, 493.88, 0, 440.00, 0, 392.00, 0, 0
+          ]
+        },
+        // 4. Hộp Nhạc Chiều Tà: tiếng chuông hộp nhạc trong trẻo dịu nhẹ như ru ngủ
+        box: {
+          stepDur: 0.48,
+          chords: [
+            [110.00, 220.00, 261.63, 329.63], // Am
+            [87.31,  174.61, 220.00, 261.63], // F
+            [130.81, 196.00, 261.63, 329.63], // C
+            [98.00,  196.00, 246.94, 293.66]  // G
+          ],
+          arp: [1, 2, 3, 2, 1, 2, 3, 2],
+          melody: [
+            659.25, 0, 523.25, 659.25, 698.46, 0, 523.25, 698.46,
+            783.99, 0, 659.25, 523.25, 587.33, 0, 783.99, 987.77,
+            880.00, 0, 659.25, 523.25, 698.46, 0, 880.00, 698.46,
+            783.99, 587.33, 0, 493.88, 523.25, 0, 0, 0
+          ]
+        }
+      };
+
+      function triggerTone(freq, time, dur, opts = {}) {
+        if (!audioCtx || !musicMasterGain || !freq) return;
+        const { type = 'sine', vol = 0.08, att = 0.02, lp = 1250, detune = 0 } = opts;
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const env = audioCtx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, time);
+        if (detune) osc.detune.setValueAtTime(detune, time);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(lp, time);
+
+        env.gain.setValueAtTime(0.0001, time);
+        env.gain.linearRampToValueAtTime(vol, time + att);
+        env.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+        osc.connect(filter);
+        filter.connect(env);
+        env.connect(musicMasterGain);
+
+        osc.start(time);
+        osc.stop(time + dur + 0.05);
+      }
+
+      function scheduleChillMusic() {
+        if (!audioCtx || audioCtx.state !== 'running') return;
+        const track = NIGHT_TRACKS[currentMusicMode] || NIGHT_TRACKS.nightlullaby;
+        const stepDur = track.stepDur;
+
+        while (nextNoteTime < audioCtx.currentTime + 0.30) {
+          const barIdx = Math.floor(noteStep / 8) % track.chords.length;
+          const stepInBar = noteStep % 8;
+          const chord = track.chords[barIdx];
+
+          // Đầu mỗi ô nhịp (8 bước): đánh nốt bass trầm ấm & lớp nền pad êm dịu
+          if (stepInBar === 0) {
+            triggerTone(chord[0], nextNoteTime, stepDur * 7.6, {
+              type: 'sine',
+              vol: 0.11,
+              att: 0.12,
+              lp: 460
+            });
+            if (currentMusicMode === 'nightlullaby' || currentMusicMode === 'calm') {
+              chord.slice(1, 4).forEach((f, idx) => {
+                triggerTone(f, nextNoteTime, stepDur * 7.8, {
+                  type: 'triangle',
+                  vol: 0.032,
+                  att: stepDur * 1.8,
+                  lp: 820,
+                  detune: idx % 2 === 0 ? -5 : 5
+                });
+              });
+            }
+          }
+
+          // Rải hợp âm nhẹ nhàng ở từng bước
+          const arpIdx = track.arp[stepInBar] % chord.length;
+          const arpFreq = chord[arpIdx] * (currentMusicMode === 'box' ? 2 : 1);
+          triggerTone(arpFreq, nextNoteTime, stepDur * 2.6, {
+            type: currentMusicMode === 'sunset' ? 'triangle' : 'sine',
+            vol: currentMusicMode === 'box' ? 0.042 : 0.052,
+            att: 0.025,
+            lp: currentMusicMode === 'box' ? 1650 : 1150
+          });
+
+          // Giai điệu chính thưa & êm dịu cho ban đêm
+          const melFreq = track.melody[noteStep % track.melody.length];
+          if (melFreq > 0) {
+            triggerTone(melFreq, nextNoteTime, stepDur * 3.4, {
+              type: 'sine',
+              vol: currentMusicMode === 'box' ? 0.075 : 0.068,
+              att: currentMusicMode === 'calm' ? 0.18 : 0.05,
+              lp: 1450
+            });
+          }
+
+          noteStep++;
+          nextNoteTime += stepDur;
+        }
+      }
+
+      function playWishChime() {
+        if (!audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
+          gain.gain.linearRampToValueAtTime(0.08, now + idx * 0.09 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 1.4);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 1.45);
+        });
+      }
+
+      function createPinkNoiseBuffer(ctxAudio) {
+        const bufferSize = ctxAudio.sampleRate * 4;
+        const buffer = ctxAudio.createBuffer(1, bufferSize, ctxAudio.sampleRate);
+        const output = buffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
+          b6 = white * 0.115926;
+        }
+        return buffer;
+      }
+
+      function startAudioEngine() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+          natureMasterGain = audioCtx.createGain();
+          natureMasterGain.gain.value = natureVolume;
+          natureMasterGain.connect(audioCtx.destination);
+
+          musicMasterGain = audioCtx.createGain();
+          musicMasterGain.gain.value = (currentMusicMode === 'nature' || localAudioActive) ? 0.0001 : musicVolume;
+          musicMasterGain.connect(audioCtx.destination);
+
+          const pinkBuf = createPinkNoiseBuffer(audioCtx);
+
+          // 1. Tiếng suối róc rách mềm mại
+          const streamSrc = audioCtx.createBufferSource();
+          streamSrc.buffer = pinkBuf;
+          streamSrc.loop = true;
+          const streamFilter = audioCtx.createBiquadFilter();
+          streamFilter.type = 'bandpass';
+          streamFilter.frequency.value = 780;
+          streamFilter.Q.value = 0.85;
+          const streamGain = audioCtx.createGain();
+          streamGain.gain.value = 0.36;
+          streamSrc.connect(streamFilter);
+          streamFilter.connect(streamGain);
+          streamGain.connect(natureMasterGain);
+          streamSrc.start();
+
+          // 2. Tiếng gió thảo nguyên nhẹ nhàng
+          const windSrc = audioCtx.createBufferSource();
+          windSrc.buffer = pinkBuf;
+          windSrc.loop = true;
+          const windFilter = audioCtx.createBiquadFilter();
+          windFilter.type = 'lowpass';
+          windFilter.frequency.value = 320;
+          const windGain = audioCtx.createGain();
+          windGain.gain.value = 0.42;
+          windSrc.connect(windFilter);
+          windFilter.connect(windGain);
+          windGain.connect(natureMasterGain);
+          windSrc.start();
+
+          audioStarted = true;
+          nextNoteTime = audioCtx.currentTime + 0.08;
+          musicSchedulerId = setInterval(scheduleChillMusic, 120);
+        }
+
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function setMusicMode(mode) {
+        currentMusicMode = mode;
+        noteStep = 0;
+        if (audioCtx) {
+          nextNoteTime = audioCtx.currentTime + 0.06;
+        }
+        modeButtons.forEach((btn) => {
+          btn.classList.toggle('active-mode', btn.dataset.mode === mode);
+        });
+
+        if (localAudioActive && !localAudioEl.paused) {
+          localAudioEl.pause();
+          localAudioActive = false;
+          playPauseLocalBtn.textContent = '▶ Phát tiếp';
+        }
+
+        if (musicMasterGain && audioCtx) {
+          const target = mode === 'nature' ? 0.0001 : musicVolume;
+          musicMasterGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.15);
+        }
+      }
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '0:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
+      }
+
+      // =====================================================================
+      // 9. SỰ KIỆN TƯƠNG TÁC NGƯỜI DÙNG & VÒNG LẶP RENDER 60FPS
+      // =====================================================================
+      enterRoomBtn.addEventListener('click', () => {
+        startAudioEngine();
+        splashOverlay.classList.add('hidden-splash');
+        setTimeout(() => {
+          spawnHorizontalMeteor();
+        }, 500);
+      });
+
+      const auroraSocket = io({ auth: { token } });
+    auroraSocket.on('connect', () => auroraSocket.emit('join chill', 'cuc-quang'));
+
+    function applyAuroraWave(enabled, silent = false) {
+      auroraWaveEnabled = !!enabled;
+      auroraWaveBtn.classList.toggle('active-toggle', auroraWaveEnabled);
+      auroraWaveLabel.textContent = auroraWaveEnabled ? 'Sóng cực quang: Bật' : 'Sóng cực quang: Tắt';
+      if (!silent) showToast(auroraWaveEnabled ? '〰️ Đã bật hiệu ứng sóng cực quang chuyển động' : '〰️ Đã tắt sóng cực quang');
+    }
+
+    function applyAuroraPreset(idx, silent = false) {
+      currentPresetIdx = idx % AURORA_PRESETS.length;
+      const preset = AURORA_PRESETS[currentPresetIdx];
+      auroraPhoto.classList.remove('loaded');
+      auroraPhoto.style.display = '';
+      auroraPhoto.classList.toggle('dusk-photo', !!preset.isDuskSunset);
+      auroraNightTint.classList.toggle('dusk-mode', !!preset.isDuskSunset);
+      auroraPhoto.src = preset.url;
+      if (!silent) showToast(`🌌 ${preset.name}`);
+    }
+
+    function runFireworkByCycle(cycle) {
+      const isMultiShot = cycle % 2 === 1;
+      const shapeMode = cycle % 3;
+      if (!isMultiShot) {
+        const shape = shapeMode === 0 ? 'heart' : 'flower';
+        const palIdx = shape === 'heart' ? 0 : (cycle % (FIREWORK_PALETTES.length - 1)) + 1;
+        launchSingleFirework(0.5, 0.21, shape, palIdx, 0);
+        return shape === 'heart'
+          ? '💖 Đã bắn 1 tia pháo hoa trái tim rực sáng bầu trời!'
+          : '🌸 Đã bắn 1 tia pháo hoa cánh hoa nở rộ phía chân trời!';
+      } else {
+        const count = W < 600 ? 3 : 4;
+        const basePal = cycle % FIREWORK_PALETTES.length;
+        for (let i = 0; i < count; i++) {
+          const u = count === 1 ? 0.5 : lerp(0.24, 0.76, i / (count - 1));
+          const shape = i % 2 === 0 ? 'heart' : 'flower';
+          launchSingleFirework(u, 0.17 + (i % 2) * 0.06, shape, basePal + i, i * 0.22);
+        }
+        return '🎆 Đã bắn chùm pháo hoa trái tim & cánh hoa rực sáng!';
+      }
+    }
+
+    auroraSocket.on('aurora init', (state) => {
+      if (!state) return;
+      if (typeof state.presetIdx === 'number' && state.presetIdx !== currentPresetIdx) {
+        applyAuroraPreset(state.presetIdx, true);
+      }
+      applyAuroraWave(!!state.waveEnabled, true);
+      if (Array.isArray(state.wishes) && archivedWishes.length === 0) {
+        const baseLeft = W < 600 ? 16 : 24;
+        const baseTop = W < 600 ? 64 : 74;
+        const rowGap = W < 600 ? 28 : 34;
+        state.wishes.slice(-MAX_ARCHIVED_WISHES).forEach((text, i) => {
+          archivedWishes.push({
+            text,
+            palette: WISH_PALETTES[i % WISH_PALETTES.length],
+            x: baseLeft,
+            y: baseTop + i * rowGap,
+            targetX: baseLeft,
+            targetY: baseTop + i * rowGap,
+            phase: i * 1.1
+          });
+        });
+      }
+    });
+
+    auroraSocket.on('aurora action', (data) => {
+      if (!data) return;
+      if (data.action === 'wish-star' && data.text) {
+        launchWishToStars(data.text);
+      } else if (data.action === 'wish-lantern' && data.text) {
+        launchWishLanternFleet(data.text);
+        showToast('🏮 Đèn trời mang lời nhắn vừa bay lên!');
+      } else if (data.action === 'meteor') {
+        meteorShowerQueue += 5; meteorShowerTimer = 0;
+        showToast('🌠 Ai đó vừa gọi mưa sao băng bay ngang bầu trời!');
+      } else if (data.action === 'firefly') {
+        spawnFireflyBurst();
+        showToast('✨ Đàn đom đóm vừa bay lên trên thảo nguyên!');
+      } else if (data.action === 'lantern') {
+        spawnLanterns();
+        showToast('🏮 Đèn trời vừa được thả lên bầu trời!');
+      } else if (data.action === 'firework') {
+        const msg = runFireworkByCycle(data.cycle || 0);
+        showToast(msg);
+      } else if (data.action === 'wave') {
+        applyAuroraWave(data.enabled);
+      } else if (data.action === 'preset') {
+        applyAuroraPreset(data.idx || 0);
+      } else if (data.action === 'sparkle') {
+        spawnSparkleBurst((data.nx || 0.5) * W, (data.ny || 0.3) * H, ['#fef08a', '#6ee7b7', '#67e8f9', '#f9a8d4'], 14, 18, 18);
+      }
+    });
+
+    meteorBtn.addEventListener('click', () => {
+      startAudioEngine();
+      auroraSocket.emit('aurora action', { action: 'meteor' });
+    });
+
+    fireflyBtn.addEventListener('click', () => {
+      startAudioEngine();
+      auroraSocket.emit('aurora action', { action: 'firefly' });
+    });
+
+    lanternBtn.addEventListener('click', () => {
+      startAudioEngine();
+      auroraSocket.emit('aurora action', { action: 'lantern' });
+    });
+
+    fireworkBtn.addEventListener('click', () => {
+      startAudioEngine();
+      auroraSocket.emit('aurora action', { action: 'firework', cycle: fireworkClickCycle++ });
+    });
+
+    auroraWaveBtn.addEventListener('click', () => {
+      auroraSocket.emit('aurora action', { action: 'wave', enabled: !auroraWaveEnabled });
+    });
+
+    auroraPresetBtn.addEventListener('click', () => {
+      auroraSocket.emit('aurora action', { action: 'preset', idx: (currentPresetIdx + 1) % AURORA_PRESETS.length });
+    });
+
+      musicToggleBtn.addEventListener('click', () => {
+        startAudioEngine();
+        musicPanel.classList.toggle('panel-hidden');
+      });
+
+      closeMusicPanelBtn.addEventListener('click', () => {
+        musicPanel.classList.add('panel-hidden');
+      });
+
+      modeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          startAudioEngine();
+          setMusicMode(btn.dataset.mode);
+          showToast(`🎵 Đã chuyển sang: ${btn.textContent}`);
+        });
+      });
+
+      natureVolSlider.addEventListener('input', (e) => {
+        natureVolume = Number(e.target.value) / 100;
+        natureVolVal.textContent = `${e.target.value}%`;
+        if (natureMasterGain && audioCtx) {
+          natureMasterGain.gain.setTargetAtTime(natureVolume, audioCtx.currentTime, 0.08);
+        }
+      });
+
+      musicVolSlider.addEventListener('input', (e) => {
+        musicVolume = Number(e.target.value) / 100;
+        musicVolVal.textContent = `${e.target.value}%`;
+        if (localAudioActive) {
+          localAudioEl.volume = musicVolume;
+        } else if (musicMasterGain && audioCtx && currentMusicMode !== 'nature') {
+          musicMasterGain.gain.setTargetAtTime(musicVolume, audioCtx.currentTime, 0.08);
+        }
+      });
+
+      pickLocalMusicBtn.addEventListener('click', () => {
+        startAudioEngine();
+        localAudioInput.click();
+      });
+
+      localAudioInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        localAudioEl.src = url;
+        localAudioEl.volume = musicVolume;
+        localAudioEl.play().then(() => {
+          localAudioActive = true;
+          localTrackName.textContent = file.name;
+          localPlayerBox.classList.add('show');
+          playPauseLocalBtn.textContent = '⏸ Tạm dừng';
+          if (musicMasterGain && audioCtx) {
+            musicMasterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.12);
+          }
+          showToast(`🎶 Đang phát: ${file.name}`);
+        }).catch(() => {
+          showToast('⚠️ Không thể phát tệp âm thanh này');
+        });
+      });
+
+      playPauseLocalBtn.addEventListener('click', () => {
+        if (!localAudioEl.src) return;
+        if (localAudioEl.paused) {
+          localAudioEl.play();
+          localAudioActive = true;
+          playPauseLocalBtn.textContent = '⏸ Tạm dừng';
+          if (musicMasterGain && audioCtx) {
+            musicMasterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.1);
+          }
+        } else {
+          localAudioEl.pause();
+          localAudioActive = false;
+          playPauseLocalBtn.textContent = '▶ Phát tiếp';
+          if (musicMasterGain && audioCtx && currentMusicMode !== 'nature') {
+            musicMasterGain.gain.setTargetAtTime(musicVolume, audioCtx.currentTime, 0.15);
+          }
+        }
+      });
+
+      localAudioEl.addEventListener('timeupdate', () => {
+        if (!localAudioEl.duration) return;
+        const pct = (localAudioEl.currentTime / localAudioEl.duration) * 100;
+        localProgress.value = pct;
+        localTimeDisplay.textContent = `${formatTime(localAudioEl.currentTime)} / ${formatTime(localAudioEl.duration)}`;
+      });
+
+      localProgress.addEventListener('input', (e) => {
+        if (!localAudioEl.duration) return;
+        localAudioEl.currentTime = (Number(e.target.value) / 100) * localAudioEl.duration;
+      });
+
+      wishForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = wishInput.value.trim();
+      if (!val) return;
+      startAudioEngine();
+      auroraSocket.emit('aurora action', { action: 'wish-star', text: val });
+      wishInput.value = '';
+      wishInput.blur();
+    });
+
+    sendLanternWishBtn.addEventListener('click', () => {
+      const val = wishInput.value.trim();
+      if (!val) {
+        wishInput.focus();
+        showToast('✍️ Hãy viết lời nhắn trước khi gửi lên đèn trời nhé!');
+        return;
+      }
+      startAudioEngine();
+      auroraSocket.emit('aurora action', { action: 'wish-lantern', text: val });
+      wishInput.value = '';
+      wishInput.blur();
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!musicPanel.classList.contains('panel-hidden')) {
+        musicPanel.classList.add('panel-hidden');
+      }
+      if (e.clientY < H * 0.62) {
+        auroraSocket.emit('aurora action', { action: 'sparkle', nx: e.clientX / W, ny: e.clientY / H });
+      }
+    });
+
+      window.addEventListener('resize', handleResize);
+      handleResize();
+
+      let lastFrameTime = performance.now();
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+        const t = now / 1000;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // 1. Bầu trời sao, quầng ráng chiều/sóng cực quang, pháo hoa & sao băng
+        drawStars(t);
+        drawDuskCrimsonSun(t);
+        drawAuroraWaveOverlay(t);
+        updateAndDrawFireworks(t, dt);
+        updateAndDrawMeteors(dt);
+
+        // 2. Thảo nguyên, sương mờ thung lũng & dòng suối phản chiếu
+        ctx.drawImage(terrainBuffer, 0, 0, W, H);
+        drawValleyMist(t);
+        drawStreamAndReflections(t, dt);
+
+        // 3. Thảm cỏ hoa đung đưa, đàn cừu & dê, đèn trời bay lên, đom đóm & cỏ lau tiền cảnh
+        drawSwayingMeadowFlora(t);
+        drawAnimals(t, dt);
+        updateAndDrawLanterns(t, dt);
+        updateAndDrawWishLanterns(t, dt);
+        updateAndDrawFireflies(t, dt);
+        drawForegroundReeds(t);
+
+        // 4. Điều ước bay lên trời sao & bụi sao lấp lánh
+        updateAndDrawWishes(t, dt);
+        updateAndDrawSparkles(dt);
+
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('load', () => {
+        requestAnimationFrame(animate);
+      });
+      if (document.readyState === 'complete') {
+        requestAnimationFrame(animate);
+      }
+    })();
+  </script>
+</body>
+</html>
+```
+
+Tôi đã cập nhật xong danh sách nhạc nền trong `index.html` theo đúng không khí ban đêm êm dịu và đồng bộ với thảo nguyên xanh:
+- Gỡ bỏ **Đồi hoa mặt trời**, thay bằng 4 bản phối nhẹ nhàng, trầm ấm phù hợp ngắm sao đêm: **🌙 Đêm Sao Yên Bình** (mặc định khi bước vào), **🌅 Hoàng Hôn Thảo Nguyên**, **🌤️ Bình Yên Đồng Cỏ**, và **🎼 Hộp Nhạc Chiều Tà**.
+- Điều chỉnh tần số lọc thông thấp (*low-pass*) và nhịp đệm chậm rãi để tiếng nhạc hòa quyện êm ái với tiếng suối chảy và gió đêm.

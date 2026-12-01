@@ -1163,6 +1163,8 @@ app.get('/home', (req, res) => res.sendFile(path.join(__dirname, 'home.html')));
 app.get('/phong-ngam-sao', (req, res) => res.sendFile(path.join(__dirname, 'phong-ngam-sao.html')));
 app.get('/troi-den-long', (req, res) => res.sendFile(path.join(__dirname, 'troi-den-long.html')));
 app.get('/bien-dem', (req, res) => res.sendFile(path.join(__dirname, 'bien-dem.html')));
+app.get('/cuc-quang', (req, res) => res.sendFile(path.join(__dirname, 'cuc-quang.html')));
+app.get('/thao-nguyen-xanh', (req, res) => res.sendFile(path.join(__dirname, 'thao-nguyen-xanh.html')));
 app.get('/online', (req, res) => res.sendFile(path.join(__dirname, 'online.html')));
 app.get('/feed', (req, res) => res.sendFile(path.join(__dirname, 'feed.html')));
 app.get('/users/feed', (req, res) => res.sendFile(path.join(__dirname, 'feed.html')));
@@ -1181,6 +1183,8 @@ app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html'))
 
 // ===== SOCKET.IO REAL-TIME =====
 const chillHistory = { 'phong-ngam-sao': [], 'troi-den-long': [], 'bien-dem': [] };
+const auroraRoomState = { presetIdx: 0, waveEnabled: false, wishes: [] };
+const meadowRoomState = { skyIdx: 0, animalEnabled: true, musicTrack: 'sunflower', wishes: [] };
 io.on('connection', async (socket) => {
   const token = socket.handshake.auth && socket.handshake.auth.token;
   const user = verifyToken(token);
@@ -1264,6 +1268,8 @@ io.on('connection', async (socket) => {
 // Phòng chill ẩn danh: mọi người đăng nhập vào cùng thấy cùng chat
   socket.on('join chill', (roomKey) => {
     if (!chillHistory[roomKey]) return;
+    if (roomKey === 'cuc-quang') socket.emit('aurora init', auroraRoomState);
+    if (roomKey === 'thao-nguyen-xanh') socket.emit('meadow init', meadowRoomState);
     const info = onlineUsers.get(socket.id);
     if (info) {
       if (info.room) socket.leave(info.room);
@@ -1290,8 +1296,72 @@ info.location = locNames[roomKey] || 'Phòng chill';
     if (chillHistory[roomKey].length > 5) chillHistory[roomKey].shift();
     io.to('chill:' + roomKey).emit('chill message', { text });
   });
+  // Đồng bộ tất cả hiệu ứng & chat phòng Ngắm cực quang theo thời gian thực
+  socket.on('aurora action', (payload) => {
+    if (!payload || !payload.action) return;
+    const roomName = 'chill:cuc-quang';
+    const act = payload.action;
+
+    if (act === 'wish-star' || act === 'wish-lantern') {
+      const text = String(payload.text || '').trim().slice(0, 68);
+      if (!text) return;
+      if (act === 'wish-star') {
+        auroraRoomState.wishes.push(text);
+        if (auroraRoomState.wishes.length > 5) auroraRoomState.wishes.shift();
+      }
+      io.to(roomName).emit('aurora action', { action: act, text });
+    } else if (act === 'wave') {
+      auroraRoomState.waveEnabled = !!payload.enabled;
+      io.to(roomName).emit('aurora action', { action: 'wave', enabled: auroraRoomState.waveEnabled });
+    } else if (act === 'preset') {
+      auroraRoomState.presetIdx = Math.abs(parseInt(payload.idx, 10) || 0) % 4;
+      io.to(roomName).emit('aurora action', { action: 'preset', idx: auroraRoomState.presetIdx });
+    } else if (act === 'firework') {
+      const cycle = Math.abs(parseInt(payload.cycle, 10) || 0);
+      io.to(roomName).emit('aurora action', { action: 'firework', cycle });
+    } else if (act === 'sparkle') {
+      const nx = Math.max(0, Math.min(1, Number(payload.nx) || 0.5));
+      const ny = Math.max(0, Math.min(1, Number(payload.ny) || 0.3));
+      io.to(roomName).emit('aurora action', { action: 'sparkle', nx, ny });
+    } else if (['meteor', 'firefly', 'lantern'].includes(act)) {
+      io.to(roomName).emit('aurora action', { action: act });
+    }
+  });
+  // Đồng bộ Thảo nguyên xanh (Chat, Diều, Bầu trời 4K, Tiếng động vật, Nhạc nền)
+  socket.on('meadow action', (payload) => {
+    if (!payload || !payload.action) return;
+    const roomName = 'chill:thao-nguyen-xanh';
+    const act = payload.action;
+
+    if (act === 'chat') {
+      const text = String(payload.text || '').trim().slice(0, 60);
+      if (!text) return;
+      meadowRoomState.wishes.push(text);
+      if (meadowRoomState.wishes.length > 5) meadowRoomState.wishes.shift();
+      io.to(roomName).emit('meadow action', { action: 'chat', text });
+    } else if (act === 'sky') {
+      meadowRoomState.skyIdx = Math.abs(parseInt(payload.idx, 10) || 0) % 4;
+      io.to(roomName).emit('meadow action', { action: 'sky', idx: meadowRoomState.skyIdx });
+    } else if (act === 'animal-toggle') {
+      meadowRoomState.animalEnabled = !!payload.enabled;
+      io.to(roomName).emit('meadow action', { action: 'animal-toggle', enabled: meadowRoomState.animalEnabled });
+    } else if (act === 'music') {
+      const allowed = ['sunflower', 'sunset', 'calm', 'box', 'none'];
+      if (!allowed.includes(payload.trackId)) return;
+      meadowRoomState.musicTrack = payload.trackId;
+      io.to(roomName).emit('meadow action', { action: 'music', trackId: payload.trackId });
+    } else if (act === 'music-url') {
+      const url = String(payload.url || '').trim().slice(0, 400);
+      if (/^https?:\/\//i.test(url)) {
+        io.to(roomName).emit('meadow action', { action: 'music-url', url });
+      }
+    } else if (act === 'kite-start' || act === 'kite-move' || act === 'kite-end') {
+      socket.broadcast.to(roomName).emit('meadow action', { ...payload, senderId: socket.id });
+    }
+  });
   socket.on('disconnect', async () => {
     onlineUsers.delete(socket.id);
+    socket.broadcast.to('chill:thao-nguyen-xanh').emit('meadow action', { action: 'kite-end', senderId: socket.id });
     broadcastOnlineStats();
     const mins = Math.floor((Date.now() - connectedAt) / 60000);
     try {
