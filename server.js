@@ -76,7 +76,7 @@ function isValidImageStr(val) {
   return false;
 }
 
-// ===== CẤU TRÚC DATABASE =====
+// ===== DATABASE SCHEMAS =====
 const userSchema = new mongoose.Schema({
   memberId: { type: Number, required: true, unique: true },
   username: { type: String, required: true },
@@ -127,10 +127,7 @@ const wallPostSchema = new mongoose.Schema({
   text: { type: String, default: '' },
   image: { type: String, default: '' },
   likes: { type: [Number], default: [] },
-  comments: [{
-    authorId: Number, authorName: String, authorGender: String, text: String,
-    createdAt: { type: Date, default: Date.now }
-  }],
+  comments: [{ authorId: Number, authorName: String, authorGender: String, text: String, createdAt: { type: Date, default: Date.now } }],
   createdAt: { type: Date, default: Date.now }
 });
 const WallPost = mongoose.model('WallPost', wallPostSchema);
@@ -155,10 +152,7 @@ const forumThreadSchema = new mongoose.Schema({
   authorGender: { type: String, default: 'Nữ' },
   content: { type: String, default: '' },
   image: { type: String, default: '' },
-  replies: [{
-    authorId: Number, authorName: String, authorAvatar: String, authorGender: String,
-    text: String, createdAt: { type: Date, default: Date.now }
-  }],
+  replies: [{ authorId: Number, authorName: String, authorAvatar: String, authorGender: String, text: String, createdAt: { type: Date, default: Date.now } }],
   lastReplyAuthor: { type: String, default: '' },
   lastReplyAt: { type: Date, default: Date.now },
   createdAt: { type: Date, default: Date.now }
@@ -206,7 +200,7 @@ const notificationSchema = new mongoose.Schema({
 });
 const Notification = mongoose.model('Notification', notificationSchema);
 
-const VALID_ROOMS = ['Bữa tiệc', 'Trò chơi', 'Giao lưu', 'Chat room', 'Chát room'];
+const VALID_ROOMS = ['Bữa tiệc', 'Trò chơi', 'Giao lưu', 'Chat room', 'Chat room'];
 const VALID_COLORS = ['#22c55e', '#facc15', '#38bdf8', '#f472b6', '#f8fafc', '#fb923c', '#c084fc'];
 const VALID_ROLES = ['Thành viên', 'VIP', 'Mod', 'Admin'];
 const VALID_CATEGORIES = ['Tình yêu', 'Cuộc sống', 'Truyện', 'Tâm sự', 'Giải trí'];
@@ -227,36 +221,14 @@ const GIFT_CATALOG = [
 function sanitizeUser(u) {
   const ctop = u.ctop ?? 0;
   return {
-    memberId: u.memberId,
-    username: u.username,
-    nickname: u.nickname || u.username,
-    email: u.email,
-    gender: u.gender || 'Nữ',
-    province: u.province || '...',
-    birthDay: u.birthDay || 1,
-    birthMonth: u.birthMonth || 1,
-    birthYear: u.birthYear || 2000,
-    mood: u.mood || '',
-    xu: u.xu ?? 10000,
-    gold: u.gold ?? 0,
-    ctop,
-    level: Math.floor(ctop / 10) + 1,
-    onlineMinutes: u.onlineMinutes ?? 1,
-    status: u.status || '',
-    avatar: u.avatar || '',
-    cover: u.cover || '',
-    role: u.role || 'Thành viên',
-    privacyMessage: u.privacyMessage || 'all',
-    privacyOnline: u.privacyOnline || 'visible',
-    spouseId: u.spouseId || null,
-    spouseName: u.spouseName || '',
-    marriageRequestFrom: u.marriageRequestFrom || null,
-    friends: u.friends || [],
-    friendRequests: u.friendRequests || [],
-    following: u.following || [],
-    followers: u.followers || [],
-    gifts: u.gifts || [],
-    createdAt: u.createdAt
+    memberId: u.memberId, username: u.username, nickname: u.nickname || u.username, email: u.email,
+    gender: u.gender || 'Nữ', province: u.province || '...', birthDay: u.birthDay || 1, birthMonth: u.birthMonth || 1, birthYear: u.birthYear || 2000,
+    mood: u.mood || '', xu: u.xu ?? 10000, gold: u.gold ?? 0, ctop, level: Math.floor(ctop / 10) + 1,
+    onlineMinutes: u.onlineMinutes ?? 1, status: u.status || '', avatar: u.avatar || '', cover: u.cover || '',
+    role: u.role || 'Thành viên', privacyMessage: u.privacyMessage || 'all', privacyOnline: u.privacyOnline || 'visible',
+    spouseId: u.spouseId || null, spouseName: u.spouseName || '', marriageRequestFrom: u.marriageRequestFrom || null,
+    friends: u.friends || [], friendRequests: u.friendRequests || [], following: u.following || [], followers: u.followers || [],
+    gifts: u.gifts || [], createdAt: u.createdAt
   };
 }
 
@@ -279,18 +251,13 @@ function buildOnlinePayload() {
   const roomCounts = { 'Bữa tiệc': 0, 'Trò chơi': 0, 'Giao lưu': 0, 'Chat room': 0 };
   const uniqueMap = new Map();
   for (const info of onlineUsers.values()) {
-    if (info.hideOnline) continue; // Ẩn khỏi danh sách online nếu người dùng bật quyền riêng tư
-    const rm = info.room === 'Chát room' ? 'Chat room' : info.room;
+    if (info.hideOnline) continue;
+    const rm = info.room === 'Chat room' ? 'Chat room' : info.room;
     if (roomCounts[rm] !== undefined) roomCounts[rm]++;
     uniqueMap.set(info.memberId, {
-      memberId: info.memberId,
-      username: info.username,
-      avatar: info.avatar || '',
-      gender: info.gender || 'Nữ',
-      role: info.role || 'Thành viên',
-      mood: info.mood || '',
-      room: rm,
-      location: info.location || 'Trang chủ'
+      memberId: info.memberId, username: info.username, avatar: info.avatar || '',
+      gender: info.gender || 'Nữ', role: info.role || 'Thành viên', mood: info.mood || '',
+      room: rm, location: info.location || 'Trang chủ'
     });
   }
   const uniqueList = Array.from(uniqueMap.values());
@@ -298,20 +265,17 @@ function buildOnlinePayload() {
 }
 
 function broadcastOnlineStats() { io.emit('online update', buildOnlinePayload()); }
-
 function emitToMember(memberId, event, data) {
   for (const [sockId, info] of onlineUsers.entries()) {
     if (info.memberId === memberId) io.to(sockId).emit(event, data);
   }
 }
-
 function isMemberVisiblyOnline(memberId) {
   for (const info of onlineUsers.values()) {
     if (info.memberId === memberId && !info.hideOnline) return true;
   }
   return false;
 }
-
 async function createAndPushNotif({ toId, fromUser, text }) {
   if (!toId || toId === fromUser.memberId) return;
   try {
@@ -331,22 +295,18 @@ app.post('/api/register', async (req, res) => {
     const email = String(req.body.email || '').trim();
     const password = String(req.body.password || '');
     const gender = req.body.gender === 'Nam' ? 'Nam' : 'Nữ';
-
     if (username.length < 3 || username.length > 20) return res.status(400).json({ error: 'Tên tài khoản phải từ 3 đến 20 ký tự.' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Địa chỉ Gmail không hợp lệ.' });
     if (password.length < 6) return res.status(400).json({ error: 'Mật khẩu phải có ít nhất 6 ký tự.' });
     if (await User.findOne({ usernameLower: username.toLowerCase() }).lean()) return res.status(400).json({ error: 'Tên tài khoản này đã có người sử dụng.' });
     if (await User.findOne({ emailLower: email.toLowerCase() }).lean()) return res.status(400).json({ error: 'Gmail này đã được đăng ký tài khoản khác.' });
-
     const lastUser = await User.findOne().sort({ memberId: -1 }).lean();
     const nextMemberId = lastUser ? lastUser.memberId + 1 : 1;
-
     const newUser = await User.create({
       memberId: nextMemberId, username, usernameLower: username.toLowerCase(), nickname: username,
       email, emailLower: email.toLowerCase(), passwordHash: hashPassword(password),
       gender, role: nextMemberId === 1 ? 'Admin' : 'Thành viên'
     });
-
     const token = signToken({ username: newUser.username, memberId: newUser.memberId });
     res.json({ token, user: sanitizeUser(newUser) });
   } catch { res.status(500).json({ error: 'Lỗi máy chủ khi đăng ký.' }); }
@@ -358,7 +318,6 @@ app.post('/api/login', async (req, res) => {
     const identifier = String(req.body.identifier || '').trim();
     const password = String(req.body.password || '');
     if (!identifier || !password) return res.status(400).json({ error: 'Vui lòng nhập đầy đủ thông tin.' });
-
     let user = null;
     if (method === 'id') {
       const idNum = Number(identifier);
@@ -369,16 +328,14 @@ app.post('/api/login', async (req, res) => {
     } else {
       user = await User.findOne({ usernameLower: identifier.toLowerCase() });
     }
-
     if (!user || !verifyPassword(password, user.passwordHash)) return res.status(401).json({ error: 'Thông tin đăng nhập hoặc mật khẩu không chính xác!' });
     if (user.banned) return res.status(403).json({ error: 'Tài khoản của bạn đã bị Quản trị viên khóa!' });
-
     const token = signToken({ username: user.username, memberId: user.memberId });
     res.json({ token, user: sanitizeUser(user) });
   } catch { res.status(500).json({ error: 'Lỗi máy chủ khi đăng nhập.' }); }
 });
 
-// ===== HỒ SƠ, ĐỔI MẬT KHẨU, QUYỀN RIÊNG TƯ & TRỰC TUYẾN =====
+// ===== HỒ SƠ, MẬT KHẨU, RIÊNG TƯ, TRỰC TUYẾN =====
 app.get('/api/me', async (req, res) => {
   const payload = getAuthUser(req);
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
@@ -405,15 +362,11 @@ app.post('/api/profile/change-password', async (req, res) => {
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
   const currentPassword = String(req.body.currentPassword || '');
   const newPassword = String(req.body.newPassword || '');
-  if (!currentPassword || newPassword.length < 6) {
-    return res.status(400).json({ error: 'Vui lòng nhập đúng mật khẩu cũ và mật khẩu mới từ 6 ký tự trở lên.' });
-  }
+  if (!currentPassword || newPassword.length < 6) return res.status(400).json({ error: 'Vui lòng nhập đúng mật khẩu cũ và mật khẩu mới >= 6 ký tự.' });
   try {
     const user = await User.findOne({ memberId: payload.memberId });
     if (!user) return res.status(404).json({ error: 'Tài khoản không tồn tại.' });
-    if (!verifyPassword(currentPassword, user.passwordHash)) {
-      return res.status(400).json({ error: 'Mật khẩu hiện tại không chính xác!' });
-    }
+    if (!verifyPassword(currentPassword, user.passwordHash)) return res.status(400).json({ error: 'Mật khẩu hiện tại không chính xác!' });
     user.passwordHash = hashPassword(newPassword);
     await user.save();
     res.json({ message: '✅ Đã đổi mật khẩu thành công!' });
@@ -432,34 +385,27 @@ app.put('/api/profile', async (req, res) => {
     if (req.body.birthDay !== undefined) updateData.birthDay = Math.min(31, Math.max(1, parseInt(req.body.birthDay, 10) || 1));
     if (req.body.birthMonth !== undefined) updateData.birthMonth = Math.min(12, Math.max(1, parseInt(req.body.birthMonth, 10) || 1));
     if (req.body.birthYear !== undefined) updateData.birthYear = Math.min(2020, Math.max(1950, parseInt(req.body.birthYear, 10) || 2000));
-
     if (['all', 'contacts', 'friends'].includes(req.body.privacyMessage)) updateData.privacyMessage = req.body.privacyMessage;
     if (['visible', 'hidden'].includes(req.body.privacyOnline)) updateData.privacyOnline = req.body.privacyOnline;
-
     if (req.body.nickname !== undefined) {
       const nick = String(req.body.nickname).trim().slice(0, 25);
       if (nick.length < 2) return res.status(400).json({ error: 'Tên nick name phải từ 2 đến 25 ký tự.' });
       updateData.nickname = nick;
     }
-
     if (req.body.username !== undefined) {
       const uname = String(req.body.username).trim();
       if (uname.length < 3 || uname.length > 20) return res.status(400).json({ error: 'Tên đăng nhập phải từ 3 đến 20 ký tự.' });
       const exists = await User.findOne({ usernameLower: uname.toLowerCase(), memberId: { $ne: payload.memberId } }).lean();
       if (exists) return res.status(400).json({ error: 'Tên đăng nhập này đã có người sử dụng.' });
-      updateData.username = uname;
-      updateData.usernameLower = uname.toLowerCase();
+      updateData.username = uname; updateData.usernameLower = uname.toLowerCase();
     }
-
     if (req.body.email !== undefined) {
       const em = String(req.body.email).trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return res.status(400).json({ error: 'Địa chỉ E-mail không hợp lệ.' });
       const exists = await User.findOne({ emailLower: em.toLowerCase(), memberId: { $ne: payload.memberId } }).lean();
       if (exists) return res.status(400).json({ error: 'E-mail này đã được tài khoản khác sử dụng.' });
-      updateData.email = em;
-      updateData.emailLower = em.toLowerCase();
+      updateData.email = em; updateData.emailLower = em.toLowerCase();
     }
-
     if (req.body.avatar !== undefined) {
       const av = String(req.body.avatar).trim();
       if (!isValidImageStr(av)) return res.status(400).json({ error: 'Ảnh Avatar không hợp lệ hoặc quá lớn.' });
@@ -470,14 +416,11 @@ app.put('/api/profile', async (req, res) => {
       if (!isValidImageStr(cv)) return res.status(400).json({ error: 'Ảnh bìa không hợp lệ hoặc quá lớn.' });
       updateData.cover = cv;
     }
-
     const updated = await User.findOneAndUpdate({ memberId: payload.memberId }, updateData, { new: true }).lean();
     for (const info of onlineUsers.values()) {
       if (info.memberId === payload.memberId) {
-        info.username = updated.nickname || updated.username;
-        info.gender = updated.gender || 'Nữ';
-        info.mood = updated.mood || '';
-        info.avatar = updated.avatar || '';
+        info.username = updated.nickname || updated.username; info.gender = updated.gender || 'Nữ';
+        info.mood = updated.mood || ''; info.avatar = updated.avatar || '';
         info.hideOnline = updated.privacyOnline === 'hidden';
       }
     }
@@ -494,15 +437,12 @@ app.get('/api/user/:id', async (req, res) => {
   try {
     const user = await User.findOne({ memberId: idNum }).lean();
     if (!user) return res.status(404).json({ error: `Không tìm thấy thành viên có ID ${idNum}.` });
-    let location = 'Ngoại tuyến';
-    let isOnline = false;
-    let liveMins = 0;
+    let location = 'Ngoại tuyến', isOnline = false, liveMins = 0;
     const hideFromOthers = user.privacyOnline === 'hidden' && payload.memberId !== idNum;
     if (!hideFromOthers) {
       for (const info of onlineUsers.values()) {
         if (info.memberId === idNum) {
-          isOnline = true;
-          location = info.location || 'Trang chủ';
+          isOnline = true; location = info.location || 'Trang chủ';
           if (info.connectedAt) liveMins = Math.floor((Date.now() - info.connectedAt) / 60000);
           break;
         }
@@ -514,7 +454,7 @@ app.get('/api/user/:id', async (req, res) => {
   } catch { res.status(500).json({ error: 'Lỗi tìm kiếm.' }); }
 });
 
-// ===== KẾT HÔN & HỦY KẾT HÔN =====
+// ===== HÔN NHÂN =====
 app.post('/api/user/:id/marry', async (req, res) => {
   const payload = getAuthUser(req);
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
@@ -524,25 +464,20 @@ app.post('/api/user/:id/marry', async (req, res) => {
     const [me, target] = await Promise.all([User.findOne({ memberId: payload.memberId }), User.findOne({ memberId: targetId })]);
     if (!me || !target) return res.status(404).json({ error: 'Không tìm thấy người dùng.' });
     if (me.spouseId || target.spouseId) return res.status(400).json({ error: 'Một trong hai người đã kết hôn rồi!' });
-
     if (me.marriageRequestFrom === targetId) {
-      me.spouseId = target.memberId;
-      me.spouseName = target.nickname || target.username;
-      me.marriageRequestFrom = null;
-      target.spouseId = me.memberId;
-      target.spouseName = me.nickname || me.username;
-      target.marriageRequestFrom = null;
+      me.spouseId = target.memberId; me.spouseName = target.nickname || target.username; me.marriageRequestFrom = null;
+      target.spouseId = me.memberId; target.spouseName = me.nickname || me.username; target.marriageRequestFrom = null;
       await Promise.all([me.save(), target.save()]);
       await createAndPushNotif({ toId: targetId, fromUser: me, text: '💍 Đã đồng ý lời cầu hôn của bạn! Hai bạn đã chính thức kết hôn!' });
       return res.json({ status: 'married', message: `💖 Chúc mừng! Bạn và ${target.username} đã chính thức kết hôn!`, me: sanitizeUser(me) });
     }
-
     target.marriageRequestFrom = me.memberId;
     await target.save();
     await createAndPushNotif({ toId: targetId, fromUser: me, text: '💍 Đã gửi lời cầu hôn đến bạn! Hãy vào hồ sơ người ấy để đồng ý.' });
     res.json({ status: 'proposed', message: `💍 Đã gửi lời cầu hôn tới ${target.username}!` });
   } catch { res.status(500).json({ error: 'Lỗi xử lý kết hôn.' }); }
 });
+
 app.post('/api/user/:id/cancel-marry', async (req, res) => {
   const payload = getAuthUser(req);
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
@@ -551,15 +486,11 @@ app.post('/api/user/:id/cancel-marry', async (req, res) => {
   try {
     const target = await User.findOne({ memberId: targetId });
     if (!target) return res.status(404).json({ error: 'Không tìm thấy người dùng.' });
-    if (target.marriageRequestFrom === payload.memberId) {
-      target.marriageRequestFrom = null;
-      await target.save();
-    }
+    if (target.marriageRequestFrom === payload.memberId) { target.marriageRequestFrom = null; await target.save(); }
     res.json({ status: 'cancelled', message: '💔 Đã hủy lời mời cầu hôn.' });
-  } catch {
-    res.status(500).json({ error: 'Lỗi hủy lời mời cầu hôn.' });
-  }
+  } catch { res.status(500).json({ error: 'Lỗi hủy lời mời cầu hôn.' }); }
 });
+
 app.post('/api/marry/divorce', async (req, res) => {
   const payload = getAuthUser(req);
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
@@ -567,38 +498,29 @@ app.post('/api/marry/divorce', async (req, res) => {
     const me = await User.findOne({ memberId: payload.memberId });
     if (!me || !me.spouseId) return res.status(400).json({ error: 'Bạn hiện đang độc thân!' });
     const oldSpouseId = me.spouseId;
-    me.spouseId = null;
-    me.spouseName = '';
-    await me.save();
-
+    me.spouseId = null; me.spouseName = ''; await me.save();
     const spouse = await User.findOne({ memberId: oldSpouseId });
     if (spouse && spouse.spouseId === me.memberId) {
-      spouse.spouseId = null;
-      spouse.spouseName = '';
-      await spouse.save();
+      spouse.spouseId = null; spouse.spouseName = ''; await spouse.save();
       await createAndPushNotif({ toId: oldSpouseId, fromUser: me, text: '💔 Đã hủy kết hôn với bạn.' });
     }
     res.json({ message: '💔 Đã hủy kết hôn thành công.', me: sanitizeUser(me) });
   } catch { res.status(500).json({ error: 'Lỗi xử lý hủy kết hôn.' }); }
 });
 
-// ===== TƯỜNG NHÀ, STORY & BẢNG TIN =====
+// ===== TƯỜNG NHÀ, STORY, BẢNG TIN, DIỄN ĐÀN =====
 app.get('/api/wall/:ownerId', async (req, res) => {
   if (!getAuthUser(req)) return res.status(401).json({ error: 'Chưa đăng nhập.' });
   const ownerId = Number(req.params.ownerId);
   if (!Number.isInteger(ownerId)) return res.status(400).json({ error: 'ID không hợp lệ.' });
-  try {
-    const posts = await WallPost.find({ ownerId }).sort({ createdAt: -1 }).limit(30).lean();
-    res.json({ posts });
-  } catch { res.status(500).json({ error: 'Lỗi tải tường nhà.' }); }
+  try { res.json({ posts: await WallPost.find({ ownerId }).sort({ createdAt: -1 }).limit(30).lean() }); }
+  catch { res.status(500).json({ error: 'Lỗi tải tường nhà.' }); }
 });
 
 app.post('/api/wall/:ownerId', async (req, res) => {
   const payload = getAuthUser(req);
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
-  const ownerId = Number(req.params.ownerId);
-  const text = String(req.body.text || '').trim().slice(0, 500);
-  const image = String(req.body.image || '').trim();
+  const ownerId = Number(req.params.ownerId), text = String(req.body.text || '').trim().slice(0, 500), image = String(req.body.image || '').trim();
   if (!isValidImageStr(image)) return res.status(400).json({ error: 'Ảnh không hợp lệ hoặc quá lớn.' });
   if (!text && !image) return res.status(400).json({ error: 'Vui lòng nhập nội dung hoặc chọn ảnh.' });
   try {
@@ -620,10 +542,8 @@ app.post('/api/wall/post/:postId/like', async (req, res) => {
     const post = await WallPost.findById(req.params.postId);
     if (!post) return res.status(404).json({ error: 'Bài viết không tồn tại.' });
     const idx = post.likes.indexOf(payload.memberId);
-    if (idx === -1) post.likes.push(payload.memberId);
-    else post.likes.splice(idx, 1);
-    await post.save();
-    res.json({ likes: post.likes });
+    if (idx === -1) post.likes.push(payload.memberId); else post.likes.splice(idx, 1);
+    await post.save(); res.json({ likes: post.likes });
   } catch { res.status(500).json({ error: 'Lỗi thích bài viết.' }); }
 });
 
@@ -650,8 +570,7 @@ app.delete('/api/wall/post/:postId', async (req, res) => {
     if (!post) return res.status(404).json({ error: 'Bài viết không tồn tại.' });
     const isAdmin = me && String(me.role).toLowerCase() === 'admin';
     if (post.ownerId !== payload.memberId && post.authorId !== payload.memberId && !isAdmin) return res.status(403).json({ error: 'Không có quyền xóa.' });
-    await WallPost.findByIdAndDelete(req.params.postId);
-    res.json({ message: 'Đã xóa bài viết.' });
+    await WallPost.findByIdAndDelete(req.params.postId); res.json({ message: 'Đã xóa bài viết.' });
   } catch { res.status(500).json({ error: 'Lỗi xóa bài viết.' }); }
 });
 
@@ -659,27 +578,21 @@ app.get('/api/stories', async (req, res) => {
   if (!getAuthUser(req)) return res.status(401).json({ error: 'Chưa đăng nhập.' });
   try {
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    const stories = await Story.find({ createdAt: { $gte: since } }).sort({ createdAt: -1 }).limit(20).lean();
-    res.json({ stories });
+    res.json({ stories: await Story.find({ createdAt: { $gte: since } }).sort({ createdAt: -1 }).limit(20).lean() });
   } catch { res.status(500).json({ error: 'Lỗi tải Story.' }); }
 });
 
 app.post('/api/stories', async (req, res) => {
   const payload = getAuthUser(req);
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
-  const text = String(req.body.text || '').trim().slice(0, 150);
-  const image = String(req.body.image || '').trim();
+  const text = String(req.body.text || '').trim().slice(0, 150), image = String(req.body.image || '').trim();
   if (!isValidImageStr(image)) return res.status(400).json({ error: 'Ảnh Story không hợp lệ hoặc quá lớn.' });
   if (!text && !image) return res.status(400).json({ error: 'Hãy nhập chữ hoặc chọn ảnh!' });
   try {
     const author = await User.findOne({ memberId: payload.memberId }).lean();
     if (!author) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
     const bg = STORY_BGS[Math.floor(Math.random() * STORY_BGS.length)];
-    const story = await Story.create({
-      authorId: author.memberId, authorName: author.nickname || author.username,
-      authorAvatar: author.avatar || '', image, text, bg
-    });
-    res.json({ story });
+    res.json({ story: await Story.create({ authorId: author.memberId, authorName: author.nickname || author.username, authorAvatar: author.avatar || '', image, text, bg }) });
   } catch { res.status(500).json({ error: 'Lỗi đăng Story.' }); }
 });
 
@@ -691,16 +604,14 @@ app.delete('/api/stories/:id', async (req, res) => {
     if (!st) return res.status(404).json({ error: 'Story không tồn tại.' });
     const isAdmin = me && String(me.role).toLowerCase() === 'admin';
     if (st.authorId !== payload.memberId && !isAdmin) return res.status(403).json({ error: 'Không có quyền xóa.' });
-    await Story.findByIdAndDelete(req.params.id);
-    res.json({ message: 'Đã xóa Story.' });
+    await Story.findByIdAndDelete(req.params.id); res.json({ message: 'Đã xóa Story.' });
   } catch { res.status(500).json({ error: 'Lỗi xóa Story.' }); }
 });
 
 app.get('/api/feed', async (req, res) => {
   const payload = getAuthUser(req);
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
-  const sort = String(req.query.sort || 'featured');
-  const filter = String(req.query.filter || 'all');
+  const sort = String(req.query.sort || 'featured'), filter = String(req.query.filter || 'all');
   if (filter === 'video' || filter === 'voice' || filter === 'audio') return res.json({ posts: [] });
   try {
     const query = {};
@@ -710,23 +621,17 @@ app.get('/api/feed', async (req, res) => {
       query.authorId = { $in: [...(me?.following || []), payload.memberId] };
     }
     let posts = await WallPost.find(query).sort({ createdAt: -1 }).limit(40).lean();
-    if (sort === 'featured') {
-      posts.sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0) || new Date(b.createdAt) - new Date(a.createdAt));
-    }
+    if (sort === 'featured') posts.sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0) || new Date(b.createdAt) - new Date(a.createdAt));
     res.json({ posts });
   } catch { res.status(500).json({ error: 'Lỗi tải bảng tin.' }); }
 });
 
-// ===== DIỄN ĐÀN (FORUM) =====
 app.get('/api/forum', async (req, res) => {
   if (!getAuthUser(req)) return res.status(401).json({ error: 'Chưa đăng nhập.' });
   try {
-    const category = String(req.query.category || 'all');
-    const q = String(req.query.q || '').trim();
-    const filter = {};
+    const category = String(req.query.category || 'all'), q = String(req.query.q || '').trim(), filter = {};
     if (VALID_CATEGORIES.includes(category)) filter.category = category;
     if (q) filter.title = { $regex: q, $options: 'i' };
-
     const [threads, allCount, replyAgg] = await Promise.all([
       ForumThread.find(filter).sort({ lastReplyAt: -1 }).limit(40).lean(),
       ForumThread.countDocuments(),
@@ -734,9 +639,7 @@ app.get('/api/forum', async (req, res) => {
     ]);
     res.json({
       threads: threads.map(t => ({ ...t, replyCount: t.replies ? t.replies.length : 0, replies: undefined })),
-      totalThreads: allCount,
-      totalReplies: replyAgg[0] ? replyAgg[0].total : 0,
-      onlineCount: buildOnlinePayload().totalOnline
+      totalThreads: allCount, totalReplies: replyAgg[0] ? replyAgg[0].total : 0, onlineCount: buildOnlinePayload().totalOnline
     });
   } catch { res.status(500).json({ error: 'Lỗi tải diễn đàn.' }); }
 });
@@ -744,20 +647,16 @@ app.get('/api/forum', async (req, res) => {
 app.post('/api/forum', async (req, res) => {
   const payload = getAuthUser(req);
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
-  const title = String(req.body.title || '').trim().slice(0, 120);
-  const content = String(req.body.content || '').trim().slice(0, 3000);
-  const category = VALID_CATEGORIES.includes(req.body.category) ? req.body.category : 'Cuộc sống';
-  const image = String(req.body.image || '').trim();
+  const title = String(req.body.title || '').trim().slice(0, 120), content = String(req.body.content || '').trim().slice(0, 3000);
+  const category = VALID_CATEGORIES.includes(req.body.category) ? req.body.category : 'Cuộc sống', image = String(req.body.image || '').trim();
   if (title.length < 3) return res.status(400).json({ error: 'Tiêu đề bài viết phải từ 3 ký tự trở lên.' });
   if (!content && !image) return res.status(400).json({ error: 'Vui lòng nhập nội dung bài viết.' });
   if (!isValidImageStr(image)) return res.status(400).json({ error: 'Ảnh không hợp lệ hoặc quá lớn.' });
-
   try {
     const author = await User.findOne({ memberId: payload.memberId }).lean();
     if (!author) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
     const thread = await ForumThread.create({
-      title, category, content, image,
-      authorId: author.memberId, authorName: author.nickname || author.username,
+      title, category, content, image, authorId: author.memberId, authorName: author.nickname || author.username,
       authorAvatar: author.avatar || '', authorGender: author.gender || 'Nữ',
       lastReplyAuthor: author.nickname || author.username, lastReplyAt: new Date()
     });
@@ -785,12 +684,8 @@ app.post('/api/forum/:id/reply', async (req, res) => {
     if (!thread || !author) return res.status(404).json({ error: 'Chủ đề không tồn tại.' });
     const name = author.nickname || author.username;
     thread.replies.push({ authorId: author.memberId, authorName: name, authorAvatar: author.avatar || '', authorGender: author.gender || 'Nữ', text });
-    thread.lastReplyAuthor = name;
-    thread.lastReplyAt = new Date();
-    await thread.save();
-    if (thread.authorId !== author.memberId) {
-      await createAndPushNotif({ toId: thread.authorId, fromUser: author, text: `Đã trả lời trong chủ đề "${thread.title}".` });
-    }
+    thread.lastReplyAuthor = name; thread.lastReplyAt = new Date(); await thread.save();
+    if (thread.authorId !== author.memberId) await createAndPushNotif({ toId: thread.authorId, fromUser: author, text: `Đã trả lời trong chủ đề "${thread.title}".` });
     res.json({ thread });
   } catch { res.status(500).json({ error: 'Lỗi gửi trả lời.' }); }
 });
@@ -803,8 +698,7 @@ app.delete('/api/forum/:id', async (req, res) => {
     if (!thread) return res.status(404).json({ error: 'Chủ đề không tồn tại.' });
     const isAdmin = me && String(me.role).toLowerCase() === 'admin';
     if (thread.authorId !== payload.memberId && !isAdmin) return res.status(403).json({ error: 'Bạn không có quyền xóa chủ đề này.' });
-    await ForumThread.findByIdAndDelete(req.params.id);
-    res.json({ message: 'Đã xóa chủ đề.' });
+    await ForumThread.findByIdAndDelete(req.params.id); res.json({ message: 'Đã xóa chủ đề.' });
   } catch { res.status(500).json({ error: 'Lỗi xóa chủ đề.' }); }
 });
 
@@ -819,16 +713,14 @@ app.post('/api/user/:id/friend', async (req, res) => {
     if (!me || !target) return res.status(404).json({ error: 'Không tìm thấy người dùng.' });
     if (me.friends.includes(targetId)) return res.json({ status: 'friends', message: 'Hai bạn đã là bạn bè!' });
     if (me.friendRequests.includes(targetId)) {
-      me.friendRequests = me.friendRequests.filter(id => id !== targetId);
-      me.friends.push(targetId);
+      me.friendRequests = me.friendRequests.filter(id => id !== targetId); me.friends.push(targetId);
       if (!target.friends.includes(me.memberId)) target.friends.push(me.memberId);
       await Promise.all([me.save(), target.save()]);
       await createAndPushNotif({ toId: targetId, fromUser: me, text: 'Đã chấp nhận lời mời kết bạn.' });
       return res.json({ status: 'friends', message: 'Đã chấp nhận kết bạn!', me: sanitizeUser(me) });
     }
     if (!target.friendRequests.includes(me.memberId)) {
-      target.friendRequests.push(me.memberId);
-      await target.save();
+      target.friendRequests.push(me.memberId); await target.save();
       await createAndPushNotif({ toId: targetId, fromUser: me, text: 'Đã gửi cho bạn một lời mời kết bạn.' });
     }
     res.json({ status: 'requested', message: 'Đã gửi lời mời kết bạn!', me: sanitizeUser(me) });
@@ -858,8 +750,7 @@ app.post('/api/user/:id/unfriend', async (req, res) => {
   try {
     const [me, target] = await Promise.all([User.findOne({ memberId: payload.memberId }), User.findOne({ memberId: targetId })]);
     if (!me) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
-    me.friends = me.friends.filter(id => id !== targetId);
-    await me.save();
+    me.friends = me.friends.filter(id => id !== targetId); await me.save();
     if (target) { target.friends = target.friends.filter(id => id !== me.memberId); await target.save(); }
     res.json({ message: 'Đã hủy kết bạn.', me: sanitizeUser(me) });
   } catch { res.status(500).json({ error: 'Lỗi hủy kết bạn.' }); }
@@ -886,14 +777,8 @@ app.post('/api/user/:id/follow', async (req, res) => {
     const [me, target] = await Promise.all([User.findOne({ memberId: payload.memberId }), User.findOne({ memberId: targetId })]);
     if (!me || !target) return res.status(404).json({ error: 'Không tìm thấy người dùng.' });
     const already = me.following.includes(targetId);
-    if (already) {
-      me.following = me.following.filter(id => id !== targetId);
-      target.followers = target.followers.filter(id => id !== me.memberId);
-    } else {
-      me.following.push(targetId);
-      if (!target.followers.includes(me.memberId)) target.followers.push(me.memberId);
-      await createAndPushNotif({ toId: targetId, fromUser: me, text: 'Đã bắt đầu theo dõi (Follow) bạn.' });
-    }
+    if (already) { me.following = me.following.filter(id => id !== targetId); target.followers = target.followers.filter(id => id !== me.memberId); }
+    else { me.following.push(targetId); if (!target.followers.includes(me.memberId)) target.followers.push(me.memberId); await createAndPushNotif({ toId: targetId, fromUser: me, text: 'Đã bắt đầu theo dõi (Follow) bạn.' }); }
     await Promise.all([me.save(), target.save()]);
     res.json({ following: !already, targetFollowers: target.followers.length, me: sanitizeUser(me) });
   } catch { res.status(500).json({ error: 'Lỗi follow.' }); }
@@ -902,8 +787,7 @@ app.post('/api/user/:id/follow', async (req, res) => {
 app.post('/api/user/:id/gift', async (req, res) => {
   const payload = getAuthUser(req);
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
-  const targetId = Number(req.params.id);
-  const gift = GIFT_CATALOG.find(g => g.id === req.body.giftId);
+  const targetId = Number(req.params.id), gift = GIFT_CATALOG.find(g => g.id === req.body.giftId);
   if (!gift) return res.status(400).json({ error: 'Quà tặng không hợp lệ.' });
   try {
     const [me, target] = await Promise.all([User.findOne({ memberId: payload.memberId }), User.findOne({ memberId: targetId })]);
@@ -911,8 +795,7 @@ app.post('/api/user/:id/gift', async (req, res) => {
     if ((me.xu || 0) < gift.price) return res.status(400).json({ error: `Bạn không đủ ${gift.price} Xu để tặng món quà này.` });
     me.xu -= gift.price;
     const existingGift = target.gifts.find(g => g.id === gift.id);
-    if (existingGift) existingGift.count += 1;
-    else target.gifts.push({ id: gift.id, icon: gift.icon, name: gift.name, count: 1 });
+    if (existingGift) existingGift.count += 1; else target.gifts.push({ id: gift.id, icon: gift.icon, name: gift.name, count: 1 });
     await Promise.all([me.save(), target.save()]);
     await createAndPushNotif({ toId: targetId, fromUser: me, text: `Đã tặng bạn món quà ${gift.icon} ${gift.name}!` });
     res.json({ message: `Đã tặng ${gift.icon} ${gift.name} thành công!`, me: sanitizeUser(me), targetGifts: target.gifts });
@@ -934,7 +817,7 @@ app.get('/api/friends', async (req, res) => {
   } catch { res.status(500).json({ error: 'Lỗi tải bạn bè.' }); }
 });
 
-// ===== THÔNG BÁO & TIN NHẮN RIÊNG (KIỂM TRA QUYỀN RIÊNG TƯ) =====
+// ===== THÔNG BÁO & TIN NHẮN RIÊNG =====
 app.get('/api/notifications', async (req, res) => {
   const payload = getAuthUser(req);
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
@@ -954,9 +837,8 @@ app.get('/api/mail/conversations', async (req, res) => {
     const partnerMap = new Map();
     for (const m of msgs) {
       const partnerId = m.fromId === myId ? m.toId : m.fromId;
-      if (!partnerMap.has(partnerId)) {
-        partnerMap.set(partnerId, { partnerId, lastText: m.text, isFromMe: m.fromId === myId, createdAt: m.createdAt, unread: (!m.read && m.toId === myId) ? 1 : 0 });
-      } else if (!m.read && m.toId === myId) partnerMap.get(partnerId).unread++;
+      if (!partnerMap.has(partnerId)) partnerMap.set(partnerId, { partnerId, lastText: m.text, isFromMe: m.fromId === myId, createdAt: m.createdAt, unread: (!m.read && m.toId === myId) ? 1 : 0 });
+      else if (!m.read && m.toId === myId) partnerMap.get(partnerId).unread++;
     }
     const partnerIds = Array.from(partnerMap.keys());
     const users = await User.find({ memberId: { $in: partnerIds } }).select('memberId username nickname avatar gender role').lean();
@@ -972,8 +854,7 @@ app.get('/api/mail/conversations', async (req, res) => {
 app.get('/api/mail/thread/:partnerId', async (req, res) => {
   const payload = getAuthUser(req);
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
-  const myId = payload.memberId;
-  const partnerId = Number(req.params.partnerId);
+  const myId = payload.memberId, partnerId = Number(req.params.partnerId);
   if (!Number.isInteger(partnerId)) return res.status(400).json({ error: 'ID không hợp lệ.' });
   try {
     const [partner, messages] = await Promise.all([
@@ -989,36 +870,27 @@ app.get('/api/mail/thread/:partnerId', async (req, res) => {
 app.post('/api/mail/send', async (req, res) => {
   const payload = getAuthUser(req);
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
-  const toId = Number(req.body.toId);
-  const text = String(req.body.text || '').trim().slice(0, 500);
+  const toId = Number(req.body.toId), text = String(req.body.text || '').trim().slice(0, 500);
   if (!Number.isInteger(toId) || toId === payload.memberId || !text) return res.status(400).json({ error: 'Thông tin không hợp lệ.' });
   try {
     const [me, target] = await Promise.all([User.findOne({ memberId: payload.memberId }).lean(), User.findOne({ memberId: toId }).lean()]);
     if (!me || !target) return res.status(404).json({ error: 'Không tìm thấy người nhận.' });
-
     const isAdmin = String(me.role || '').toLowerCase() === 'admin';
     if (!isAdmin) {
       const rule = target.privacyMessage || 'all';
-      if (rule === 'friends' && !(target.friends || []).includes(me.memberId)) {
-        return res.status(403).json({ error: 'Người dùng này cài đặt chỉ cho phép bạn bè mới có thể nhắn tin!' });
-      }
+      if (rule === 'friends' && !(target.friends || []).includes(me.memberId)) return res.status(403).json({ error: 'Người dùng này cài đặt chỉ cho phép bạn bè mới có thể nhắn tin!' });
       if (rule === 'contacts') {
-        const isContact = (target.friends || []).includes(me.memberId) ||
-          (target.following || []).includes(me.memberId) ||
-          !!(await PrivateMessage.exists({ fromId: target.memberId, toId: me.memberId }));
-        if (!isContact) {
-          return res.status(403).json({ error: 'Người dùng này cài đặt chỉ nhận tin nhắn từ người trong danh bạ!' });
-        }
+        const isContact = (target.friends || []).includes(me.memberId) || (target.following || []).includes(me.memberId) || !!(await PrivateMessage.exists({ fromId: target.memberId, toId: me.memberId }));
+        if (!isContact) return res.status(403).json({ error: 'Người dùng này cài đặt chỉ nhận tin nhắn từ người trong danh bạ!' });
       }
     }
-
     const msg = await PrivateMessage.create({ fromId: me.memberId, toId, text });
     emitToMember(toId, 'new mail', { ...msg.toObject(), fromName: me.nickname || me.username });
     res.json({ message: msg });
   } catch { res.status(500).json({ error: 'Lỗi gửi tin nhắn riêng.' }); }
 });
 
-// ===== BXH & SHOUTBOX =====
+// ===== BXH, SHOUTBOX & ADMIN =====
 app.get('/api/leaderboard', async (req, res) => {
   if (!getAuthUser(req)) return res.status(401).json({ error: 'Chưa đăng nhập.' });
   try {
@@ -1030,11 +902,8 @@ app.get('/api/leaderboard', async (req, res) => {
 app.get('/api/messages', async (req, res) => {
   if (!getAuthUser(req)) return res.status(401).json({ error: 'Chưa đăng nhập.' });
   const room = VALID_ROOMS.includes(req.query.room) ? req.query.room : 'Chat room';
-  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-  const limit = Math.min(99, Math.max(5, parseInt(req.query.limit, 10) || 15));
-  const query = (room === 'Chat room' || room === 'Chát room')
-    ? { $or: [{ room: 'Chat room' }, { room: 'Chát room' }, { room: { $exists: false } }] }
-    : { room };
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1), limit = Math.min(99, Math.max(5, parseInt(req.query.limit, 10) || 15));
+  const query = (room === 'Chat room' || room === 'Chat room') ? { $or: [{ room: 'Chat room' }, { room: 'Chat room' }, { room: { $exists: false } }] } : { room };
   try {
     const total = await Message.countDocuments(query);
     const messages = await Message.find(query).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean();
@@ -1042,7 +911,6 @@ app.get('/api/messages', async (req, res) => {
   } catch { res.status(500).json({ error: 'Lỗi tải tin nhắn.' }); }
 });
 
-// ===== ADMIN API =====
 function disconnectUserSockets(memberId) {
   for (const [sockId, info] of onlineUsers.entries()) {
     if (info.memberId === memberId) { const s = io.sockets.sockets.get(sockId); if (s) s.disconnect(true); }
@@ -1051,30 +919,25 @@ function disconnectUserSockets(memberId) {
 
 app.get('/api/admin/stats', requireAdmin, async (req, res) => {
   try {
-    const [totalUsers, totalMessages, xuAgg] = await Promise.all([
-      User.countDocuments(), Message.countDocuments(), User.aggregate([{ $group: { _id: null, totalXu: { $sum: '$xu' } } }])
-    ]);
+    const [totalUsers, totalMessages, xuAgg] = await Promise.all([User.countDocuments(), Message.countDocuments(), User.aggregate([{ $group: { _id: null, totalXu: { $sum: '$xu' } } }])]);
     res.json({ totalUsers, totalMessages, totalOnline: onlineUsers.size, totalXu: xuAgg[0] ? xuAgg[0].totalXu : 0, admin: { username: req.adminUser.username, memberId: req.adminUser.memberId } });
   } catch { res.status(500).json({ error: 'Lỗi tải thống kê.' }); }
 });
 
 app.get('/api/admin/users', requireAdmin, async (req, res) => {
   try {
-    const q = String(req.query.q || '').trim();
-    let filter = {};
+    const q = String(req.query.q || '').trim(); let filter = {};
     if (q) {
       const orConds = [{ username: { $regex: q, $options: 'i' } }, { email: { $regex: q, $options: 'i' } }];
       if (/^\d+$/.test(q)) orConds.push({ memberId: Number(q) });
       filter = { $or: orConds };
     }
-    const users = await User.find(filter).select('-passwordHash').sort({ memberId: 1 }).limit(100).lean();
-    res.json({ users });
+    res.json({ users: await User.find(filter).select('-passwordHash').sort({ memberId: 1 }).limit(100).lean() });
   } catch { res.status(500).json({ error: 'Lỗi tải danh sách thành viên.' }); }
 });
 
 app.post('/api/admin/users/:memberId/reset-password', requireAdmin, async (req, res) => {
-  const memberId = Number(req.params.memberId);
-  const newPassword = String(req.body.newPassword || '');
+  const memberId = Number(req.params.memberId), newPassword = String(req.body.newPassword || '');
   if (!Number.isInteger(memberId) || newPassword.length < 6) return res.status(400).json({ error: 'Mật khẩu >= 6 ký tự.' });
   try {
     const updated = await User.findOneAndUpdate({ memberId }, { passwordHash: hashPassword(newPassword) }, { new: true }).lean();
@@ -1120,34 +983,23 @@ app.delete('/api/admin/users/:memberId', requireAdmin, async (req, res) => {
 
 app.get('/api/admin/messages', requireAdmin, async (req, res) => {
   try {
-    const room = String(req.query.room || 'all');
-    let query = {};
-    if (VALID_ROOMS.includes(room)) {
-      query = (room === 'Chat room' || room === 'Chát room')
-        ? { $or: [{ room: 'Chat room' }, { room: 'Chát room' }, { room: { $exists: false } }] }
-        : { room };
-    }
-    const messages = await Message.find(query).sort({ createdAt: -1 }).limit(60).lean();
-    res.json({ messages });
+    const room = String(req.query.room || 'all'); let query = {};
+    if (VALID_ROOMS.includes(room)) query = (room === 'Chat room' || room === 'Chat room') ? { $or: [{ room: 'Chat room' }, { room: 'Chat room' }, { room: { $exists: false } }] } : { room };
+    res.json({ messages: await Message.find(query).sort({ createdAt: -1 }).limit(60).lean() });
   } catch { res.status(500).json({ error: 'Lỗi tải tin nhắn.' }); }
 });
 
 app.delete('/api/admin/messages/:id', requireAdmin, async (req, res) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'ID không hợp lệ.' });
-  try {
-    await Message.findByIdAndDelete(req.params.id);
-    io.emit('delete message', req.params.id);
-    res.json({ message: 'Đã xóa tin nhắn.' });
-  } catch { res.status(500).json({ error: 'Lỗi xóa tin nhắn.' }); }
+  try { await Message.findByIdAndDelete(req.params.id); io.emit('delete message', req.params.id); res.json({ message: 'Đã xóa tin nhắn.' }); }
+  catch { res.status(500).json({ error: 'Lỗi xóa tin nhắn.' }); }
 });
 
 app.delete('/api/admin/messages-room/:room', requireAdmin, async (req, res) => {
   const room = decodeURIComponent(req.params.room || '');
   if (!VALID_ROOMS.includes(room)) return res.status(400).json({ error: 'Tên phòng không hợp lệ.' });
   try {
-    const query = (room === 'Chat room' || room === 'Chát room')
-      ? { $or: [{ room: 'Chat room' }, { room: 'Chát room' }, { room: { $exists: false } }] }
-      : { room };
+    const query = (room === 'Chat room' || room === 'Chat room') ? { $or: [{ room: 'Chat room' }, { room: 'Chat room' }, { room: { $exists: false } }] } : { room };
     const result = await Message.deleteMany(query);
     res.json({ message: `Đã dọn sạch ${result.deletedCount} tin nhắn trong phòng ${room}.` });
   } catch { res.status(500).json({ error: 'Lỗi dọn phòng.' }); }
@@ -1181,22 +1033,29 @@ app.get('/profile/settings/privacy', (req, res) => res.sendFile(path.join(__dirn
 app.get('/settings', (req, res) => res.sendFile(path.join(__dirname, 'settings.html')));
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 
-// ===== SOCKET.IO REAL-TIME =====
+// ===== SOCKET.IO REAL-TIME (DÙNG MIDDLEWARE XÁC THỰC TRƯỚC KHI CONNECT) =====
 const chillHistory = { 'phong-ngam-sao': [], 'troi-den-long': [], 'bien-dem': [] };
 const auroraRoomState = { presetIdx: 0, waveEnabled: false, wishes: [] };
 const meadowRoomState = { skyIdx: 0, animalEnabled: true, musicTrack: 'sunflower', wishes: [] };
-io.on('connection', async (socket) => {
+
+io.use(async (socket, next) => {
   const token = socket.handshake.auth && socket.handshake.auth.token;
   const user = verifyToken(token);
-  if (!user) { socket.disconnect(); return; }
-
-  let dbUser;
+  if (!user) return next(new Error('Unauthorized'));
   try {
-    dbUser = await User.findOne({ memberId: user.memberId }).lean();
-    if (!dbUser || dbUser.banned) { socket.disconnect(); return; }
-  } catch { socket.disconnect(); return; }
+    const dbUser = await User.findOne({ memberId: user.memberId }).lean();
+    if (!dbUser || dbUser.banned) return next(new Error('Forbidden'));
+    socket.user = user;
+    socket.dbUser = dbUser;
+    next();
+  } catch {
+    next(new Error('ServerError'));
+  }
+});
 
-  socket.user = user;
+io.on('connection', (socket) => {
+  const user = socket.user;
+  const dbUser = socket.dbUser;
   const connectedAt = Date.now();
   const initialRoom = 'Chat room';
   socket.join(initialRoom);
@@ -1209,7 +1068,7 @@ io.on('connection', async (socket) => {
   broadcastOnlineStats();
 
   socket.on('join room', (roomName) => {
-    const cleanRoom = roomName === 'Chát room' ? 'Chat room' : roomName;
+    const cleanRoom = roomName === 'Chat room' ? 'Chat room' : roomName;
     if (!VALID_ROOMS.includes(cleanRoom)) return;
     const info = onlineUsers.get(socket.id);
     if (!info) return;
@@ -1227,88 +1086,51 @@ io.on('connection', async (socket) => {
     broadcastOnlineStats();
   });
 
-  socket.on('chat message', async (payload) => {
-    let room = VALID_ROOMS.includes(payload.room) ? payload.room : 'Chat room';
-    if (room === 'Chát room') room = 'Chat room';
-    const text = String(payload.text || '').trim().slice(0, 500);
-    const sticker = String(payload.sticker || '').trim().slice(0, 20);
-    const image = String(payload.image || '').trim();
-    const color = VALID_COLORS.includes(payload.color) ? payload.color : '#22c55e';
-    if (image && !isValidImageStr(image)) return;
-    if (!text && !sticker && !image) return;
-
-    try {
-      const updatedUser = await User.findOneAndUpdate(
-        { memberId: socket.user.memberId, banned: { $ne: true } },
-        { $inc: { ctop: 1, xu: 100 }, $set: { lastActiveAt: new Date() } },
-        { new: true }
-      ).lean();
-      if (!updatedUser) { socket.disconnect(); return; }
-
-      const time = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
-      const saved = await Message.create({
-        room, user: updatedUser.nickname || updatedUser.username, memberId: socket.user.memberId,
-        text, color, sticker, image,
-        userStatus: updatedUser.status || '', userXu: updatedUser.xu, userCtop: updatedUser.ctop,
-        userAvatar: updatedUser.avatar || '', userGender: updatedUser.gender || 'Nữ', userRole: updatedUser.role || 'Thành viên', time
-      });
-
-      io.to(room).emit('new message', saved);
-      socket.emit('profile update', { xu: updatedUser.xu, ctop: updatedUser.ctop, gold: updatedUser.gold ?? 0 });
-
-      const mentionMatch = text.match(/@([\p{L}\p{N}_.-]+)/u);
-      if (mentionMatch) {
-        const target = await User.findOne({ usernameLower: mentionMatch[1].toLowerCase() }).lean();
-        if (target && target.memberId !== updatedUser.memberId) {
-          await createAndPushNotif({ toId: target.memberId, fromUser: updatedUser, text: `Đã nhắc đến bạn trong phòng ${room}.` });
-        }
-      }
-    } catch (err) { console.error('Lỗi gửi tin nhắn:', err.message); }
-  });
-// Phòng chill ẩn danh: mọi người đăng nhập vào cùng thấy cùng chat
   socket.on('join chill', (roomKey) => {
-    if (!chillHistory[roomKey]) return;
-    if (roomKey === 'cuc-quang') socket.emit('aurora init', auroraRoomState);
-    if (roomKey === 'thao-nguyen-xanh') socket.emit('meadow init', meadowRoomState);
+    const locNames = {
+      'phong-ngam-sao': 'Phòng ngắm sao',
+      'troi-den-long': 'Bầu trời đèn lồng',
+      'bien-dem': 'Ngắm biển đêm',
+      'cuc-quang': 'Ngắm cực quang',
+      'thao-nguyen-xanh': 'Thảo nguyên xanh'
+    };
+    if (!locNames[roomKey]) return;
     const info = onlineUsers.get(socket.id);
     if (info) {
       if (info.room) socket.leave(info.room);
       socket.join('chill:' + roomKey);
       info.room = 'chill:' + roomKey;
-     const locNames = {
-  'phong-ngam-sao': 'Phòng ngắm sao',
-  'troi-den-long': 'Bầu trời đèn lồng',
-  'bien-dem': 'Ngắm biển đêm'
-};
-info.location = locNames[roomKey] || 'Phòng chill';
+      info.location = locNames[roomKey];
+      broadcastOnlineStats();
     } else {
       socket.join('chill:' + roomKey);
     }
-    socket.emit('chill history', chillHistory[roomKey]);
+    if (chillHistory[roomKey]) socket.emit('chill history', chillHistory[roomKey]);
+    if (roomKey === 'cuc-quang') socket.emit('aurora init', auroraRoomState);
+    if (roomKey === 'thao-nguyen-xanh') socket.emit('meadow init', meadowRoomState);
   });
 
   socket.on('chill message', (payload) => {
     const roomKey = payload && payload.room;
     if (!chillHistory[roomKey]) return;
-    const text = String((payload && payload.text) || '').trim().slice(0, 60);
+    const targetRoom = 'chill:' + roomKey;
+    if (!socket.rooms.has(targetRoom)) socket.join(targetRoom);
+    const text = String((payload && payload.text) || '').trim().slice(0, 120);
     if (!text) return;
     chillHistory[roomKey].push(text);
     if (chillHistory[roomKey].length > 5) chillHistory[roomKey].shift();
-    io.to('chill:' + roomKey).emit('chill message', { text });
+    io.to(targetRoom).emit('chill message', { text });
   });
-  // Đồng bộ tất cả hiệu ứng & chat phòng Ngắm cực quang theo thời gian thực
+
   socket.on('aurora action', (payload) => {
     if (!payload || !payload.action) return;
     const roomName = 'chill:cuc-quang';
+    if (!socket.rooms.has(roomName)) socket.join(roomName);
     const act = payload.action;
-
     if (act === 'wish-star' || act === 'wish-lantern') {
       const text = String(payload.text || '').trim().slice(0, 68);
       if (!text) return;
-      if (act === 'wish-star') {
-        auroraRoomState.wishes.push(text);
-        if (auroraRoomState.wishes.length > 5) auroraRoomState.wishes.shift();
-      }
+      if (act === 'wish-star') { auroraRoomState.wishes.push(text); if (auroraRoomState.wishes.length > 5) auroraRoomState.wishes.shift(); }
       io.to(roomName).emit('aurora action', { action: act, text });
     } else if (act === 'wave') {
       auroraRoomState.waveEnabled = !!payload.enabled;
@@ -1320,24 +1142,22 @@ info.location = locNames[roomKey] || 'Phòng chill';
       const cycle = Math.abs(parseInt(payload.cycle, 10) || 0);
       io.to(roomName).emit('aurora action', { action: 'firework', cycle });
     } else if (act === 'sparkle') {
-      const nx = Math.max(0, Math.min(1, Number(payload.nx) || 0.5));
-      const ny = Math.max(0, Math.min(1, Number(payload.ny) || 0.3));
+      const nx = Math.max(0, Math.min(1, Number(payload.nx) || 0.5)), ny = Math.max(0, Math.min(1, Number(payload.ny) || 0.3));
       io.to(roomName).emit('aurora action', { action: 'sparkle', nx, ny });
     } else if (['meteor', 'firefly', 'lantern'].includes(act)) {
       io.to(roomName).emit('aurora action', { action: act });
     }
   });
-  // Đồng bộ Thảo nguyên xanh (Chat, Diều, Bầu trời 4K, Tiếng động vật, Nhạc nền)
+
   socket.on('meadow action', (payload) => {
     if (!payload || !payload.action) return;
     const roomName = 'chill:thao-nguyen-xanh';
+    if (!socket.rooms.has(roomName)) socket.join(roomName);
     const act = payload.action;
-
     if (act === 'chat') {
       const text = String(payload.text || '').trim().slice(0, 60);
       if (!text) return;
-      meadowRoomState.wishes.push(text);
-      if (meadowRoomState.wishes.length > 5) meadowRoomState.wishes.shift();
+      meadowRoomState.wishes.push(text); if (meadowRoomState.wishes.length > 5) meadowRoomState.wishes.shift();
       io.to(roomName).emit('meadow action', { action: 'chat', text });
     } else if (act === 'sky') {
       meadowRoomState.skyIdx = Math.abs(parseInt(payload.idx, 10) || 0) % 4;
@@ -1352,13 +1172,45 @@ info.location = locNames[roomKey] || 'Phòng chill';
       io.to(roomName).emit('meadow action', { action: 'music', trackId: payload.trackId });
     } else if (act === 'music-url') {
       const url = String(payload.url || '').trim().slice(0, 400);
-      if (/^https?:\/\//i.test(url)) {
-        io.to(roomName).emit('meadow action', { action: 'music-url', url });
-      }
+      if (/^https?:\/\//i.test(url)) io.to(roomName).emit('meadow action', { action: 'music-url', url });
     } else if (act === 'kite-start' || act === 'kite-move' || act === 'kite-end') {
       socket.broadcast.to(roomName).emit('meadow action', { ...payload, senderId: socket.id });
     }
   });
+
+  socket.on('chat message', async (payload) => {
+    let room = VALID_ROOMS.includes(payload.room) ? payload.room : 'Chat room';
+    if (room === 'Chat room') room = 'Chat room';
+    const text = String(payload.text || '').trim().slice(0, 500);
+    const sticker = String(payload.sticker || '').trim().slice(0, 20);
+    const image = String(payload.image || '').trim();
+    const color = VALID_COLORS.includes(payload.color) ? payload.color : '#22c55e';
+    if (image && !isValidImageStr(image)) return;
+    if (!text && !sticker && !image) return;
+    try {
+      const updatedUser = await User.findOneAndUpdate(
+        { memberId: socket.user.memberId, banned: { $ne: true } },
+        { $inc: { ctop: 1, xu: 100 }, $set: { lastActiveAt: new Date() } },
+        { new: true }
+      ).lean();
+      if (!updatedUser) { socket.disconnect(); return; }
+      const time = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
+      const saved = await Message.create({
+        room, user: updatedUser.nickname || updatedUser.username, memberId: socket.user.memberId,
+        text, color, sticker, image,
+        userStatus: updatedUser.status || '', userXu: updatedUser.xu, userCtop: updatedUser.ctop,
+        userAvatar: updatedUser.avatar || '', userGender: updatedUser.gender || 'Nữ', userRole: updatedUser.role || 'Thành viên', time
+      });
+      io.to(room).emit('new message', saved);
+      socket.emit('profile update', { xu: updatedUser.xu, ctop: updatedUser.ctop, gold: updatedUser.gold ?? 0 });
+      const mentionMatch = text.match(/@([\p{L}\p{N}_.-]+)/u);
+      if (mentionMatch) {
+        const target = await User.findOne({ usernameLower: mentionMatch[1].toLowerCase() }).lean();
+        if (target && target.memberId !== updatedUser.memberId) await createAndPushNotif({ toId: target.memberId, fromUser: updatedUser, text: `Đã nhắc đến bạn trong phòng ${room}.` });
+      }
+    } catch (err) { console.error('Lỗi gửi tin nhắn:', err.message); }
+  });
+
   socket.on('disconnect', async () => {
     onlineUsers.delete(socket.id);
     socket.broadcast.to('chill:thao-nguyen-xanh').emit('meadow action', { action: 'kite-end', senderId: socket.id });
