@@ -347,7 +347,7 @@
           <div class="toolbar">
             <select class="input-dark" id="room-filter" style="max-width:220px;">
               <option value="all">Tất cả các phòng</option>
-              <option value="Chát room">Phòng: Chát room</option>
+              <option value="Chat room">Phòng: Chat room</option>
               <option value="Bữa tiệc">Phòng: Bữa tiệc</option>
               <option value="Trò chơi">Phòng: Trò chơi</option>
               <option value="Giao lưu">Phòng: Giao lưu</option>
@@ -642,7 +642,7 @@
           meta.className = 'm-meta';
           meta.innerHTML = `<strong></strong> [ID:${m.memberId || '?'}] · <span class="m-room"></span> · ${m.time || ''}`;
           meta.querySelector('strong').textContent = m.user;
-          meta.querySelector('.m-room').textContent = m.room || 'Chát room';
+          meta.querySelector('.m-room').textContent = m.room || 'Chat room';
 
           const txt = document.createElement('div');
           txt.className = 'm-text';

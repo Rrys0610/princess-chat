@@ -195,7 +195,7 @@
     .splash-subtitle {
       font-size: clamp(0.88rem, 2.6vw, 1.04rem);
       color: rgba(224, 242, 254, 0.9);
-      max-width: 420px;
+      max-width: 440px;
       line-height: 1.55;
       font-weight: 300;
       margin-bottom: 30px;
@@ -236,7 +236,7 @@
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: 7px;
-      max-width: calc(100vw - 24px);
+      max-width: calc(100vw - 64px);
     }
 
     /* 6. BẢNG ĐIỀU KHIỂN NHẠC CHILL */
@@ -445,7 +445,7 @@
       gap: 8px;
     }
 
-   #wishInput {
+    #wishInput {
       flex: 1;
       min-width: 0;
       background: transparent;
@@ -457,6 +457,7 @@
       user-select: text;
       -webkit-user-select: text;
     }
+
     #wishInput::placeholder {
       color: rgba(207, 250, 254, 0.62);
     }
@@ -549,7 +550,7 @@
         display: none;
       }
       #wishInput {
-        font-size: 13.5px;
+        font-size: 16px;
         padding: 7px 10px;
       }
       .send-btn {
@@ -591,7 +592,7 @@
     </div>
 
     <h1 class="splash-title">Cùng ngắm nhìn cực quang nhé</h1>
-    <p class="splash-subtitle">Đeo tai nghe để nghe tiếng suối, gió thảo nguyên và nhạc chill</p>
+    <p class="splash-subtitle">Đeo tai nghe để nghe tiếng suối, gió đêm, vườn hoa hồng đa sắc &amp; cánh bồ công anh bay trong gió</p>
 
     <button id="enterRoomBtn" type="button" class="enter-btn">
       <span>✨</span>
@@ -604,7 +605,7 @@
   <div id="auroraBgLayer" aria-hidden="true">
     <img
       id="auroraPhoto"
-      src="https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=2400&q=85"
+      src="https://images.unsplash.com/photo-1507272931001-fc06c17e4f43?auto=format&fit=crop&w=2400&q=85"
       alt="Cực quang 4K"
       onload="this.classList.add('loaded')"
       onerror="this.style.display='none'"
@@ -614,12 +615,17 @@
 
   <!-- CANVAS CHÍNH -->
   <canvas id="sceneCanvas"></canvas>
-<a href="/home" title="Về Trang chủ" style="position:fixed;top:12px;left:12px;z-index:25;width:40px;height:40px;border-radius:50%;background:rgba(6,18,34,0.58);border:1px solid rgba(103,232,249,0.28);color:#ecfeff;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:17px;backdrop-filter:blur(12px);">🏠</a>
+  <a href="/home" title="Về Trang chủ" style="position:fixed;top:12px;left:12px;z-index:25;width:40px;height:40px;border-radius:50%;background:rgba(6,18,34,0.58);border:1px solid rgba(103,232,249,0.28);color:#ecfeff;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:17px;backdrop-filter:blur(12px);">🏠</a>
+
   <!-- THANH CÔNG CỤ GÓC TRÊN PHẢI -->
   <div id="topToolbar">
     <button id="meteorBtn" type="button" class="glass-btn" title="Gọi thêm mưa sao băng bay ngang">
       <span>🌠</span>
       <span class="hide-xs">Sao băng</span>
+    </button>
+    <button id="dandelionBtn" type="button" class="glass-btn" title="Thả thêm cánh hoa bồ công anh bay trong gió">
+      <span>🌼</span>
+      <span class="hide-xs">Bồ công anh</span>
     </button>
     <button id="fireflyBtn" type="button" class="glass-btn" title="Thả thêm đàn đom đóm bay lượn">
       <span>✨</span>
@@ -659,13 +665,13 @@
       <button type="button" data-mode="sunset" class="mode-btn">🌅 Hoàng Hôn Thảo Nguyên</button>
       <button type="button" data-mode="calm" class="mode-btn">🌤️ Bình Yên Đồng Cỏ</button>
       <button type="button" data-mode="box" class="mode-btn">🎼 Hộp Nhạc Chiều Tà</button>
-      <button type="button" data-mode="nature" class="mode-btn">💧 Tắt nhạc (Chỉ suối & gió)</button>
+      <button type="button" data-mode="nature" class="mode-btn">💧 Tắt nhạc (Chỉ suối &amp; gió)</button>
     </div>
 
     <div class="slider-group">
       <div>
         <div class="slider-row-label">
-          <span>🌊 Suối & Gió đêm</span>
+          <span>🌊 Suối &amp; Gió đêm</span>
           <span id="natureVolVal">65%</span>
         </div>
         <input id="natureVolSlider" type="range" min="0" max="100" value="65" class="chill-slider" />
@@ -721,14 +727,14 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-<script>
-  (function () {
-    'use strict';
-    const token = localStorage.getItem('wap_token') || sessionStorage.getItem('wap_token');
-    if (!token) { window.location.href = '/'; return; }
-    fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } })
-      .then(r => { if (!r.ok) window.location.href = '/'; })
-      .catch(() => {});
+  <script>
+    (function () {
+      'use strict';
+      const token = localStorage.getItem('wap_token') || sessionStorage.getItem('wap_token');
+      if (!token) { window.location.href = '/'; return; }
+      fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } })
+        .then(r => { if (!r.ok) window.location.href = '/'; })
+        .catch(() => {});
 
       // =====================================================================
       // 1. THAM CHIẾU DOM & KHỞI TẠO CANVAS
@@ -743,6 +749,7 @@
       const splashOverlay = document.getElementById('splashOverlay');
       const enterRoomBtn = document.getElementById('enterRoomBtn');
       const meteorBtn = document.getElementById('meteorBtn');
+      const dandelionBtn = document.getElementById('dandelionBtn');
       const fireflyBtn = document.getElementById('fireflyBtn');
       const lanternBtn = document.getElementById('lanternBtn');
       const fireworkBtn = document.getElementById('fireworkBtn');
@@ -777,7 +784,8 @@
       let fireflies = [];
       let lanterns = [];
       let wishLanterns = [];
-      let animals = [];
+      let gardenFlora = [];
+      let dandelionSeeds = [];
       let swayingGrassClusters = [];
       let swayingFlowers = [];
       let foregroundReeds = [];
@@ -786,10 +794,16 @@
       let fireworkParticles = [];
       let skyFlashes = [];
       let fireworkClickCycle = 0;
-      let waterRipples = [];
       let sparkles = [];
 
       const AURORA_PRESETS = [
+        {
+          name: 'Cực Quang Vườn Hồng & Bồ Công Anh 4K',
+          url: 'https://images.unsplash.com/photo-1507272931001-fc06c17e4f43?auto=format&fit=crop&w=2400&q=85',
+          waveColors: ['rgba(52, 211, 153, 0.34)', 'rgba(244, 114, 182, 0.24)', 'rgba(103, 232, 249, 0.26)'],
+          rimColor: 'rgba(167, 243, 208, 0.52)',
+          waterTint: 'rgba(45, 212, 191, 0.20)'
+        },
         {
           name: 'Cực Quang Xanh Tím 4K',
           url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=2400&q=85',
@@ -1043,7 +1057,7 @@
         }
       }
 
-      // Khởi tạo bầu trời sao, đom đóm, đàn cừu & dê, thảm cỏ hoa đung đưa & cỏ lau tiền cảnh
+      // Khởi tạo bầu trời sao, đom đóm, vườn hoa hồng đa sắc & bồ công anh, thảm cỏ hoa đung đưa & cỏ lau tiền cảnh
       function initWorldEntities() {
         stars = [];
         const starCount = Math.min(230, Math.floor((W * H) / 6200));
@@ -1080,50 +1094,97 @@
           });
         }
 
-        animals = [];
-        const herdSpecs = [
-          { type: 'sheep', tY: 0.14, side: -1, offset: 8,  state: 'drink' },
-          { type: 'goat',  tY: 0.20, side:  1, offset: 10, state: 'walk' },
-          { type: 'sheep', tY: 0.28, side: -1, offset: 22, state: 'walk' },
-          { type: 'sheep', tY: 0.34, side:  1, offset: 9,  state: 'drink' },
-          { type: 'goat',  tY: 0.42, side: -1, offset: 12, state: 'graze' },
-          { type: 'sheep', tY: 0.50, side:  1, offset: 28, state: 'walk' },
-          { type: 'goat',  tY: 0.58, side: -1, offset: 14, state: 'drink' },
-          { type: 'sheep', tY: 0.65, side:  1, offset: 12, state: 'walk' },
-          { type: 'goat',  tY: 0.72, side: -1, offset: 30, state: 'graze' },
-          { type: 'sheep', tY: 0.79, side: -1, offset: 15, state: 'drink' },
-          { type: 'goat',  tY: 0.84, side:  1, offset: 20, state: 'walk' }
+        // Bảng màu hoa hồng đa sắc dưới ánh cực quang đêm
+        const ROSE_PALETTES = [
+          { name: 'crimson', outer: '#9f1239', mid: '#e11d48', inner: '#fda4af', core: '#ffe4e6', glow: 'rgba(244, 63, 94, 0.34)' },    // Hồng đỏ nhung
+          { name: 'blue',    outer: '#0369a1', mid: '#06b6d4', inner: '#67e8f9', core: '#ecfeff', glow: 'rgba(34, 211, 238, 0.38)' },    // Hồng xanh băng ngọc
+          { name: 'yellow',  outer: '#b45309', mid: '#f59e0b', inner: '#fde047', core: '#fefce8', glow: 'rgba(250, 204, 21, 0.34)' },    // Hồng vàng ánh trăng
+          { name: 'purple',  outer: '#581c87', mid: '#9333ea', inner: '#d8b4fe', core: '#faf5ff', glow: 'rgba(192, 132, 252, 0.36)' },   // Hồng tím oải hương
+          { name: 'pink',    outer: '#be185d', mid: '#ec4899', inner: '#f9a8d4', core: '#fdf2f8', glow: 'rgba(244, 114, 182, 0.34)' },   // Hồng phấn dịu dàng
+          { name: 'emerald', outer: '#065f46', mid: '#10b981', inner: '#6ee7b7', core: '#ecfdf5', glow: 'rgba(52, 211, 153, 0.36)' }     // Hồng xanh ngọc lục bảo
         ];
 
-        herdSpecs.forEach((spec, idx) => {
-          const y = lerp(H * 0.65, H * 0.90, spec.tY);
+        gardenFlora = [];
+        const totalPlants = W < 600 ? 44 : 78;
+        for (let idx = 0; idx < totalPlants; idx++) {
+          const depth = Math.pow(rand(0.08, 0.96), 1.06);
+          const y = lerp(H * 0.652, H * 0.945, depth);
           const sm = getStreamMetrics(y);
-          const scale = (0.44 + spec.tY * 0.64) * (W < 600 ? 0.84 : 1.0);
-          const x = sm.centerX + spec.side * (sm.halfWidth + spec.offset * scale + 6);
-          const animal = {
-            type: spec.type,
-            x,
-            y,
-            side: spec.side,
-            facing: -spec.side,
-            scale,
-            phase: idx * 1.15 + rand(0, 1.5),
-            state: spec.state,
-            stateTimer: rand(2.5, 6.5),
-            targetX: x,
-            targetY: y,
-            walkPhase: rand(0, Math.PI * 2),
-            speed: spec.type === 'goat' ? rand(13, 19) : rand(9, 14),
-            headDip: spec.state === 'drink' ? 0.7 : 0,
-            drinkCycleSpeed: rand(0.35, 0.58),
-            rippleCooldown: rand(0.5, 2.5)
-          };
-          if (animal.state === 'walk') {
-            pickAnimalWalkTarget(animal);
+          const side = idx % 2 === 0 ? -1 : 1;
+          const nearBank = Math.random() < 0.48;
+          const maxSpan = W * 0.46;
+          const rawX = nearBank
+            ? sm.centerX + side * (sm.halfWidth + rand(10, 42) * (0.4 + depth))
+            : sm.centerX + side * (sm.halfWidth + rand(24, maxSpan));
+          const x = Math.max(18, Math.min(W - 18, rawX));
+          if (Math.abs(x - sm.centerX) < sm.halfWidth + 7 * depth) continue;
+
+          const isDandelion = idx % 3 === 1;
+          const scale = (0.45 + depth * 0.85) * (W < 600 ? 0.85 : 1.04);
+
+          if (isDandelion) {
+            gardenFlora.push({
+              kind: 'dandelion',
+              x,
+              y,
+              depth,
+              scale,
+              stemH: rand(34, 58) * scale,
+              lean: side * rand(3, 13) * scale,
+              puffRadius: rand(8.5, 13.5) * scale,
+              completeness: rand(0.62, 1.0),
+              phase: x * 0.015 + y * 0.02 + rand(0, 2),
+              swayAmp: rand(4.5, 11.5) * scale,
+              shedTimer: rand(0.6, 3.8)
+            });
+          } else {
+            const pal = ROSE_PALETTES[(idx + Math.floor(rand(0, 3))) % ROSE_PALETTES.length];
+            const buds = [];
+            if (Math.random() < 0.62) {
+              buds.push({
+                dx: (Math.random() < 0.5 ? -1 : 1) * rand(8, 15) * scale,
+                dy: rand(-14, -24) * scale,
+                size: rand(3.5, 5.5) * scale
+              });
+            }
+            gardenFlora.push({
+              kind: 'rose',
+              x,
+              y,
+              depth,
+              scale,
+              palette: pal,
+              stemH: rand(26, 48) * scale,
+              lean: side * rand(2, 11) * scale,
+              bloomRadius: rand(7.5, 12.8) * scale,
+              phase: x * 0.016 + y * 0.018 + rand(0, 2),
+              swayAmp: rand(3.2, 8.5) * scale,
+              buds
+            });
           }
-          animals.push(animal);
-        });
-        animals.sort((a, b) => a.y - b.y);
+        }
+        gardenFlora.sort((a, b) => a.y - b.y);
+
+        // Khởi tạo các cánh hoa bồ công anh đang bay lơ lửng sẵn trong gió đêm
+        dandelionSeeds = [];
+        const initSeedCount = W < 600 ? 22 : 38;
+        for (let s = 0; s < initSeedCount; s++) {
+          dandelionSeeds.push({
+            x: rand(-20, W + 20),
+            y: rand(H * 0.36, H * 0.94),
+            vx: rand(12, 34),
+            vy: rand(-14, 6),
+            scale: rand(0.65, 1.35) * (W < 600 ? 0.86 : 1.0),
+            rot: rand(-0.4, 0.4),
+            rotSpeed: rand(-0.9, 0.9),
+            phase: rand(0, Math.PI * 2),
+            wobbleFreq: rand(1.4, 2.8),
+            alpha: rand(0.55, 0.95),
+            age: rand(0, 8),
+            maxAge: rand(16, 26),
+            persistent: true
+          });
+        }
 
         swayingGrassClusters = [];
         const clusterCount = W < 600 ? 75 : 145;
@@ -1314,30 +1375,6 @@
           launched: false,
           trail: []
         });
-      }
-
-      function triggerFireworksShow() {
-        const isMultiShot = fireworkClickCycle % 2 === 1;
-        const shapeMode = fireworkClickCycle % 3;
-        fireworkClickCycle++;
-
-        if (!isMultiShot) {
-          const shape = shapeMode === 0 ? 'heart' : 'flower';
-          const palIdx = shape === 'heart' ? 0 : Math.floor(rand(1, FIREWORK_PALETTES.length));
-          launchSingleFirework(rand(0.32, 0.68), rand(0.16, 0.27), shape, palIdx, 0);
-          return shape === 'heart'
-            ? '💖 Đã bắn 1 tia pháo hoa trái tim rực sáng bầu trời!'
-            : '🌸 Đã bắn 1 tia pháo hoa cánh hoa nở rộ phía chân trời!';
-        } else {
-          const count = W < 600 ? 3 : 4;
-          const basePal = Math.floor(rand(0, FIREWORK_PALETTES.length));
-          for (let i = 0; i < count; i++) {
-            const u = count === 1 ? 0.5 : lerp(0.24, 0.76, i / (count - 1));
-            const shape = i % 2 === 0 ? 'heart' : 'flower';
-            launchSingleFirework(u, rand(0.14, 0.29), shape, basePal + i, i * 0.22);
-          }
-          return '🎆 Đã bắn chùm pháo hoa trái tim & cánh hoa rực sáng!';
-        }
       }
 
       function explodeFirework(rocket) {
@@ -1970,7 +2007,7 @@
         ctx.restore();
       }
 
-      function drawStreamAndReflections(t, dt) {
+      function drawStreamAndReflections(t) {
         const preset = AURORA_PRESETS[currentPresetIdx];
         const topY = H * 0.642;
         const botY = H;
@@ -2043,297 +2080,367 @@
           }
         }
 
-        for (let r = waterRipples.length - 1; r >= 0; r--) {
-          const rip = waterRipples[r];
-          rip.life += dt;
-          if (rip.life >= rip.maxLife) {
-            waterRipples.splice(r, 1);
-            continue;
-          }
-          const p = rip.life / rip.maxLife;
-          const radiusX = Math.max(2, rip.maxR * (0.2 + p * 0.95));
-          const radiusY = Math.max(0.8, radiusX * 0.28);
-          const alpha = (1 - p) * 0.45;
-
-          ctx.strokeStyle = `rgba(165, 243, 252, ${alpha})`;
-          ctx.lineWidth = 0.9;
-          ctx.beginPath();
-          ctx.ellipse(rip.x, rip.y, radiusX, radiusY, 0, 0, Math.PI * 2);
-          ctx.stroke();
+        ctx.restore();
+      }
+      // =====================================================================
+      // 6. VƯỜN HOA HỒNG ĐA SẮC & BỒ CÔNG ANH BAY TRONG GIÓ, ĐOM ĐÓM & ĐÈN TRỜI
+      // =====================================================================
+      function spawnDandelionSeed(x, y, scale, gentle = true) {
+        if (dandelionSeeds.length > 95) {
+          const idx = dandelionSeeds.findIndex(s => !s.persistent);
+          if (idx !== -1) dandelionSeeds.splice(idx, 1);
+          else dandelionSeeds.shift();
         }
+        dandelionSeeds.push({
+          x,
+          y,
+          vx: gentle ? rand(14, 34) : rand(24, 58),
+          vy: gentle ? rand(-16, -4) : rand(-34, -12),
+          scale: scale * rand(0.85, 1.25),
+          rot: rand(-0.35, 0.35),
+          rotSpeed: rand(-0.9, 0.9),
+          phase: rand(0, Math.PI * 2),
+          wobbleFreq: rand(1.4, 2.7),
+          alpha: 0.95,
+          age: 0,
+          maxAge: rand(13, 21),
+          persistent: false
+        });
+      }
+
+      function spawnDandelionBreeze() {
+        const count = W < 600 ? 18 : 30;
+        for (let i = 0; i < count; i++) {
+          const fromPlant = gardenFlora.filter(p => p.kind === 'dandelion');
+          if (fromPlant.length > 0 && Math.random() < 0.65) {
+            const p = fromPlant[Math.floor(Math.random() * fromPlant.length)];
+            spawnDandelionSeed(p.x + rand(-6, 6), p.y - p.stemH, p.scale, false);
+          } else {
+            spawnDandelionSeed(rand(W * 0.05, W * 0.85), rand(H * 0.58, H * 0.92), rand(0.8, 1.25), false);
+          }
+        }
+      }
+
+      function drawRoseBloom(x, y, r, pal, t, phase) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Quầng sáng dịu nhẹ phản chiếu ánh cực quang quanh bông hồng
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const shimmer = 0.78 + 0.22 * Math.sin(t * 2.1 + phase);
+        const halo = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r * 2.3);
+        halo.addColorStop(0, pal.glow.replace(/[\d.]+\)$/, `${0.52 * shimmer})`));
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Đài lá xanh ôm dưới nụ hoa hồng
+        ctx.fillStyle = '#0f3d32';
+        for (let s = 0; s < 5; s++) {
+          ctx.save();
+          ctx.rotate((s * Math.PI * 2) / 5 + 0.3);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-r * 0.22, -r * 0.95);
+          ctx.lineTo(0, -r * 1.22);
+          ctx.lineTo(r * 0.22, -r * 0.95);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Vòng cánh ngoài mềm mại
+        for (let p = 0; p < 6; p++) {
+          ctx.save();
+          ctx.rotate((p * Math.PI * 2) / 6 + 0.15);
+          const pGrad = ctx.createRadialGradient(0, -r * 0.2, r * 0.1, 0, -r * 0.55, r * 0.85);
+          pGrad.addColorStop(0, pal.mid);
+          pGrad.addColorStop(0.75, pal.outer);
+          pGrad.addColorStop(1, 'rgba(10, 15, 25, 0.65)');
+          ctx.fillStyle = pGrad;
+          ctx.beginPath();
+          ctx.ellipse(0, -r * 0.52, r * 0.56, r * 0.44, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = pal.inner;
+          ctx.globalAlpha = 0.35;
+          ctx.lineWidth = Math.max(0.5, r * 0.06);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Vòng cánh giữa xếp lớp xoắn ốc
+        for (let p = 0; p < 5; p++) {
+          ctx.save();
+          ctx.rotate((p * Math.PI * 2) / 5 + 0.65);
+          const mGrad = ctx.createLinearGradient(0, 0, 0, -r * 0.72);
+          mGrad.addColorStop(0, pal.outer);
+          mGrad.addColorStop(0.6, pal.mid);
+          mGrad.addColorStop(1, pal.inner);
+          ctx.fillStyle = mGrad;
+          ctx.beginPath();
+          ctx.ellipse(0, -r * 0.34, r * 0.42, r * 0.32, 0.18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Tâm nụ xoáy sáng ở giữa bông hồng
+        const coreGrad = ctx.createRadialGradient(-r * 0.08, -r * 0.08, 0.4, 0, 0, r * 0.34);
+        coreGrad.addColorStop(0, pal.core);
+        coreGrad.addColorStop(0.65, pal.inner);
+        coreGrad.addColorStop(1, pal.mid);
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2);
+        ctx.fill();
 
         ctx.restore();
       }
 
-      // =====================================================================
-      // 6. ĐÀN CỪU & DÊ ĐI LẠI TỰ NHIÊN, ĐOM ĐÓM & ĐÈN TRỜI
-      // =====================================================================
-      function pickAnimalWalkTarget(a) {
-        const minY = H * 0.645;
-        const maxY = H * 0.905;
-        const nextY = Math.max(minY, Math.min(maxY, a.y + rand(-H * 0.065, H * 0.065)));
-        const sm = getStreamMetrics(nextY);
-        const tY = (nextY - H * 0.65) / (H * 0.25);
-        const sc = (0.44 + Math.max(0, Math.min(1, tY)) * 0.64) * (W < 600 ? 0.84 : 1.0);
+      function drawDandelionHead(x, y, r, completeness, t, phase) {
+        ctx.save();
+        ctx.translate(x, y);
 
-        const goDrink = Math.random() < 0.45;
-        const maxMeadowSpan = W < 600 ? W * 0.30 : Math.min(W * 0.24, 240);
-        const offsetFromBank = goDrink ? rand(7, 15) * sc : rand(22, maxMeadowSpan);
-        const rawX = sm.centerX + a.side * (sm.halfWidth + offsetFromBank + 6);
-        const clampedX = Math.max(24, Math.min(W - 24, rawX));
+        // Hào quang trắng bạc mơ màng quanh quả cầu bồ công anh
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const pulse = 0.82 + 0.18 * Math.sin(t * 1.8 + phase);
+        const aura = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.75);
+        aura.addColorStop(0, `rgba(240, 253, 250, ${0.42 * pulse})`);
+        aura.addColorStop(0.55, `rgba(167, 243, 208, ${0.16 * pulse})`);
+        aura.addColorStop(1, 'rgba(167, 243, 208, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.75, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
 
-        a.targetX = clampedX;
-        a.targetY = nextY;
-        a.wantDrinkOnArrive = goDrink;
-      }
+        // Các tia hạt tơ mảnh tỏa tròn tạo thành cầu bông bồ công anh
+        const spokes = 26;
+        for (let s = 0; s < spokes; s++) {
+          const frac = s / spokes;
+          if (frac > completeness && s % 2 === 0) continue;
+          const ang = frac * Math.PI * 2 + Math.sin(t * 0.9 + phase + s) * 0.025;
+          const len = r * (0.86 + 0.16 * Math.sin(s * 2.7));
+          const tx = Math.cos(ang) * len;
+          const ty = Math.sin(ang) * len;
 
-      function drawAnimals(t, dt) {
-        const preset = AURORA_PRESETS[currentPresetIdx];
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.46)';
+          ctx.lineWidth = Math.max(0.45, r * 0.045);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
 
-        for (let i = 0; i < animals.length; i++) {
-          const a = animals[i];
-          a.stateTimer -= dt;
-
-          if (a.state === 'walk') {
-            const dx = a.targetX - a.x;
-            const dy = a.targetY - a.y;
-            const dist = Math.hypot(dx, dy);
-            const moveStep = a.speed * (0.6 + a.scale * 0.5) * dt;
-
-            if (dist <= moveStep + 1.5 || a.stateTimer <= 0) {
-              const sm = getStreamMetrics(a.y);
-              const distBank = Math.abs(a.x - sm.centerX) - sm.halfWidth;
-              if (a.wantDrinkOnArrive && distBank < 26 * a.scale + 10) {
-                a.state = 'drink';
-                a.facing = -a.side;
-                a.stateTimer = rand(4.5, 8.5);
-              } else if (Math.random() < 0.62) {
-                a.state = 'graze';
-                a.stateTimer = rand(3.5, 7.0);
-              } else {
-                a.state = 'idle';
-                a.stateTimer = rand(2.2, 4.8);
-              }
-            } else {
-              const nx = a.x + (dx / dist) * moveStep;
-              const ny = a.y + (dy / dist) * moveStep;
-
-              const sm = getStreamMetrics(ny);
-              const minBankX = sm.centerX + a.side * (sm.halfWidth + 8);
-              a.x = a.side < 0 ? Math.min(nx, minBankX) : Math.max(nx, minBankX);
-              a.y = ny;
-
-              if (Math.abs(dx) > 2) {
-                a.facing = dx > 0 ? 1 : -1;
-              }
-              a.walkPhase += dt * (a.type === 'goat' ? 6.4 : 5.2);
-            }
-          } else if (a.stateTimer <= 0) {
-            const r = Math.random();
-            if (r < 0.68) {
-              a.state = 'walk';
-              pickAnimalWalkTarget(a);
-              a.stateTimer = rand(5.5, 11.0);
-            } else if (r < 0.86) {
-              a.state = 'graze';
-              a.stateTimer = rand(3.0, 6.2);
-            } else {
-              a.state = 'idle';
-              a.stateTimer = rand(2.5, 5.0);
-            }
+          // Chùm lông tơ nhỏ ở đầu mỗi hạt bồ công anh
+          const tuftR = Math.max(1.1, r * 0.17);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+          ctx.lineWidth = Math.max(0.4, r * 0.038);
+          for (let f = -1; f <= 1; f++) {
+            const fa = ang + f * 0.42;
+            ctx.beginPath();
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(tx + Math.cos(fa) * tuftR, ty + Math.sin(fa) * tuftR);
+            ctx.stroke();
           }
-
-          const tY = Math.max(0, Math.min(1, (a.y - H * 0.65) / (H * 0.25)));
-          a.scale = (0.44 + tY * 0.64) * (W < 600 ? 0.84 : 1.0);
-
-          let targetDip = 0;
-          if (a.state === 'drink') {
-            const wave = Math.sin(t * a.drinkCycleSpeed + a.phase);
-            targetDip = Math.max(0.15, wave * 0.55 + 0.58);
-            if (targetDip > 0.72) {
-              a.rippleCooldown -= dt;
-              if (a.rippleCooldown <= 0) {
-                const sm = getStreamMetrics(a.y + 2 * a.scale);
-                waterRipples.push({
-                  x: lerp(a.x + a.facing * 15 * a.scale, sm.centerX, 0.36),
-                  y: a.y + 2 * a.scale,
-                  maxR: 12 * a.scale,
-                  life: 0,
-                  maxLife: 1.8
-                });
-                a.rippleCooldown = rand(1.6, 3.2);
-              }
-            }
-          } else if (a.state === 'graze') {
-            targetDip = 0.78 + Math.sin(t * 2.8 + a.phase) * 0.14;
-          } else if (a.state === 'walk') {
-            targetDip = 0.12 + Math.sin(a.walkPhase) * 0.08;
-          } else {
-            targetDip = 0.06 * Math.sin(t * 0.8 + a.phase);
-          }
-          a.headDip = lerp(a.headDip, targetDip, Math.min(1, dt * 4.2));
         }
 
-        animals.sort((a, b) => a.y - b.y);
+        // Nhụy đài hạt nâu nhạt ở tâm
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(1.4, r * 0.18), 0, Math.PI * 2);
+        ctx.fill();
 
-        for (let i = 0; i < animals.length; i++) {
-          const a = animals[i];
-          const dir = a.facing;
-          const sc = a.scale;
-          const isWalking = a.state === 'walk';
+        ctx.restore();
+      }
 
-          const stride = isWalking ? Math.sin(a.walkPhase) : 0;
-          const liftA = isWalking ? Math.max(0, Math.cos(a.walkPhase)) * 2.2 : 0;
-          const liftB = isWalking ? Math.max(0, -Math.cos(a.walkPhase)) * 2.2 : 0;
-          const bodyBob = isWalking
-            ? -Math.abs(Math.sin(a.walkPhase)) * 1.15
-            : Math.sin(t * 1.8 + a.phase) * 0.25;
+      function drawRoseAndDandelionGarden(t, dt) {
+        const windForce = 0.75 + 0.35 * Math.sin(t * 0.65);
+
+        for (let i = 0; i < gardenFlora.length; i++) {
+          const p = gardenFlora[i];
+          const sway =
+            (Math.sin(t * 1.25 + p.phase) * 0.68 + Math.cos(t * 2.15 + p.phase * 1.3) * 0.32) *
+            p.swayAmp *
+            windForce;
+
+          const topX = p.x + p.lean + sway;
+          const topY = p.y - p.stemH + Math.abs(sway) * 0.14;
+          const ctrlX = p.x + (p.lean + sway) * 0.45;
+          const ctrlY = p.y - p.stemH * 0.54;
+
+          // Thả hạt bồ công anh bay vào gió theo chu kỳ êm dịu
+          if (p.kind === 'dandelion') {
+            p.shedTimer -= dt;
+            if (p.shedTimer <= 0) {
+              spawnDandelionSeed(topX, topY, p.scale, true);
+              p.shedTimer = rand(3.2, 7.5);
+            }
+          }
 
           ctx.save();
-          ctx.translate(a.x, a.y);
-          ctx.scale(dir * sc, sc);
-
-          ctx.fillStyle = 'rgba(1, 7, 10, 0.56)';
+          // Bóng đổ mềm trên thảm cỏ
+          ctx.fillStyle = 'rgba(1, 8, 11, 0.46)';
           ctx.beginPath();
-          ctx.ellipse(0, 1.5, 16, 4.2, 0, 0, Math.PI * 2);
+          ctx.ellipse(p.x, p.y + 1, 7 * p.scale, 2.2 * p.scale, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          if (a.type === 'sheep') {
-            ctx.strokeStyle = '#0c1419';
-            ctx.lineWidth = 2.3;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(-4, -8 + bodyBob);
-            ctx.lineTo(-4.5 - stride * 3.4, 1.4 - liftB);
-            ctx.moveTo(9, -8 + bodyBob);
-            ctx.lineTo(9.5 + stride * 3.4, 1.2 - liftA);
-            ctx.stroke();
+          // Cành cây uốn cong mềm mại
+          const stemGrad = ctx.createLinearGradient(p.x, p.y, topX, topY);
+          stemGrad.addColorStop(0, '#041715');
+          stemGrad.addColorStop(0.55, '#0e4438');
+          stemGrad.addColorStop(1, '#1d6b57');
+          ctx.strokeStyle = stemGrad;
+          ctx.lineWidth = Math.max(0.9, (p.kind === 'rose' ? 1.75 : 1.35) * p.scale);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.quadraticCurveTo(ctrlX, ctrlY, topX, topY);
+          ctx.stroke();
 
-            ctx.strokeStyle = '#16232b';
-            ctx.lineWidth = 2.4;
-            ctx.beginPath();
-            ctx.moveTo(-9, -8 + bodyBob);
-            ctx.lineTo(-9.5 + stride * 3.4, 1.2 - liftA);
-            ctx.moveTo(5, -8 + bodyBob);
-            ctx.lineTo(5.5 - stride * 3.4, 1.5 - liftB);
-            ctx.stroke();
+          if (p.kind === 'rose') {
+            // Lá hoa hồng hình răng cưa mềm hai bên cành
+            [-1, 1].forEach((side, idx) => {
+              const u = idx === 0 ? 0.42 : 0.64;
+              const lx = lerp(p.x, topX, u);
+              const ly = lerp(p.y, topY, u);
+              const lLen = 10.5 * p.scale;
+              ctx.fillStyle = idx === 0 ? '#0b3b30' : '#135243';
+              ctx.beginPath();
+              ctx.moveTo(lx, ly);
+              ctx.quadraticCurveTo(lx + side * lLen * 0.65, ly - lLen * 0.55, lx + side * lLen, ly - lLen * 0.12);
+              ctx.quadraticCurveTo(lx + side * lLen * 0.5, ly + lLen * 0.22, lx, ly);
+              ctx.fill();
+            });
 
-            const woolGrad = ctx.createLinearGradient(0, -23 + bodyBob, 0, -6 + bodyBob);
-            woolGrad.addColorStop(0, '#5a737d');
-            woolGrad.addColorStop(0.45, '#334852');
-            woolGrad.addColorStop(1, '#18262e');
-            ctx.fillStyle = woolGrad;
+            // Nụ hồng phụ bên cạnh (nếu có)
+            for (let b = 0; b < p.buds.length; b++) {
+              const bd = p.buds[b];
+              const bx = lerp(p.x, topX, 0.58) + bd.dx + sway * 0.35;
+              const by = lerp(p.y, topY, 0.58) + bd.dy;
+              ctx.strokeStyle = '#145343';
+              ctx.lineWidth = Math.max(0.7, 1.1 * p.scale);
+              ctx.beginPath();
+              ctx.moveTo(lerp(p.x, topX, 0.58), lerp(p.y, topY, 0.58));
+              ctx.quadraticCurveTo(bx - bd.dx * 0.3, by + 5 * p.scale, bx, by);
+              ctx.stroke();
+              drawRoseBloom(bx, by, bd.size, p.palette, t, p.phase + 1.2);
+            }
 
-            ctx.beginPath();
-            ctx.arc(-8, -13 + bodyBob, 6.2, 0, Math.PI * 2);
-            ctx.arc(-2, -16 + bodyBob, 7.2, 0, Math.PI * 2);
-            ctx.arc(5, -15 + bodyBob, 6.8, 0, Math.PI * 2);
-            ctx.arc(10, -12 + bodyBob, 5.4, 0, Math.PI * 2);
-            ctx.arc(1, -11 + bodyBob, 6.8, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = preset.rimColor;
-            ctx.lineWidth = 1.1;
-            ctx.beginPath();
-            ctx.arc(-2, -16 + bodyBob, 7.2, Math.PI * 1.12, Math.PI * 1.85);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(5, -15 + bodyBob, 6.8, Math.PI * 1.18, Math.PI * 1.82);
-            ctx.stroke();
-
-            ctx.save();
-            ctx.translate(12, -13 + bodyBob);
-            ctx.rotate(a.headDip * 0.78);
-            ctx.fillStyle = '#18242b';
-            ctx.beginPath();
-            ctx.ellipse(4.5, 1.5, 5.4, 3.6, 0.25, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#47616b';
-            ctx.beginPath();
-            ctx.arc(2, -1.2, 2.8, 0, Math.PI * 2);
-            ctx.fill();
-            const earWiggle = Math.sin(t * 2.6 + a.phase) * 0.14;
-            ctx.save();
-            ctx.translate(1.5, -0.5);
-            ctx.rotate(-0.4 + earWiggle);
-            ctx.fillStyle = '#141f26';
-            ctx.beginPath();
-            ctx.ellipse(-2.5, 0, 3.0, 1.3, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-            ctx.restore();
+            // Bông hoa hồng nở rộ rực rỡ
+            drawRoseBloom(topX, topY, p.bloomRadius, p.palette, t, p.phase);
           } else {
-            ctx.strokeStyle = '#10191e';
-            ctx.lineWidth = 1.9;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(-5, -9 + bodyBob);
-            ctx.lineTo(-5.5 - stride * 4.0, 1.7 - liftB);
-            ctx.moveTo(9, -9 + bodyBob);
-            ctx.lineTo(10.0 + stride * 4.0, 1.4 - liftA);
-            ctx.stroke();
+            // Lá bồ công anh xòe sát gốc
+            [-1, 1].forEach((side) => {
+              const lLen = 12 * p.scale;
+              ctx.fillStyle = '#0c3f34';
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.quadraticCurveTo(p.x + side * lLen * 0.7, p.y - lLen * 0.42, p.x + side * lLen * 1.15, p.y - lLen * 0.15);
+              ctx.quadraticCurveTo(p.x + side * lLen * 0.5, p.y + lLen * 0.08, p.x, p.y);
+              ctx.fill();
+            });
 
-            ctx.strokeStyle = '#1c2a30';
-            ctx.lineWidth = 2.0;
-            ctx.beginPath();
-            ctx.moveTo(-9, -9 + bodyBob);
-            ctx.lineTo(-10.0 + stride * 4.0, 1.5 - liftA);
-            ctx.moveTo(6, -9 + bodyBob);
-            ctx.lineTo(6.5 - stride * 4.0, 1.8 - liftB);
-            ctx.stroke();
-
-            ctx.strokeStyle = '#3c4f57';
-            ctx.lineWidth = 2.0;
-            ctx.beginPath();
-            ctx.moveTo(-11, -13 + bodyBob);
-            ctx.lineTo(-14.5, -16.5 + bodyBob + Math.sin(t * 4 + a.phase) * 0.8);
-            ctx.stroke();
-
-            const goatGrad = ctx.createLinearGradient(0, -19 + bodyBob, 0, -7 + bodyBob);
-            goatGrad.addColorStop(0, '#55656b');
-            goatGrad.addColorStop(0.5, '#334147');
-            goatGrad.addColorStop(1, '#1a2429');
-            ctx.fillStyle = goatGrad;
-            ctx.beginPath();
-            ctx.ellipse(0, -12.5 + bodyBob, 11.5, 5.6, -0.05, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = preset.rimColor;
-            ctx.lineWidth = 1.0;
-            ctx.beginPath();
-            ctx.ellipse(0, -12.5 + bodyBob, 11.5, 5.6, -0.05, Math.PI * 1.18, Math.PI * 1.85);
-            ctx.stroke();
-
-            ctx.save();
-            ctx.translate(9, -13.5 + bodyBob);
-            ctx.rotate(a.headDip * 0.82);
-            ctx.strokeStyle = '#38484f';
-            ctx.lineWidth = 4.4;
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(5, -5.5);
-            ctx.stroke();
-            ctx.fillStyle = '#3d4d54';
-            ctx.beginPath();
-            ctx.ellipse(8.2, -5.0, 4.8, 2.7, 0.35, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#4e6068';
-            ctx.lineWidth = 1.1;
-            ctx.beginPath();
-            ctx.moveTo(9.5, -2.5);
-            ctx.lineTo(8.5, 0.8);
-            ctx.stroke();
-            ctx.strokeStyle = '#7c949e';
-            ctx.lineWidth = 1.3;
-            ctx.beginPath();
-            ctx.moveTo(5.5, -7.2);
-            ctx.quadraticCurveTo(2.5, -13.5, -2.5, -12.0);
-            ctx.stroke();
-            ctx.restore();
+            // Quả cầu hoa bồ công anh trắng mịn
+            drawDandelionHead(topX, topY, p.puffRadius, p.completeness, t, p.phase);
           }
 
           ctx.restore();
         }
+      }
+
+      function updateAndDrawDandelionSeeds(t, dt) {
+        if (dandelionSeeds.length === 0) return;
+
+        ctx.save();
+        for (let i = dandelionSeeds.length - 1; i >= 0; i--) {
+          const s = dandelionSeeds[i];
+          s.age += dt;
+
+          const breezeX = Math.sin(t * 0.75 + s.phase) * 9 + Math.cos(t * 1.45 + s.phase * 0.7) * 4;
+          const floatY = Math.sin(t * s.wobbleFreq + s.phase) * 7.5 - 2.5;
+          s.x += (s.vx + breezeX) * dt;
+          s.y += (s.vy + floatY) * dt;
+          s.vy = lerp(s.vy, -3.5, dt * 0.5);
+          s.rot = Math.sin(t * 1.6 + s.phase) * 0.38;
+
+          if (s.persistent) {
+            if (s.x > W + 30) {
+              s.x = -25;
+              s.y = rand(H * 0.42, H * 0.92);
+            }
+            if (s.y < H * 0.24) {
+              s.y = rand(H * 0.65, H * 0.92);
+              s.x = rand(0, W * 0.7);
+            }
+          } else if (s.age >= s.maxAge || s.x > W + 50 || s.y < -40) {
+            dandelionSeeds.splice(i, 1);
+            continue;
+          }
+
+          let fade = s.alpha;
+          if (!s.persistent) {
+            if (s.age < 0.8) fade *= s.age / 0.8;
+            else if (s.age > s.maxAge - 3.2) fade *= Math.max(0, (s.maxAge - s.age) / 3.2);
+          }
+
+          const sc = s.scale;
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.rot);
+          ctx.globalAlpha = fade;
+
+          // Quầng sáng dịu nhẹ quanh chiếc dù bồ công anh
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          const gGlow = ctx.createRadialGradient(0, -4 * sc, 0.5, 0, -4 * sc, 13 * sc);
+          gGlow.addColorStop(0, 'rgba(255, 255, 255, 0.42)');
+          gGlow.addColorStop(0.5, 'rgba(167, 243, 208, 0.16)');
+          gGlow.addColorStop(1, 'rgba(167, 243, 208, 0)');
+          ctx.fillStyle = gGlow;
+          ctx.beginPath();
+          ctx.arc(0, -4 * sc, 13 * sc, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Cuống mảnh & hạt nhỏ treo phía dưới
+          ctx.strokeStyle = 'rgba(240, 253, 250, 0.72)';
+          ctx.lineWidth = Math.max(0.6, 0.85 * sc);
+          ctx.beginPath();
+          ctx.moveTo(0, -4 * sc);
+          ctx.lineTo(0, 6.5 * sc);
+          ctx.stroke();
+
+          ctx.fillStyle = '#fef3c7';
+          ctx.beginPath();
+          ctx.ellipse(0, 7.5 * sc, 1.1 * sc, 2.1 * sc, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Chùm tơ dù xòe hình bán cầu phía trên
+          const filaments = 9;
+          for (let f = 0; f < filaments; f++) {
+            const u = (f / (filaments - 1)) - 0.5;
+            const ang = -Math.PI * 0.5 + u * 1.85;
+            const len = (7.2 - Math.abs(u) * 1.8) * sc;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.lineWidth = Math.max(0.45, 0.65 * sc);
+            ctx.beginPath();
+            ctx.moveTo(0, -4 * sc);
+            ctx.quadraticCurveTo(
+              Math.cos(ang) * len * 0.55,
+              -4 * sc + Math.sin(ang) * len * 0.4,
+              Math.cos(ang) * len,
+              -4 * sc + Math.sin(ang) * len
+            );
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+        ctx.restore();
       }
 
       function spawnFireflyBurst() {
@@ -2985,16 +3092,14 @@
       let musicVolume = 0.70;
       let localAudioActive = false;
 
-      // Bảng nốt & hợp âm mềm mại (dải trầm và trung ấm, không chói gắt cho ban đêm)
       const NIGHT_TRACKS = {
-        // 1. Đêm Sao Yên Bình: hợp âm Am - F - C - G với chuông đêm thưa & pad ấm áp
         nightlullaby: {
           stepDur: 0.72,
           chords: [
-            [110.00, 220.00, 261.63, 329.63], // Am
-            [87.31,  174.61, 220.00, 261.63], // F
-            [130.81, 196.00, 261.63, 329.63], // C
-            [98.00,  196.00, 246.94, 293.66]  // G
+            [110.00, 220.00, 261.63, 329.63],
+            [87.31,  174.61, 220.00, 261.63],
+            [130.81, 196.00, 261.63, 329.63],
+            [98.00,  196.00, 246.94, 293.66]
           ],
           arp: [1, 2, 3, 2, 1, 2, 3, 1],
           melody: [
@@ -3004,14 +3109,13 @@
             493.88, 0, 392.00, 0, 329.63, 0, 0, 0
           ]
         },
-        // 2. Hoàng Hôn Thảo Nguyên: hợp âm G - Em - C - D với guitar mộc rải nhẹ & sáo đêm
         sunset: {
           stepDur: 0.45,
           chords: [
-            [98.00,  196.00, 246.94, 293.66], // G
-            [82.41,  164.81, 196.00, 246.94], // Em
-            [130.81, 164.81, 196.00, 261.63], // C
-            [146.83, 185.00, 220.00, 293.66]  // D
+            [98.00,  196.00, 246.94, 293.66],
+            [82.41,  164.81, 196.00, 246.94],
+            [130.81, 164.81, 196.00, 261.63],
+            [146.83, 185.00, 220.00, 293.66]
           ],
           arp: [1, 2, 3, 2, 3, 2, 1, 2],
           melody: [
@@ -3021,14 +3125,13 @@
             440.00, 0, 392.00, 0, 369.99, 0, 0, 0
           ]
         },
-        // 3. Bình Yên Đồng Cỏ: hợp âm Am7 - Fmaj7 - Cmaj7 - G6 trải dài rất chậm & êm ái
         calm: {
           stepDur: 0.90,
           chords: [
-            [110.00, 220.00, 261.63, 329.63, 392.00], // Am7
-            [87.31,  174.61, 220.00, 261.63, 329.63], // Fmaj7
-            [130.81, 196.00, 246.94, 329.63, 392.00], // Cmaj7
-            [98.00,  196.00, 246.94, 293.66, 329.63]  // G6
+            [110.00, 220.00, 261.63, 329.63, 392.00],
+            [87.31,  174.61, 220.00, 261.63, 329.63],
+            [130.81, 196.00, 246.94, 329.63, 392.00],
+            [98.00,  196.00, 246.94, 293.66, 329.63]
           ],
           arp: [1, 2, 3, 4, 3, 2, 1, 2],
           melody: [
@@ -3038,14 +3141,13 @@
             0, 493.88, 0, 440.00, 0, 392.00, 0, 0
           ]
         },
-        // 4. Hộp Nhạc Chiều Tà: tiếng chuông hộp nhạc trong trẻo dịu nhẹ như ru ngủ
         box: {
           stepDur: 0.48,
           chords: [
-            [110.00, 220.00, 261.63, 329.63], // Am
-            [87.31,  174.61, 220.00, 261.63], // F
-            [130.81, 196.00, 261.63, 329.63], // C
-            [98.00,  196.00, 246.94, 293.66]  // G
+            [110.00, 220.00, 261.63, 329.63],
+            [87.31,  174.61, 220.00, 261.63],
+            [130.81, 196.00, 261.63, 329.63],
+            [98.00,  196.00, 246.94, 293.66]
           ],
           arp: [1, 2, 3, 2, 1, 2, 3, 2],
           melody: [
@@ -3093,7 +3195,6 @@
           const stepInBar = noteStep % 8;
           const chord = track.chords[barIdx];
 
-          // Đầu mỗi ô nhịp (8 bước): đánh nốt bass trầm ấm & lớp nền pad êm dịu
           if (stepInBar === 0) {
             triggerTone(chord[0], nextNoteTime, stepDur * 7.6, {
               type: 'sine',
@@ -3114,7 +3215,6 @@
             }
           }
 
-          // Rải hợp âm nhẹ nhàng ở từng bước
           const arpIdx = track.arp[stepInBar] % chord.length;
           const arpFreq = chord[arpIdx] * (currentMusicMode === 'box' ? 2 : 1);
           triggerTone(arpFreq, nextNoteTime, stepDur * 2.6, {
@@ -3124,7 +3224,6 @@
             lp: currentMusicMode === 'box' ? 1650 : 1150
           });
 
-          // Giai điệu chính thưa & êm dịu cho ban đêm
           const melFreq = track.melody[noteStep % track.melody.length];
           if (melFreq > 0) {
             triggerTone(melFreq, nextNoteTime, stepDur * 3.4, {
@@ -3193,7 +3292,6 @@
 
           const pinkBuf = createPinkNoiseBuffer(audioCtx);
 
-          // 1. Tiếng suối róc rách mềm mại
           const streamSrc = audioCtx.createBufferSource();
           streamSrc.buffer = pinkBuf;
           streamSrc.loop = true;
@@ -3208,7 +3306,6 @@
           streamGain.connect(natureMasterGain);
           streamSrc.start();
 
-          // 2. Tiếng gió thảo nguyên nhẹ nhàng
           const windSrc = audioCtx.createBufferSource();
           windSrc.buffer = pinkBuf;
           windSrc.loop = true;
@@ -3262,7 +3359,7 @@
       }
 
       // =====================================================================
-      // 9. SỰ KIỆN TƯƠNG TÁC NGƯỜI DÙNG & VÒNG LẶP RENDER 60FPS
+      // 9. SỰ KIỆN TƯƠNG TÁC, ĐỒNG BỘ THỜI GIAN THỰC & VÒNG LẶP RENDER 60FPS
       // =====================================================================
       enterRoomBtn.addEventListener('click', () => {
         startAudioEngine();
@@ -3273,127 +3370,144 @@
       });
 
       const auroraSocket = io({ auth: { token } });
-    auroraSocket.on('connect', () => auroraSocket.emit('join chill', 'cuc-quang'));
+      auroraSocket.on('connect', () => auroraSocket.emit('join chill', 'cuc-quang'));
 
-    function applyAuroraWave(enabled, silent = false) {
-      auroraWaveEnabled = !!enabled;
-      auroraWaveBtn.classList.toggle('active-toggle', auroraWaveEnabled);
-      auroraWaveLabel.textContent = auroraWaveEnabled ? 'Sóng cực quang: Bật' : 'Sóng cực quang: Tắt';
-      if (!silent) showToast(auroraWaveEnabled ? '〰️ Đã bật hiệu ứng sóng cực quang chuyển động' : '〰️ Đã tắt sóng cực quang');
-    }
+      function applyAuroraWave(enabled, silent = false) {
+        auroraWaveEnabled = !!enabled;
+        auroraWaveBtn.classList.toggle('active-toggle', auroraWaveEnabled);
+        auroraWaveLabel.textContent = auroraWaveEnabled ? 'Sóng cực quang: Bật' : 'Sóng cực quang: Tắt';
+        if (!silent) showToast(auroraWaveEnabled ? '〰️ Đã bật hiệu ứng sóng cực quang chuyển động' : '〰️ Đã tắt sóng cực quang');
+      }
 
-    function applyAuroraPreset(idx, silent = false) {
-      currentPresetIdx = idx % AURORA_PRESETS.length;
-      const preset = AURORA_PRESETS[currentPresetIdx];
-      auroraPhoto.classList.remove('loaded');
-      auroraPhoto.style.display = '';
-      auroraPhoto.classList.toggle('dusk-photo', !!preset.isDuskSunset);
-      auroraNightTint.classList.toggle('dusk-mode', !!preset.isDuskSunset);
-      auroraPhoto.src = preset.url;
-      if (!silent) showToast(`🌌 ${preset.name}`);
-    }
+      function applyAuroraPreset(idx, silent = false) {
+        currentPresetIdx = Math.abs(parseInt(idx, 10) || 0) % AURORA_PRESETS.length;
+        const preset = AURORA_PRESETS[currentPresetIdx];
+        auroraPhoto.classList.remove('loaded');
+        auroraPhoto.style.display = '';
+        auroraPhoto.classList.toggle('dusk-photo', !!preset.isDuskSunset);
+        auroraNightTint.classList.toggle('dusk-mode', !!preset.isDuskSunset);
+        auroraPhoto.src = preset.url;
+        if (!silent) showToast(`🌌 ${preset.name}`);
+      }
 
-    function runFireworkByCycle(cycle) {
-      const isMultiShot = cycle % 2 === 1;
-      const shapeMode = cycle % 3;
-      if (!isMultiShot) {
-        const shape = shapeMode === 0 ? 'heart' : 'flower';
-        const palIdx = shape === 'heart' ? 0 : (cycle % (FIREWORK_PALETTES.length - 1)) + 1;
-        launchSingleFirework(0.5, 0.21, shape, palIdx, 0);
-        return shape === 'heart'
-          ? '💖 Đã bắn 1 tia pháo hoa trái tim rực sáng bầu trời!'
-          : '🌸 Đã bắn 1 tia pháo hoa cánh hoa nở rộ phía chân trời!';
-      } else {
-        const count = W < 600 ? 3 : 4;
-        const basePal = cycle % FIREWORK_PALETTES.length;
-        for (let i = 0; i < count; i++) {
-          const u = count === 1 ? 0.5 : lerp(0.24, 0.76, i / (count - 1));
-          const shape = i % 2 === 0 ? 'heart' : 'flower';
-          launchSingleFirework(u, 0.17 + (i % 2) * 0.06, shape, basePal + i, i * 0.22);
+      function runFireworkByCycle(cycle) {
+        const isMultiShot = cycle % 2 === 1;
+        const shapeMode = cycle % 3;
+        if (!isMultiShot) {
+          const shape = shapeMode === 0 ? 'heart' : 'flower';
+          const palIdx = shape === 'heart' ? 0 : (cycle % (FIREWORK_PALETTES.length - 1)) + 1;
+          launchSingleFirework(0.5, 0.21, shape, palIdx, 0);
+          return shape === 'heart'
+            ? '💖 Đã bắn 1 tia pháo hoa trái tim rực sáng bầu trời!'
+            : '🌸 Đã bắn 1 tia pháo hoa cánh hoa nở rộ phía chân trời!';
+        } else {
+          const count = W < 600 ? 3 : 4;
+          const basePal = cycle % FIREWORK_PALETTES.length;
+          for (let i = 0; i < count; i++) {
+            const u = count === 1 ? 0.5 : lerp(0.24, 0.76, i / (count - 1));
+            const shape = i % 2 === 0 ? 'heart' : 'flower';
+            launchSingleFirework(u, 0.17 + (i % 2) * 0.06, shape, basePal + i, i * 0.22);
+          }
+          return '🎆 Đã bắn chùm pháo hoa trái tim & cánh hoa rực sáng!';
         }
-        return '🎆 Đã bắn chùm pháo hoa trái tim & cánh hoa rực sáng!';
       }
-    }
 
-    auroraSocket.on('aurora init', (state) => {
-      if (!state) return;
-      if (typeof state.presetIdx === 'number' && state.presetIdx !== currentPresetIdx) {
-        applyAuroraPreset(state.presetIdx, true);
-      }
-      applyAuroraWave(!!state.waveEnabled, true);
-      if (Array.isArray(state.wishes) && archivedWishes.length === 0) {
-        const baseLeft = W < 600 ? 16 : 24;
-        const baseTop = W < 600 ? 64 : 74;
-        const rowGap = W < 600 ? 28 : 34;
-        state.wishes.slice(-MAX_ARCHIVED_WISHES).forEach((text, i) => {
-          archivedWishes.push({
-            text,
-            palette: WISH_PALETTES[i % WISH_PALETTES.length],
-            x: baseLeft,
-            y: baseTop + i * rowGap,
-            targetX: baseLeft,
-            targetY: baseTop + i * rowGap,
-            phase: i * 1.1
+      auroraSocket.on('aurora init', (state) => {
+        if (!state) return;
+        if (typeof state.presetIdx === 'number' && state.presetIdx !== currentPresetIdx) {
+          applyAuroraPreset(state.presetIdx, true);
+        }
+        applyAuroraWave(!!state.waveEnabled, true);
+        if (typeof state.fireworkCycle === 'number') {
+          fireworkClickCycle = state.fireworkCycle;
+        }
+        if (Array.isArray(state.wishes) && archivedWishes.length === 0) {
+          const baseLeft = W < 600 ? 16 : 24;
+          const baseTop = W < 600 ? 64 : 74;
+          const rowGap = W < 600 ? 28 : 34;
+          state.wishes.slice(-MAX_ARCHIVED_WISHES).forEach((text, i) => {
+            archivedWishes.push({
+              text,
+              palette: WISH_PALETTES[i % WISH_PALETTES.length],
+              x: baseLeft,
+              y: baseTop + i * rowGap,
+              targetX: baseLeft,
+              targetY: baseTop + i * rowGap,
+              phase: i * 1.1
+            });
           });
-        });
-      }
-    });
+        }
+      });
 
-    auroraSocket.on('aurora action', (data) => {
-      if (!data) return;
-      if (data.action === 'wish-star' && data.text) {
-        launchWishToStars(data.text);
-      } else if (data.action === 'wish-lantern' && data.text) {
-        launchWishLanternFleet(data.text);
-        showToast('🏮 Đèn trời mang lời nhắn vừa bay lên!');
-      } else if (data.action === 'meteor') {
-        meteorShowerQueue += 5; meteorShowerTimer = 0;
-        showToast('🌠 Ai đó vừa gọi mưa sao băng bay ngang bầu trời!');
-      } else if (data.action === 'firefly') {
-        spawnFireflyBurst();
-        showToast('✨ Đàn đom đóm vừa bay lên trên thảo nguyên!');
-      } else if (data.action === 'lantern') {
-        spawnLanterns();
-        showToast('🏮 Đèn trời vừa được thả lên bầu trời!');
-      } else if (data.action === 'firework') {
-        const msg = runFireworkByCycle(data.cycle || 0);
-        showToast(msg);
-      } else if (data.action === 'wave') {
-        applyAuroraWave(data.enabled);
-      } else if (data.action === 'preset') {
-        applyAuroraPreset(data.idx || 0);
-      } else if (data.action === 'sparkle') {
-        spawnSparkleBurst((data.nx || 0.5) * W, (data.ny || 0.3) * H, ['#fef08a', '#6ee7b7', '#67e8f9', '#f9a8d4'], 14, 18, 18);
-      }
-    });
+      auroraSocket.on('aurora action', (data) => {
+        if (!data) return;
+        if (data.action === 'wish-star' && data.text) {
+          launchWishToStars(data.text);
+        } else if (data.action === 'wish-lantern' && data.text) {
+          launchWishLanternFleet(data.text);
+          showToast('🏮 Đèn trời mang lời nhắn vừa bay lên!');
+        } else if (data.action === 'meteor') {
+          meteorShowerQueue += 5; meteorShowerTimer = 0;
+          showToast('🌠 Ai đó vừa gọi mưa sao băng bay ngang bầu trời!');
+        } else if (data.action === 'dandelion') {
+          spawnDandelionBreeze();
+          showToast('🌼 Gió đêm nhẹ thổi tung những cánh hoa bồ công anh bay lượn!');
+        } else if (data.action === 'dandelion-touch') {
+          const cx = (data.nx || 0.5) * W, cy = (data.ny || 0.8) * H;
+          for (let k = 0; k < 5; k++) {
+            spawnDandelionSeed(cx + rand(-14, 14), cy + rand(-10, 10), rand(0.85, 1.25), false);
+          }
+        } else if (data.action === 'firefly') {
+          spawnFireflyBurst();
+          showToast('✨ Đàn đom đóm vừa bay lên trên thảo nguyên!');
+        } else if (data.action === 'lantern') {
+          spawnLanterns();
+          showToast('🏮 Đèn trời vừa được thả lên bầu trời!');
+        } else if (data.action === 'firework') {
+          fireworkClickCycle = (data.cycle || 0) + 1;
+          const msg = runFireworkByCycle(data.cycle || 0);
+          showToast(msg);
+        } else if (data.action === 'wave') {
+          applyAuroraWave(data.enabled);
+        } else if (data.action === 'preset') {
+          applyAuroraPreset(data.idx || 0);
+        } else if (data.action === 'sparkle') {
+          spawnSparkleBurst((data.nx || 0.5) * W, (data.ny || 0.3) * H, ['#fef08a', '#6ee7b7', '#67e8f9', '#f9a8d4'], 14, 18, 18);
+        }
+      });
 
-    meteorBtn.addEventListener('click', () => {
-      startAudioEngine();
-      auroraSocket.emit('aurora action', { action: 'meteor' });
-    });
+      meteorBtn.addEventListener('click', () => {
+        startAudioEngine();
+        auroraSocket.emit('aurora action', { action: 'meteor' });
+      });
 
-    fireflyBtn.addEventListener('click', () => {
-      startAudioEngine();
-      auroraSocket.emit('aurora action', { action: 'firefly' });
-    });
+      dandelionBtn.addEventListener('click', () => {
+        startAudioEngine();
+        auroraSocket.emit('aurora action', { action: 'dandelion' });
+      });
 
-    lanternBtn.addEventListener('click', () => {
-      startAudioEngine();
-      auroraSocket.emit('aurora action', { action: 'lantern' });
-    });
+      fireflyBtn.addEventListener('click', () => {
+        startAudioEngine();
+        auroraSocket.emit('aurora action', { action: 'firefly' });
+      });
 
-    fireworkBtn.addEventListener('click', () => {
-      startAudioEngine();
-      auroraSocket.emit('aurora action', { action: 'firework', cycle: fireworkClickCycle++ });
-    });
+      lanternBtn.addEventListener('click', () => {
+        startAudioEngine();
+        auroraSocket.emit('aurora action', { action: 'lantern' });
+      });
 
-    auroraWaveBtn.addEventListener('click', () => {
-      auroraSocket.emit('aurora action', { action: 'wave', enabled: !auroraWaveEnabled });
-    });
+      fireworkBtn.addEventListener('click', () => {
+        startAudioEngine();
+        auroraSocket.emit('aurora action', { action: 'firework', cycle: fireworkClickCycle });
+      });
 
-    auroraPresetBtn.addEventListener('click', () => {
-      auroraSocket.emit('aurora action', { action: 'preset', idx: (currentPresetIdx + 1) % AURORA_PRESETS.length });
-    });
+      auroraWaveBtn.addEventListener('click', () => {
+        auroraSocket.emit('aurora action', { action: 'wave', enabled: !auroraWaveEnabled });
+      });
+
+      auroraPresetBtn.addEventListener('click', () => {
+        auroraSocket.emit('aurora action', { action: 'preset', idx: (currentPresetIdx + 1) % AURORA_PRESETS.length });
+      });
 
       musicToggleBtn.addEventListener('click', () => {
         startAudioEngine();
@@ -3487,36 +3601,38 @@
       });
 
       wishForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const val = wishInput.value.trim();
-      if (!val) return;
-      startAudioEngine();
-      auroraSocket.emit('aurora action', { action: 'wish-star', text: val });
-      wishInput.value = '';
-      wishInput.blur();
-    });
+        e.preventDefault();
+        const val = wishInput.value.trim();
+        if (!val) return;
+        startAudioEngine();
+        auroraSocket.emit('aurora action', { action: 'wish-star', text: val });
+        wishInput.value = '';
+        wishInput.blur();
+      });
 
-    sendLanternWishBtn.addEventListener('click', () => {
-      const val = wishInput.value.trim();
-      if (!val) {
-        wishInput.focus();
-        showToast('✍️ Hãy viết lời nhắn trước khi gửi lên đèn trời nhé!');
-        return;
-      }
-      startAudioEngine();
-      auroraSocket.emit('aurora action', { action: 'wish-lantern', text: val });
-      wishInput.value = '';
-      wishInput.blur();
-    });
+      sendLanternWishBtn.addEventListener('click', () => {
+        const val = wishInput.value.trim();
+        if (!val) {
+          wishInput.focus();
+          showToast('✍️ Hãy viết lời nhắn trước khi gửi lên đèn trời nhé!');
+          return;
+        }
+        startAudioEngine();
+        auroraSocket.emit('aurora action', { action: 'wish-lantern', text: val });
+        wishInput.value = '';
+        wishInput.blur();
+      });
 
-    canvas.addEventListener('pointerdown', (e) => {
-      if (!musicPanel.classList.contains('panel-hidden')) {
-        musicPanel.classList.add('panel-hidden');
-      }
-      if (e.clientY < H * 0.62) {
-        auroraSocket.emit('aurora action', { action: 'sparkle', nx: e.clientX / W, ny: e.clientY / H });
-      }
-    });
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!musicPanel.classList.contains('panel-hidden')) {
+          musicPanel.classList.add('panel-hidden');
+        }
+        if (e.clientY < H * 0.62) {
+          auroraSocket.emit('aurora action', { action: 'sparkle', nx: e.clientX / W, ny: e.clientY / H });
+        } else {
+          auroraSocket.emit('aurora action', { action: 'dandelion-touch', nx: e.clientX / W, ny: e.clientY / H });
+        }
+      });
 
       window.addEventListener('resize', handleResize);
       handleResize();
@@ -3539,11 +3655,12 @@
         // 2. Thảo nguyên, sương mờ thung lũng & dòng suối phản chiếu
         ctx.drawImage(terrainBuffer, 0, 0, W, H);
         drawValleyMist(t);
-        drawStreamAndReflections(t, dt);
+        drawStreamAndReflections(t);
 
-        // 3. Thảm cỏ hoa đung đưa, đàn cừu & dê, đèn trời bay lên, đom đóm & cỏ lau tiền cảnh
+        // 3. Thảm cỏ hoa đung đưa, vườn hoa hồng đa sắc & cây bồ công anh, cánh bồ công anh bay trong gió, đèn trời & đom đóm
         drawSwayingMeadowFlora(t);
-        drawAnimals(t, dt);
+        drawRoseAndDandelionGarden(t, dt);
+        updateAndDrawDandelionSeeds(t, dt);
         updateAndDrawLanterns(t, dt);
         updateAndDrawWishLanterns(t, dt);
         updateAndDrawFireflies(t, dt);
@@ -3566,8 +3683,3 @@
   </script>
 </body>
 </html>
-```
-
-Tôi đã cập nhật xong danh sách nhạc nền trong `index.html` theo đúng không khí ban đêm êm dịu và đồng bộ với thảo nguyên xanh:
-- Gỡ bỏ **Đồi hoa mặt trời**, thay bằng 4 bản phối nhẹ nhàng, trầm ấm phù hợp ngắm sao đêm: **🌙 Đêm Sao Yên Bình** (mặc định khi bước vào), **🌅 Hoàng Hôn Thảo Nguyên**, **🌤️ Bình Yên Đồng Cỏ**, và **🎼 Hộp Nhạc Chiều Tà**.
-- Điều chỉnh tần số lọc thông thấp (*low-pass*) và nhịp đệm chậm rãi để tiếng nhạc hòa quyện êm ái với tiếng suối chảy và gió đêm.

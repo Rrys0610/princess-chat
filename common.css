@@ -435,6 +435,79 @@ body.light .theme-select { background: #f1f5f9; color: #0f172a; }
   transform: translateX(-50%) scale(1.18);
 }
 
+/* ===== HIỆU ỨNG THIÊN THẦN KHI CLICK NÚT / LINK ===== */
+.angel-fx-root {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.angel-halo-ring {
+  position: absolute;
+  left: -24px;
+  top: -24px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid rgba(254, 240, 138, 0.9);
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.8), inset 0 0 10px rgba(244, 114, 182, 0.5);
+  animation: angelRing 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes angelRing {
+  0% { transform: scale(0.25); opacity: 1; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+.angel-flyer {
+  position: absolute;
+  left: -24px;
+  top: -36px;
+  width: 48px;
+  height: 48px;
+  filter: drop-shadow(0 0 8px rgba(254, 240, 138, 0.9)) drop-shadow(0 0 14px rgba(249, 168, 212, 0.65));
+  animation: angelAscend 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes angelAscend {
+  0% { transform: translateY(10px) scale(0.45) rotate(-8deg); opacity: 0; }
+  22% { transform: translateY(-10px) scale(1.1) rotate(5deg); opacity: 1; }
+  65% { transform: translateY(-48px) scale(1) rotate(-4deg); opacity: 1; }
+  100% { transform: translateY(-86px) scale(0.72) rotate(6deg); opacity: 0; }
+}
+
+.angel-wing-l {
+  transform-origin: 22px 26px;
+  animation: angelWingL 0.22s ease-in-out infinite alternate;
+}
+.angel-wing-r {
+  transform-origin: 26px 26px;
+  animation: angelWingR 0.22s ease-in-out infinite alternate;
+}
+@keyframes angelWingL {
+  0% { transform: rotate(0deg) scaleX(1); }
+  100% { transform: rotate(-22deg) scaleX(0.84); }
+}
+@keyframes angelWingR {
+  0% { transform: rotate(0deg) scaleX(1); }
+  100% { transform: rotate(22deg) scaleX(0.84); }
+}
+
+.angel-particle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 13px;
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(254, 240, 138, 0.95);
+  animation: angelParticle 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes angelParticle {
+  0% { transform: translate(-50%, -50%) scale(0.4) rotate(0deg); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.05) rotate(var(--rot)); opacity: 0; }
+}
+
 /* ===== TỐI ƯU VỪA KHUNG GIAO DIỆN TRÊN ĐIỆN THOẠI ===== */
 @media (max-width: 600px) {
   body { padding: 2px 3px 20px; }

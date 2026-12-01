@@ -264,6 +264,113 @@ function doLogout() {
   window.location.href = '/';
 }
 
+// ===== HIỆU ỨNG THIÊN THẦN KHI CLICK NÚT / LINK =====
+let angelNavTimer = null;
+
+function spawnAngelEffect(x, y) {
+  if (!document.body) return;
+
+  const root = document.createElement('div');
+  root.className = 'angel-fx-root';
+  root.style.left = x + 'px';
+  root.style.top = y + 'px';
+
+  const ring = document.createElement('div');
+  ring.className = 'angel-halo-ring';
+
+  const flyer = document.createElement('div');
+  flyer.className = 'angel-flyer';
+  flyer.innerHTML = `
+    <svg width="48" height="48" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <!-- Vòng hào quang trên đầu -->
+      <ellipse cx="32" cy="11" rx="10" ry="3.2" fill="none" stroke="#fde047" stroke-width="2.6"/>
+      <!-- Đôi cánh thiên thần trái/phải -->
+      <g class="angel-wing-l">
+        <path d="M27 29 C14 17, 4 21, 7 32 C9 37, 17 38, 26 34 Z" fill="#ffffff" stroke="#bae6fd" stroke-width="1.2"/>
+        <path d="M24 33 C14 33, 9 38, 13 42 C17 44, 22 40, 26 36 Z" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/>
+      </g>
+      <g class="angel-wing-r">
+        <path d="M37 29 C50 17, 60 21, 57 32 C55 37, 47 38, 38 34 Z" fill="#ffffff" stroke="#bae6fd" stroke-width="1.2"/>
+        <path d="M40 33 C50 33, 55 38, 51 42 C47 44, 42 40, 38 36 Z" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/>
+      </g>
+      <!-- Áo choàng thiên thần -->
+      <path d="M25 29 Q32 26 39 29 L43 49 Q32 53 21 49 Z" fill="#e0f2fe" stroke="#ffffff" stroke-width="1.3"/>
+      <path d="M28 32 Q32 35 36 32" fill="none" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/>
+      <!-- Đầu & tóc -->
+      <circle cx="32" cy="22" r="8.2" fill="#fde68a"/>
+      <circle cx="32" cy="23.5" r="7.2" fill="#fff1e6"/>
+      <!-- Mắt & má hồng cute -->
+      <circle cx="29.3" cy="23.2" r="1.2" fill="#1e293b"/>
+      <circle cx="34.7" cy="23.2" r="1.2" fill="#1e293b"/>
+      <ellipse cx="27.2" cy="25.5" rx="1.7" ry="1" fill="#f9a8d4"/>
+      <ellipse cx="36.8" cy="25.5" rx="1.7" ry="1" fill="#f9a8d4"/>
+      <path d="M30 26.2 Q32 28 34 26.2" fill="none" stroke="#be185d" stroke-width="1.1" stroke-linecap="round"/>
+    </svg>
+  `;
+
+  root.append(ring, flyer);
+
+  const symbols = ['✨', '✦', '🪶', '💫', '🤍', '⭐', '✧'];
+  const colors = ['#fde047', '#f9a8d4', '#bae6fd', '#ffffff', '#a7f3d0'];
+  for (let i = 0; i < 7; i++) {
+    const p = document.createElement('span');
+    p.className = 'angel-particle';
+    p.textContent = symbols[i % symbols.length];
+    p.style.color = colors[i % colors.length];
+    const angle = (-Math.PI * 0.9) + (i / 6) * (Math.PI * 0.8) + (Math.random() - 0.5) * 0.35;
+    const dist = 26 + Math.random() * 32;
+    p.style.setProperty('--tx', Math.round(Math.cos(angle) * dist) + 'px');
+    p.style.setProperty('--ty', Math.round(Math.sin(angle) * dist - 14) + 'px');
+    p.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 90) + 'deg');
+    p.style.animationDelay = (i * 0.025) + 's';
+    root.appendChild(p);
+  }
+
+  document.body.appendChild(root);
+  setTimeout(() => root.remove(), 920);
+}
+
+function initAngelClickEffect() {
+  if (window.__angelClickBound) return;
+  window.__angelClickBound = true;
+
+  document.addEventListener('click', (e) => {
+    const target = e.target && e.target.closest ? e.target.closest('a, button, .room-card, .story-card, .conv-row') : null;
+    if (!target || target.disabled) return;
+
+    let x = e.clientX;
+    let y = e.clientY;
+    if (!x && !y) {
+      const rect = target.getBoundingClientRect();
+      x = rect.left + rect.width / 2;
+      y = rect.top + rect.height / 2;
+    }
+    spawnAngelEffect(x, y);
+
+    if (
+      target.tagName === 'A' &&
+      !e.defaultPrevented &&
+      e.button === 0 &&
+      !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey &&
+      target.target !== '_blank' &&
+      !target.hasAttribute('download')
+    ) {
+      const rawHref = (target.getAttribute('href') || '').trim();
+      if (!rawHref || rawHref.startsWith('#') || /^(javascript|mailto|tel):/i.test(rawHref)) return;
+      try {
+        const dest = new URL(target.href, window.location.href);
+        if (dest.origin !== window.location.origin) return;
+        if (dest.pathname === window.location.pathname && dest.search === window.location.search && dest.hash) return;
+        e.preventDefault();
+        clearTimeout(angelNavTimer);
+        angelNavTimer = setTimeout(() => {
+          window.location.href = dest.href;
+        }, 380);
+      } catch {}
+    }
+  });
+}
+
 // ===== BONG BÓNG TIN NHẮN GẤU TRÚC CUTE =====
 let bubbleState = { count: 0, partnerId: null, partnerName: '' };
 let previewTimer = null;
@@ -369,14 +476,16 @@ function initChatBubble() {
     bubble.classList.toggle('near-trash', inTrashZone);
   });
 
-  function endDrag() {
+  function endDrag(e) {
     if (!isDragging) return;
     isDragging = false;
     bubble.style.transition = '';
 
     if (!hasMoved) {
-      // Bấm vào bong bóng -> nhảy đúng tới cuộc trò chuyện người vừa nhắn
-      window.location.href = bubbleState.partnerId ? ('/mail?user=' + bubbleState.partnerId) : '/mail';
+      if (e && e.clientX) spawnAngelEffect(e.clientX, e.clientY);
+      setTimeout(() => {
+        window.location.href = bubbleState.partnerId ? ('/mail?user=' + bubbleState.partnerId) : '/mail';
+      }, 320);
       return;
     }
 
@@ -595,6 +704,7 @@ function renderSharedLayout(activeTab) {
   }
 
   initChatBubble();
+  initAngelClickEffect();
 }
 
 async function restoreUnreadBubble(unreadMails) {

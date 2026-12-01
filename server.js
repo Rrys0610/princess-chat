@@ -200,7 +200,7 @@ const notificationSchema = new mongoose.Schema({
 });
 const Notification = mongoose.model('Notification', notificationSchema);
 
-const VALID_ROOMS = ['Bữa tiệc', 'Trò chơi', 'Giao lưu', 'Chat room', 'Chat room'];
+const VALID_ROOMS = ['Bữa tiệc', 'Trò chơi', 'Giao lưu', 'Chat room'];
 const VALID_COLORS = ['#22c55e', '#facc15', '#38bdf8', '#f472b6', '#f8fafc', '#fb923c', '#c084fc'];
 const VALID_ROLES = ['Thành viên', 'VIP', 'Mod', 'Admin'];
 const VALID_CATEGORIES = ['Tình yêu', 'Cuộc sống', 'Truyện', 'Tâm sự', 'Giải trí'];
@@ -252,7 +252,7 @@ function buildOnlinePayload() {
   const uniqueMap = new Map();
   for (const info of onlineUsers.values()) {
     if (info.hideOnline) continue;
-    const rm = info.room === 'Chat room' ? 'Chat room' : info.room;
+    const rm = info.room;
     if (roomCounts[rm] !== undefined) roomCounts[rm]++;
     uniqueMap.set(info.memberId, {
       memberId: info.memberId, username: info.username, avatar: info.avatar || '',
@@ -903,7 +903,7 @@ app.get('/api/messages', async (req, res) => {
   if (!getAuthUser(req)) return res.status(401).json({ error: 'Chưa đăng nhập.' });
   const room = VALID_ROOMS.includes(req.query.room) ? req.query.room : 'Chat room';
   const page = Math.max(1, parseInt(req.query.page, 10) || 1), limit = Math.min(99, Math.max(5, parseInt(req.query.limit, 10) || 15));
-  const query = (room === 'Chat room' || room === 'Chat room') ? { $or: [{ room: 'Chat room' }, { room: 'Chat room' }, { room: { $exists: false } }] } : { room };
+  const query = room === 'Chat room' ? { $or: [{ room: 'Chat room' }, { room: { $exists: false } }] } : { room };
   try {
     const total = await Message.countDocuments(query);
     const messages = await Message.find(query).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean();
@@ -984,7 +984,7 @@ app.delete('/api/admin/users/:memberId', requireAdmin, async (req, res) => {
 app.get('/api/admin/messages', requireAdmin, async (req, res) => {
   try {
     const room = String(req.query.room || 'all'); let query = {};
-    if (VALID_ROOMS.includes(room)) query = (room === 'Chat room' || room === 'Chat room') ? { $or: [{ room: 'Chat room' }, { room: 'Chat room' }, { room: { $exists: false } }] } : { room };
+    if (VALID_ROOMS.includes(room)) query = room === 'Chat room' ? { $or: [{ room: 'Chat room' }, { room: { $exists: false } }] } : { room };
     res.json({ messages: await Message.find(query).sort({ createdAt: -1 }).limit(60).lean() });
   } catch { res.status(500).json({ error: 'Lỗi tải tin nhắn.' }); }
 });
@@ -999,7 +999,7 @@ app.delete('/api/admin/messages-room/:room', requireAdmin, async (req, res) => {
   const room = decodeURIComponent(req.params.room || '');
   if (!VALID_ROOMS.includes(room)) return res.status(400).json({ error: 'Tên phòng không hợp lệ.' });
   try {
-    const query = (room === 'Chat room' || room === 'Chat room') ? { $or: [{ room: 'Chat room' }, { room: 'Chat room' }, { room: { $exists: false } }] } : { room };
+    const query = room === 'Chat room' ? { $or: [{ room: 'Chat room' }, { room: { $exists: false } }] } : { room };
     const result = await Message.deleteMany(query);
     res.json({ message: `Đã dọn sạch ${result.deletedCount} tin nhắn trong phòng ${room}.` });
   } catch { res.status(500).json({ error: 'Lỗi dọn phòng.' }); }
@@ -1035,7 +1035,7 @@ app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html'))
 
 // ===== SOCKET.IO REAL-TIME (DÙNG MIDDLEWARE XÁC THỰC TRƯỚC KHI CONNECT) =====
 const chillHistory = { 'phong-ngam-sao': [], 'troi-den-long': [], 'bien-dem': [] };
-const auroraRoomState = { presetIdx: 0, waveEnabled: false, wishes: [] };
+const auroraRoomState = { presetIdx: 0, waveEnabled: false, wishes: [], fireworkCycle: 0 };
 const meadowRoomState = { skyIdx: 0, animalEnabled: true, musicTrack: 'sunflower', wishes: [] };
 
 io.use(async (socket, next) => {
@@ -1068,8 +1068,8 @@ io.on('connection', (socket) => {
   broadcastOnlineStats();
 
   socket.on('join room', (roomName) => {
-    const cleanRoom = roomName === 'Chat room' ? 'Chat room' : roomName;
-    if (!VALID_ROOMS.includes(cleanRoom)) return;
+    if (!VALID_ROOMS.includes(roomName)) return;
+    const cleanRoom = roomName;
     const info = onlineUsers.get(socket.id);
     if (!info) return;
     if (info.room) socket.leave(info.room);
@@ -1136,15 +1136,15 @@ io.on('connection', (socket) => {
       auroraRoomState.waveEnabled = !!payload.enabled;
       io.to(roomName).emit('aurora action', { action: 'wave', enabled: auroraRoomState.waveEnabled });
     } else if (act === 'preset') {
-      auroraRoomState.presetIdx = Math.abs(parseInt(payload.idx, 10) || 0) % 4;
+      auroraRoomState.presetIdx = Math.abs(parseInt(payload.idx, 10) || 0) % 5;
       io.to(roomName).emit('aurora action', { action: 'preset', idx: auroraRoomState.presetIdx });
     } else if (act === 'firework') {
-      const cycle = Math.abs(parseInt(payload.cycle, 10) || 0);
+      const cycle = auroraRoomState.fireworkCycle++;
       io.to(roomName).emit('aurora action', { action: 'firework', cycle });
-    } else if (act === 'sparkle') {
-      const nx = Math.max(0, Math.min(1, Number(payload.nx) || 0.5)), ny = Math.max(0, Math.min(1, Number(payload.ny) || 0.3));
-      io.to(roomName).emit('aurora action', { action: 'sparkle', nx, ny });
-    } else if (['meteor', 'firefly', 'lantern'].includes(act)) {
+    } else if (act === 'sparkle' || act === 'dandelion-touch') {
+      const nx = Math.max(0, Math.min(1, Number(payload.nx) || 0.5)), ny = Math.max(0, Math.min(1, Number(payload.ny) || 0.5));
+      io.to(roomName).emit('aurora action', { action: act, nx, ny });
+    } else if (['meteor', 'firefly', 'lantern', 'dandelion'].includes(act)) {
       io.to(roomName).emit('aurora action', { action: act });
     }
   });
@@ -1179,8 +1179,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('chat message', async (payload) => {
-    let room = VALID_ROOMS.includes(payload.room) ? payload.room : 'Chat room';
-    if (room === 'Chat room') room = 'Chat room';
+    const room = VALID_ROOMS.includes(payload.room) ? payload.room : 'Chat room';
     const text = String(payload.text || '').trim().slice(0, 500);
     const sticker = String(payload.sticker || '').trim().slice(0, 20);
     const image = String(payload.image || '').trim();
