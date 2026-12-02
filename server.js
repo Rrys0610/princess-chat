@@ -1017,6 +1017,7 @@ app.get('/troi-den-long', (req, res) => res.sendFile(path.join(__dirname, 'troi-
 app.get('/bien-dem', (req, res) => res.sendFile(path.join(__dirname, 'bien-dem.html')));
 app.get('/cuc-quang', (req, res) => res.sendFile(path.join(__dirname, 'cuc-quang.html')));
 app.get('/thao-nguyen-xanh', (req, res) => res.sendFile(path.join(__dirname, 'thao-nguyen-xanh.html')));
+app.get('/dinh-doi-thao-nguyen', (req, res) => res.sendFile(path.join(__dirname, 'dinh-doi-thao-nguyen.html')));
 app.get('/online', (req, res) => res.sendFile(path.join(__dirname, 'online.html')));
 app.get('/feed', (req, res) => res.sendFile(path.join(__dirname, 'feed.html')));
 app.get('/users/feed', (req, res) => res.sendFile(path.join(__dirname, 'feed.html')));
@@ -1037,7 +1038,8 @@ app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html'))
 const chillHistory = { 'phong-ngam-sao': [], 'troi-den-long': [], 'bien-dem': [] };
 const auroraRoomState = { presetIdx: 0, waveEnabled: false, wishes: [], fireworkCycle: 0 };
 const meadowRoomState = { skyIdx: 0, animalEnabled: true, musicTrack: 'sunflower', wishes: [] };
-
+const seaRoomState = { sceneKey: 'cyan', moonPhase: 'full', wishes: [] };
+const hilltopRoomState = { themeMode: 'auto', rainLevel: 'light', thunderOn: true, fogOn: false, waveOn: true, wishes: [] };
 io.use(async (socket, next) => {
   const token = socket.handshake.auth && socket.handshake.auth.token;
   const user = verifyToken(token);
@@ -1092,7 +1094,8 @@ io.on('connection', (socket) => {
       'troi-den-long': 'Bầu trời đèn lồng',
       'bien-dem': 'Ngắm biển đêm',
       'cuc-quang': 'Ngắm cực quang',
-      'thao-nguyen-xanh': 'Thảo nguyên xanh'
+      'thao-nguyen-xanh': 'Thảo nguyên xanh',
+      'dinh-doi-thao-nguyen': 'Đỉnh đồi thảo nguyên'
     };
     if (!locNames[roomKey]) return;
     const info = onlineUsers.get(socket.id);
@@ -1108,6 +1111,8 @@ io.on('connection', (socket) => {
     if (chillHistory[roomKey]) socket.emit('chill history', chillHistory[roomKey]);
     if (roomKey === 'cuc-quang') socket.emit('aurora init', auroraRoomState);
     if (roomKey === 'thao-nguyen-xanh') socket.emit('meadow init', meadowRoomState);
+    if (roomKey === 'bien-dem') socket.emit('sea init', seaRoomState);
+    if (roomKey === 'dinh-doi-thao-nguyen') socket.emit('hilltop init', hilltopRoomState);
   });
 
   socket.on('chill message', (payload) => {
@@ -1177,7 +1182,98 @@ io.on('connection', (socket) => {
       socket.broadcast.to(roomName).emit('meadow action', { ...payload, senderId: socket.id });
     }
   });
+socket.on('sea action', (payload) => {
+    if (!payload || !payload.action) return;
+    const roomName = 'chill:bien-dem';
+    if (!socket.rooms.has(roomName)) socket.join(roomName);
+    const act = payload.action;
+    const validScenes = ['cyan', 'purple', 'pink', 'aurora', 'golden'];
+    const validMoons = ['full', 'gibbous', 'half', 'crescent'];
+    const validFwTypes = ['heart', 'petal', 'ring', 'peony', 'willow', 'star'];
 
+    if (act === 'message') {
+      const text = String(payload.text || '').trim().slice(0, 120);
+      if (!text) return;
+      seaRoomState.wishes.push(text);
+      if (seaRoomState.wishes.length > 3) seaRoomState.wishes.shift();
+      io.to(roomName).emit('sea action', { action: 'message', text });
+    } else if (act === 'scene') {
+      if (validScenes.includes(payload.sceneKey)) seaRoomState.sceneKey = payload.sceneKey;
+      if (validMoons.includes(payload.moonPhase)) seaRoomState.moonPhase = payload.moonPhase;
+      io.to(roomName).emit('sea action', {
+        action: 'scene',
+        sceneKey: seaRoomState.sceneKey,
+        moonPhase: seaRoomState.moonPhase
+      });
+    } else if (act === 'lantern') {
+      const nx = Math.max(0.05, Math.min(0.95, Number(payload.nx) || 0.5));
+      const ny = Math.max(0.1, Math.min(0.92, Number(payload.ny) || 0.6));
+      const count = payload.count === 2 ? 2 : 1;
+      io.to(roomName).emit('sea action', { action: 'lantern', nx, ny, count });
+    } else if (act === 'lotus') {
+      const nx = Math.max(0.15, Math.min(0.85, Number(payload.nx) || 0.5));
+      const palIdx = Math.abs(parseInt(payload.palIdx, 10) || 0) % 4;
+      io.to(roomName).emit('sea action', { action: 'lotus', nx, palIdx });
+    } else if (act === 'firework' && Array.isArray(payload.rockets)) {
+      const rockets = payload.rockets.slice(0, 5).map(r => ({
+        nx: Math.max(0.1, Math.min(0.9, Number(r.nx) || 0.5)),
+        nty: Math.max(0.08, Math.min(0.45, Number(r.nty) || 0.2)),
+        type: validFwTypes.includes(r.type) ? r.type : 'heart',
+        delay: Math.max(0, Math.min(1500, parseInt(r.delay, 10) || 0))
+      }));
+      if (rockets.length) io.to(roomName).emit('sea action', { action: 'firework', rockets });
+    }
+  });
+  socket.on('hilltop action', (payload) => {
+    if (!payload || !payload.action) return;
+    const roomName = 'chill:dinh-doi-thao-nguyen';
+    if (!socket.rooms.has(roomName)) socket.join(roomName);
+    const act = payload.action;
+    const validThemes = ['auto', 'morning', 'noon', 'evening', 'night', 'rain', 'snow'];
+
+    if (act === 'chat') {
+      const text = String(payload.text || '').trim().slice(0, 60);
+      if (!text) return;
+      hilltopRoomState.wishes.push(text);
+      if (hilltopRoomState.wishes.length > 5) hilltopRoomState.wishes.shift();
+      io.to(roomName).emit('hilltop action', { action: 'chat', text });
+    } else if (act === 'theme' && validThemes.includes(payload.themeMode)) {
+      hilltopRoomState.themeMode = payload.themeMode;
+      io.to(roomName).emit('hilltop action', { action: 'theme', themeMode: hilltopRoomState.themeMode });
+    } else if (act === 'rain-level' && (payload.rainLevel === 'light' || payload.rainLevel === 'heavy')) {
+      hilltopRoomState.rainLevel = payload.rainLevel;
+      io.to(roomName).emit('hilltop action', { action: 'rain-level', rainLevel: hilltopRoomState.rainLevel });
+    } else if (act === 'thunder-toggle') {
+      hilltopRoomState.thunderOn = !!payload.thunderOn;
+      io.to(roomName).emit('hilltop action', { action: 'thunder-toggle', thunderOn: hilltopRoomState.thunderOn });
+    } else if (act === 'thunder-strike') {
+      io.to(roomName).emit('hilltop action', {
+        action: 'thunder-strike',
+        xRatio: Math.max(0.12, Math.min(0.88, Number(payload.xRatio) || (0.14 + Math.random() * 0.72))),
+        immediate: !!payload.immediate
+      });
+    } else if (act === 'fog-toggle') {
+      hilltopRoomState.fogOn = !!payload.fogOn;
+      io.to(roomName).emit('hilltop action', { action: 'fog-toggle', fogOn: hilltopRoomState.fogOn });
+    } else if (act === 'wave-toggle') {
+      hilltopRoomState.waveOn = !!payload.waveOn;
+      io.to(roomName).emit('hilltop action', { action: 'wave-toggle', waveOn: hilltopRoomState.waveOn });
+    } else if (act === 'bird-chirp') {
+      io.to(roomName).emit('hilltop action', {
+        action: 'bird-chirp',
+        sp: Math.random(),
+        pan: Math.random() * 1.7 - 0.85,
+        force: true
+      });
+    } else if (act === 'rooster-crow') {
+      io.to(roomName).emit('hilltop action', {
+        action: 'rooster-crow',
+        base: 490 + Math.random() * 70,
+        pan: Math.random() * 1.3 - 0.65,
+        force: true
+      });
+    }
+  });
   socket.on('chat message', async (payload) => {
     const room = VALID_ROOMS.includes(payload.room) ? payload.room : 'Chat room';
     const text = String(payload.text || '').trim().slice(0, 500);
@@ -1223,6 +1319,59 @@ io.on('connection', (socket) => {
     } catch {}
   });
 });
+// Đồng bộ tiếng sấm, chim hót, gà gáy cho phòng Đỉnh đồi thảo nguyên (chỉ chạy khi có người trong phòng)
+let lastHilltopThunder = 0, lastHilltopBird = 0, lastHilltopRooster = 0;
+function getVietnamHilltopTheme() {
+  const d = new Date();
+  const h = ((d.getUTCHours() + 7) % 24) + d.getUTCMinutes() / 60;
+  return h >= 5 && h < 9 ? 'morning' : h >= 9 && h < 15 ? 'noon' : h >= 15 && h < 18.5 ? 'evening' : 'night';
+}
+setInterval(() => {
+  const roomName = 'chill:dinh-doi-thao-nguyen';
+  const roomClients = io.sockets.adapter.rooms.get(roomName);
+  if (!roomClients || roomClients.size === 0) return;
 
+  const now = Date.now();
+  const effTheme = hilltopRoomState.themeMode === 'auto' ? getVietnamHilltopTheme() : hilltopRoomState.themeMode;
+
+  if (effTheme === 'rain' && hilltopRoomState.thunderOn) {
+    const waitMs = hilltopRoomState.rainLevel === 'heavy' ? 6200 : 11500;
+    if (now - lastHilltopThunder >= waitMs && Math.random() < 0.62) {
+      lastHilltopThunder = now;
+      io.to(roomName).emit('hilltop action', {
+        action: 'thunder-strike',
+        xRatio: 0.14 + Math.random() * 0.72,
+        immediate: false
+      });
+    }
+  }
+
+  if (effTheme !== 'rain' || hilltopRoomState.rainLevel !== 'heavy') {
+    const birdChance = (effTheme === 'morning') ? 0.48 : (effTheme === 'noon' || effTheme === 'evening') ? 0.34 : 0.16;
+    if (now - lastHilltopBird >= 5000 && Math.random() < birdChance) {
+      lastHilltopBird = now;
+      io.to(roomName).emit('hilltop action', {
+        action: 'bird-chirp',
+        sp: Math.random(),
+        pan: Math.random() * 1.7 - 0.85,
+        force: false
+      });
+    }
+
+    const roosterChance = (effTheme === 'morning') ? 0.32 : (effTheme === 'night') ? 0.08 : 0.14;
+    if (now - lastHilltopRooster >= 18000 && Math.random() < roosterChance) {
+      lastHilltopRooster = now;
+      io.to(roomName).emit('hilltop action', {
+        action: 'rooster-crow',
+        base: 490 + Math.random() * 70,
+        pan: Math.random() * 1.3 - 0.65,
+        force: false
+      });
+    }
+  }
+}, 2500);
 const PORT = process.env.PORT || 3000;
+app.get('/ping', (req, res) => {
+  res.status(200).send('ok');
+});
 server.listen(PORT, () => console.log(`Server đang chạy tại: http://localhost:${PORT}`));
