@@ -6,135 +6,204 @@
   <title>PRINCESS - Trang Chủ</title>
   <link rel="stylesheet" href="/common.css">
   <style>
-    .rooms-grid { padding: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    .room-card {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
-      padding: 14px 8px; text-align: center; cursor: pointer; color: var(--text-main);
+    /* ===== BỐ CỤC LƯỚI DESKTOP & MOBILE ===== */
+    .home-top-grid {
+      display: grid;
+      grid-template-columns: 1.62fr 1fr;
+      gap: 10px;
+      align-items: stretch;
     }
-    .room-card:hover { border-color: var(--orange); }
-    .room-card.active { border-color: var(--orange); background: rgba(245, 158, 11, 0.1); }
-    .room-ico { font-size: 1.4rem; margin-bottom: 6px; }
-    .room-name { color: var(--orange); font-weight: 700; font-size: 0.9rem; margin-bottom: 5px; }
-    .room-count { color: var(--text-sub); font-size: 0.84rem; font-weight: 600; }
+    .home-left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .home-bottom-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.28fr;
+      gap: 10px;
+      align-items: start;
+    }
 
-    .menu-top { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); }
-    .clock-box { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 10px; border-right: 1px solid var(--border); }
-    .clock-time { font-size: 2rem; font-weight: 700; color: #9ca3af; letter-spacing: 1px; }
-    .clock-date { font-size: 0.84rem; color: var(--text-sub); margin-top: 4px; }
-    .menu-right-list { display: flex; flex-direction: column; }
-    .menu-blue-item {
-      flex: 1; padding: 10px 14px; border-bottom: 1px solid var(--border); color: #60a5fa;
-      font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 8px;
-      cursor: pointer; background: transparent; border-left: none; border-right: none; border-top: none; text-align: left; text-decoration: none;
+    /* 4 Phòng Chat */
+    .rooms-grid { padding: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .room-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 6px; text-align: center; cursor: pointer; color: var(--text-main);
+      position: relative; transition: 0.2s;
     }
-    .menu-blue-item:last-child { border-bottom: none; }
-    .menu-blue-item:hover { background: rgba(59,130,246,0.08); }
-    .menu-bottom-grid { display: grid; grid-template-columns: 1fr 1fr; }
+    .room-card:hover { border-color: var(--orange); transform: translateY(-1px); }
+    .room-card.active {
+      border-color: var(--orange);
+      background: linear-gradient(160deg, rgba(245, 158, 11, 0.2), var(--bg-card));
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.28);
+    }
+    .room-ico { font-size: 1.3rem; margin-bottom: 4px; }
+    .room-name { color: var(--orange); font-weight: 700; font-size: 0.88rem; margin-bottom: 4px; white-space: nowrap; }
+    .room-count { color: var(--text-sub); font-size: 0.82rem; font-weight: 600; }
+
+    /* Menu & Đồng hồ Lịch Bàn (Mẫu 7) */
+    .menu-box { display: flex; flex-direction: column; }
+    .menu-inner { display: flex; flex-direction: column; flex: 1; }
+    .clock-box {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 22px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-input);
+    }
+    .cal-card {
+      width: 82px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      text-align: center;
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+    }
+    .cal-mon {
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 5px 0;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .cal-daynum {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text-main);
+      padding: 7px 0 2px;
+      line-height: 1;
+    }
+    .cal-yr {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      padding-bottom: 6px;
+      font-weight: 700;
+    }
+    .clock-right { text-align: left; width: 185px; flex-shrink: 0; }
+    .clock-time {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .clock-date { font-size: 0.92rem; color: var(--orange); font-weight: 700; margin-top: 5px; }
+
+    .menu-links-wrap { display: flex; flex-direction: column; flex: 1; }
+    .menu-right-list { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--border); }
+    .menu-blue-item {
+      padding: 10px 8px; border-right: 1px solid var(--border); color: var(--blue);
+      font-weight: 600; font-size: 0.84rem; display: flex; align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; background: transparent; border-left: none; border-top: none; border-bottom: none;
+      text-decoration: none; white-space: nowrap;
+    }
+    .menu-blue-item:last-child { border-right: none; }
+    .menu-blue-item:hover { background: rgba(59, 130, 246, 0.12); }
+    .menu-bottom-grid { display: grid; grid-template-columns: 1fr 1fr; flex: 1; }
     .menu-red-item {
-      padding: 10px 14px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
-      color: var(--red); font-weight: 600; font-size: 0.88rem; display: flex; align-items: center; gap: 8px;
+      padding: 11px 12px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
+      color: var(--red); font-weight: 600; font-size: 0.86rem; display: flex; align-items: center; gap: 7px;
       cursor: pointer; background: transparent; border-left: none; border-top: none; text-align: left; text-decoration: none;
     }
     .menu-red-item:nth-child(2n) { border-right: none; }
     .menu-red-item:nth-last-child(-n+2) { border-bottom: none; }
-    .menu-red-item:hover { background: rgba(248,113,113,0.08); }
+    .menu-red-item:hover { background: rgba(248, 113, 113, 0.1); }
 
-    /* ===== BANNER NOEL + HAPPY BIRTHDAY + TUYẾT RƠI ===== */
+    /* ===== BANNER NOEL ĐỐI XỨNG 2 CÂY THÔNG LẤP LÁNH ===== */
     .notice-xmas {
       position: relative;
       overflow: hidden;
-      background: radial-gradient(circle at 25% 30%, #102542 0%, #071120 65%, #040812 100%);
-      padding: 18px 14px;
+      background: radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.16), transparent 36%),
+                  radial-gradient(circle at 85% 50%, rgba(250, 204, 21, 0.14), transparent 36%),
+                  radial-gradient(circle at 50% 25%, #122a4d 0%, #071222 65%, #040812 100%);
+      padding: 14px 12px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 20px;
-      min-height: 155px;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 162px;
     }
-    .snow-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 1;
-    }
+    .snow-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
     .snowflake {
-      position: absolute;
-      top: -16px;
-      color: #ffffff;
-      user-select: none;
-      opacity: 0.85;
-      text-shadow: 0 0 6px rgba(255,255,255,0.8);
-      animation: snowFall linear infinite;
+      position: absolute; top: -16px; color: #ffffff; user-select: none; opacity: 0.85;
+      text-shadow: 0 0 6px rgba(255,255,255,0.8); animation: snowFall linear infinite;
     }
     @keyframes snowFall {
       0% { transform: translateY(-10px) translateX(0) rotate(0deg); opacity: 0; }
       15% { opacity: 0.9; }
       85% { opacity: 0.9; }
-      100% { transform: translateY(185px) translateX(18px) rotate(360deg); opacity: 0; }
+      100% { transform: translateY(230px) translateX(18px) rotate(360deg); opacity: 0; }
     }
 
     .xmas-tree-wrap {
       position: relative;
       z-index: 2;
       flex-shrink: 0;
-      filter: drop-shadow(0 0 12px rgba(34, 197, 94, 0.35));
-    }
-    .tree-star {
-      transform-origin: 50px 14px;
-      animation: starPulse 1.5s infinite ease-in-out;
-    }
-    @keyframes starPulse {
-      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px #fde047); }
-      50% { transform: scale(1.18); filter: drop-shadow(0 0 14px #facc15); }
-    }
-    .tree-light { animation: lightTwinkle 1.4s infinite ease-in-out; }
-    .tl-2 { animation-delay: 0.3s; }
-    .tl-3 { animation-delay: 0.6s; }
-    .tl-4 { animation-delay: 0.9s; }
-    .tl-5 { animation-delay: 1.2s; }
-    @keyframes lightTwinkle {
-      0%, 100% { opacity: 1; r: 3.3; }
-      50% { opacity: 0.28; r: 2.1; }
-    }
-
-    .xmas-text-wrap {
-      position: relative;
-      z-index: 2;
-      text-align: center;
-      line-height: 1.5;
-    }
-    .xmas-line1 {
-      font-size: 1.38rem;
-      font-weight: 700;
-      background: linear-gradient(90deg, #fde047, #f87171, #4ade80, #fde047);
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: shimmerText 3.2s linear infinite;
-      filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.35));
-    }
-    @keyframes shimmerText {
-      to { background-position: 200% center; }
-    }
-    .xmas-line2 {
-      margin-top: 6px;
-      font-size: 1.18rem;
-      font-weight: 700;
-      color: #f9a8d4;
-      text-shadow: 0 0 10px rgba(244, 114, 182, 0.7), 0 0 18px rgba(236, 72, 153, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      flex-wrap: wrap;
+      filter: drop-shadow(0 0 14px rgba(74, 222, 128, 0.4)) drop-shadow(0 0 24px rgba(250, 204, 21, 0.25));
+    }
+    .xmas-tree-left svg { width: 102px; height: 126px; }
+    .xmas-tree-right svg { width: 96px; height: 118px; transform: scaleX(-1); }
+
+    .tree-star { transform-origin: 50px 13px; animation: starPulse 1.4s infinite ease-in-out; }
+    @keyframes starPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 7px #fde047); }
+      50% { transform: scale(1.22) rotate(8deg); filter: drop-shadow(0 0 18px #fffbeb); }
+    }
+    .tree-light { animation: lightTwinkle 1.3s infinite ease-in-out; }
+    .tl-2 { animation-delay: 0.25s; }
+    .tl-3 { animation-delay: 0.55s; }
+    .tl-4 { animation-delay: 0.85s; }
+    .tl-5 { animation-delay: 1.1s; }
+    @keyframes lightTwinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.25; transform: scale(0.68); }
+    }
+    .tree-sparkle { animation: sparkleBlink 1.7s infinite ease-in-out; transform-origin: center; }
+    .ts-2 { animation-delay: 0.45s; }
+    .ts-3 { animation-delay: 0.9s; }
+    .ts-4 { animation-delay: 1.3s; }
+    @keyframes sparkleBlink {
+      0%, 100% { opacity: 0.2; transform: scale(0.6); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .xmas-center-col {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .xmas-line1 {
+      font-size: 1.24rem; font-weight: 700;
+      background: linear-gradient(90deg, #fde047, #f87171, #4ade80, #fde047);
+      background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: shimmerText 3.2s linear infinite; filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.35));
+    }
+    @keyframes shimmerText { to { background-position: 200% center; } }
+    .xmas-line2 {
+      margin-top: 2px; font-size: 1.06rem; font-weight: 700; color: #f9a8d4;
+      text-shadow: 0 0 10px rgba(244, 114, 182, 0.7), 0 0 18px rgba(236, 72, 153, 0.45);
+      display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
     }
     .beating-heart {
-      display: inline-block;
-      color: #ef4444;
-      font-size: 1.3rem;
-      filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.9));
-      animation: heartBeat 1.1s infinite ease-in-out;
+      display: inline-block; color: #ef4444; font-size: 1.18rem;
+      filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.9)); animation: heartBeat 1.1s infinite ease-in-out;
     }
     @keyframes heartBeat {
       0%, 100% { transform: scale(1); }
@@ -142,153 +211,145 @@
       45% { transform: scale(1.05); }
       65% { transform: scale(1.22); }
     }
-/* 2 Nút phòng Ngắm sao & Đèn lồng sáng lấp lánh có trái tim */
+
+    /* 6 Nút phòng chill thu nhỏ gọn, chia 2 hàng, giữ nguyên màu cũ + lượn sóng */
     .xmas-room-links {
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
+      margin: 10px auto 0;
+      max-width: 440px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
       position: relative;
       z-index: 3;
+    }
+    @keyframes roomWave {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3.5px); }
     }
     .heart-room-btn {
       position: relative;
       overflow: hidden;
-      padding: 8px 15px;
+      padding: 5px 7px;
       border-radius: 999px;
       text-decoration: none;
-      font-size: 0.86rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: #ffffff;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
-      transition: transform 0.18s ease;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+      transition: filter 0.18s ease;
     }
-    .heart-room-btn:hover { transform: translateY(-2px) scale(1.04); }
-    .heart-room-btn:active { transform: scale(0.96); }
-
-    /* Tia sáng lấp lánh quét qua nút */
+    .heart-room-btn span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .heart-room-btn:hover { filter: brightness(1.12); }
+    .heart-room-btn:active { transform: scale(0.96) !important; }
     .heart-room-btn::after {
-      content: "";
-      position: absolute;
-      top: -20%;
-      left: -60%;
-      width: 45%;
-      height: 140%;
+      content: ""; position: absolute; top: -20%; left: -60%; width: 45%; height: 140%;
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
-      transform: skewX(-24deg);
-      animation: btnShine 2.6s infinite ease-in-out;
+      transform: skewX(-24deg); animation: btnShine 2.6s infinite ease-in-out;
     }
-    @keyframes btnShine {
-      0% { left: -60%; }
-      45%, 100% { left: 135%; }
-    }
+    @keyframes btnShine { 0% { left: -60%; } 45%, 100% { left: 135%; } }
 
-    /* Nút màu hồng sáng lấp lánh */
     .heart-room-btn.pink {
       background: linear-gradient(135deg, #ff7eb3, #f472b6, #fda4af, #ec4899);
-      background-size: 220% 220%;
-      border: 1px solid rgba(255, 210, 232, 0.9);
-      animation: pinkGlow 1.8s infinite alternate ease-in-out, gradShift 4s linear infinite;
+      background-size: 220% 220%; border: 1px solid rgba(255, 210, 232, 0.9);
+      animation: pinkGlow 1.8s infinite alternate ease-in-out, gradShift 4s linear infinite, roomWave 2.6s ease-in-out infinite 0s;
     }
     @keyframes pinkGlow {
-      from { box-shadow: 0 0 10px rgba(244, 114, 182, 0.6), 0 0 20px rgba(255, 130, 195, 0.35); }
-      to { box-shadow: 0 0 18px rgba(244, 114, 182, 0.95), 0 0 32px rgba(255, 160, 215, 0.7); }
+      from { box-shadow: 0 0 8px rgba(244, 114, 182, 0.55), 0 0 16px rgba(255, 130, 195, 0.3); }
+      to { box-shadow: 0 0 14px rgba(244, 114, 182, 0.9), 0 0 24px rgba(255, 160, 215, 0.65); }
     }
 
-    /* Nút màu xanh dương nhạt sáng lấp lánh */
     .heart-room-btn.sky {
       background: linear-gradient(135deg, #7dd3fc, #38bdf8, #bae6fd, #60a5fa);
-      background-size: 220% 220%;
-      border: 1px solid rgba(224, 242, 254, 0.95);
-      animation: skyGlow 1.8s infinite alternate ease-in-out, gradShift 4s linear infinite;
-      animation-delay: 0.5s, 0s;
+      background-size: 220% 220%; border: 1px solid rgba(224, 242, 254, 0.95);
+      animation: skyGlow 1.8s infinite alternate ease-in-out, gradShift 4s linear infinite, roomWave 2.6s ease-in-out infinite 0.3s;
     }
     @keyframes skyGlow {
-      from { box-shadow: 0 0 10px rgba(56, 189, 248, 0.6), 0 0 20px rgba(125, 211, 252, 0.35); }
-      to { box-shadow: 0 0 18px rgba(56, 189, 248, 0.95), 0 0 32px rgba(186, 230, 253, 0.75); }
+      from { box-shadow: 0 0 8px rgba(56, 189, 248, 0.55), 0 0 16px rgba(125, 211, 252, 0.3); }
+      to { box-shadow: 0 0 14px rgba(56, 189, 248, 0.9), 0 0 24px rgba(186, 230, 253, 0.7); }
     }
-    @keyframes gradShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    /* Nút Ngắm biển đêm sáng lấp lánh */
+
     .heart-room-btn.ocean {
       background: linear-gradient(135deg, #1e3a8a, #0284c7, #38bdf8, #312e81);
-      background-size: 220% 220%;
-      border: 1px solid rgba(147, 197, 253, 0.9);
-      animation: oceanGlow 1.8s infinite alternate ease-in-out, gradShift 4s linear infinite;
+      background-size: 220% 220%; border: 1px solid rgba(147, 197, 253, 0.9);
+      animation: oceanGlow 1.8s infinite alternate ease-in-out, gradShift 4s linear infinite, roomWave 2.6s ease-in-out infinite 0.6s;
     }
     @keyframes oceanGlow {
-      from { box-shadow: 0 0 10px rgba(14, 165, 233, 0.6), 0 0 20px rgba(30, 58, 138, 0.45); }
-      to { box-shadow: 0 0 18px rgba(56, 189, 248, 0.95), 0 0 32px rgba(99, 102, 241, 0.7); }
+      from { box-shadow: 0 0 8px rgba(14, 165, 233, 0.55), 0 0 16px rgba(30, 58, 138, 0.4); }
+      to { box-shadow: 0 0 14px rgba(56, 189, 248, 0.9), 0 0 24px rgba(99, 102, 241, 0.65); }
     }
-    /* Nút Ngắm cực quang sáng lấp lánh */
+
     .heart-room-btn.aurora {
       background: linear-gradient(135deg, #10b981, #06b6d4, #8b5cf6, #10b981);
-      background-size: 240% 240%;
-      border: 1px solid rgba(167, 243, 208, 0.92);
-      animation: auroraGlow 1.8s infinite alternate ease-in-out, gradShift 4s linear infinite;
-      animation-delay: 0.3s, 0s;
+      background-size: 240% 240%; border: 1px solid rgba(167, 243, 208, 0.92);
+      animation: auroraGlow 1.8s infinite alternate ease-in-out, gradShift 4s linear infinite, roomWave 2.6s ease-in-out infinite 0.9s;
     }
     @keyframes auroraGlow {
-      from { box-shadow: 0 0 10px rgba(16, 185, 129, 0.65), 0 0 20px rgba(139, 92, 246, 0.4); }
-      to { box-shadow: 0 0 18px rgba(52, 211, 153, 0.95), 0 0 32px rgba(167, 139, 250, 0.78); }
+      from { box-shadow: 0 0 8px rgba(16, 185, 129, 0.6), 0 0 16px rgba(139, 92, 246, 0.35); }
+      to { box-shadow: 0 0 14px rgba(52, 211, 153, 0.9), 0 0 24px rgba(167, 139, 250, 0.72); }
     }
-    /* Nút Thảo nguyên xanh sáng lấp lánh */
+
     .heart-room-btn.meadow {
       background: linear-gradient(135deg, #16a34a, #22c55e, #f97316, #16a34a);
-      background-size: 240% 240%;
-      border: 1px solid rgba(187, 247, 208, 0.92);
-      animation: meadowGlow 1.8s infinite alternate ease-in-out, gradShift 4s linear infinite;
+      background-size: 240% 240%; border: 1px solid rgba(187, 247, 208, 0.92);
+      animation: meadowGlow 1.8s infinite alternate ease-in-out, gradShift 4s linear infinite, roomWave 2.6s ease-in-out infinite 1.2s;
     }
     @keyframes meadowGlow {
-      from { box-shadow: 0 0 10px rgba(34, 197, 94, 0.6), 0 0 20px rgba(249, 115, 22, 0.4); }
-      to { box-shadow: 0 0 18px rgba(74, 222, 128, 0.95), 0 0 32px rgba(251, 146, 60, 0.78); }
+      from { box-shadow: 0 0 8px rgba(34, 197, 94, 0.55), 0 0 16px rgba(249, 115, 22, 0.35); }
+      to { box-shadow: 0 0 14px rgba(74, 222, 128, 0.9), 0 0 24px rgba(251, 146, 60, 0.72); }
     }
-    .btn-heart-ico {
-      display: inline-block;
-      animation: heartBeat 1.2s infinite ease-in-out;
+
+    .heart-room-btn.hilltop {
+      background: linear-gradient(135deg, #ea580c, #f59e0b, #ec4899, #ea580c);
+      background-size: 240% 240%; border: 1px solid rgba(254, 215, 170, 0.92);
+      animation: hilltopGlow 1.8s infinite alternate ease-in-out, gradShift 4s linear infinite, roomWave 2.6s ease-in-out infinite 1.5s;
     }
-    .compose-box { padding: 10px 12px 12px; }
-    .compose-label { display: flex; justify-content: space-between; align-items: center; color: var(--green); font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
-    .active-room-tag { color: var(--orange); font-size: 0.82rem; background: rgba(245, 158, 11, 0.12); padding: 2px 8px; border-radius: 5px; }
+    @keyframes hilltopGlow {
+      from { box-shadow: 0 0 8px rgba(245, 158, 11, 0.55), 0 0 16px rgba(236, 72, 153, 0.35); }
+      to { box-shadow: 0 0 14px rgba(251, 146, 60, 0.9), 0 0 24px rgba(244, 114, 182, 0.72); }
+    }
+    @keyframes gradShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    .btn-heart-ico { display: inline-block; flex-shrink: 0; animation: heartBeat 1.2s infinite ease-in-out; }
+
+    /* Khung Chat & Hoạt động */
+    .compose-box { padding: 12px; }
+    .compose-label { display: flex; justify-content: space-between; align-items: center; color: var(--green); font-size: 0.88rem; font-weight: 600; margin-bottom: 8px; }
+    .active-room-tag { color: var(--orange); font-size: 0.82rem; background: rgba(245, 158, 11, 0.14); padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3); }
     .textarea-wrap { display: flex; align-items: flex-end; gap: 6px; }
     #chat-input {
-      width: 100%; min-height: 76px; padding: 10px 12px; background: #1a1d22; border: 1px solid #383d46;
-      border-radius: 6px; color: #f8fafc; font-size: 0.93rem; resize: vertical; outline: none;
+      width: 100%; min-height: 86px; padding: 10px 12px; background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text-main); font-size: 16px; resize: vertical; outline: none;
     }
-    body.light #chat-input { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
     #chat-input:focus { border-color: var(--blue); }
     .clear-btn { background: transparent; border: none; color: var(--text-sub); font-size: 1.1rem; cursor: pointer; padding: 4px; }
-    .compose-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
-    .tool-btn { width: 38px; height: 36px; background: #1c1f24; border: 1px solid #3a3f47; border-radius: 6px; color: #e5e7eb; font-size: 1.05rem; cursor: pointer; }
-    body.light .tool-btn { background: #e2e8f0; color: #0f172a; border-color: #cbd5e1; }
+    .compose-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; }
+    .tool-btn { width: 38px; height: 36px; background: var(--bg-btn); border: 1px solid var(--border); border-radius: 8px; color: var(--text-main); font-size: 1.05rem; cursor: pointer; }
     .tool-btn:hover { border-color: var(--orange); }
     .picker-panel { display: none; margin-top: 8px; padding: 10px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; flex-wrap: wrap; gap: 6px; }
     .picker-panel.open { display: flex; }
     .emoji-opt { background: transparent; border: none; font-size: 1.35rem; padding: 4px 7px; cursor: pointer; }
-    .sticker-opt { background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-size: 2rem; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+    .sticker-opt { background: rgba(255,255,255,0.05); border: 1px solid var(--border); font-size: 2rem; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
     .color-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
     .color-dot.active { border-color: #fff; transform: scale(1.15); }
 
-    .msg-card { padding: 12px; border-bottom: 1px solid var(--border); background: var(--bg-panel); }
+    .msg-card { padding: 12px; border-bottom: 1px solid var(--border); background: transparent; }
     .msg-card:last-child { border-bottom: none; }
     .msg-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
     .msg-user-info { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
     .msg-name-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.92rem; }
-    .msg-username { font-weight: 700; color: #f8fafc; }
-    body.light .msg-username { color: #0f172a; }
+    .msg-username { font-weight: 700; color: var(--text-main); }
     .msg-time-ago { color: var(--text-sub); font-size: 0.8rem; }
     .msg-stats-line { margin-top: 3px; font-size: 0.82rem; }
     .stat-lbl { color: var(--green); font-weight: 600; }
     .msg-actions { display: flex; gap: 5px; }
-    .mini-btn { background: #14171c; border: 1px solid #374151; color: #cbd5e1; padding: 4px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 600; cursor: pointer; text-decoration: none; }
-    body.light .mini-btn { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .mini-btn { background: var(--bg-btn); border: 1px solid var(--border); color: var(--text-main); padding: 4px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer; text-decoration: none; }
     .mini-btn:hover { border-color: var(--orange); color: var(--orange); }
     .msg-body { margin-top: 9px; font-size: 0.95rem; line-height: 1.5; word-break: break-word; }
     .msg-sticker { font-size: 3.2rem; display: block; margin: 4px 0; }
@@ -296,161 +357,216 @@
     .msg-status-sig { margin-top: 8px; font-size: 0.82rem; color: var(--green); }
     .msg-status-sig span { color: var(--text-sub); font-style: italic; }
     .bottom-pager-row { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); }
-    .btn-next { background: #1d6bf3; color: #fff; border: none; border-radius: 6px; padding: 8px 18px; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+    .btn-next { background: var(--accent-btn); color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
 
-    @media (max-width: 580px) {
-      .rooms-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-      .notice-xmas { flex-direction: column; gap: 10px; padding: 16px 10px; }
-      .xmas-line1 { font-size: 1.2rem; }
-      .xmas-line2 { font-size: 1.05rem; }
+    /* ===== RESPONSIVE TRÊN ĐIỆN THOẠI ===== */
+    @media (max-width: 899px) {
+      .home-top-grid, .home-bottom-grid { grid-template-columns: 1fr; }
+      .home-left-col { display: contents; }
+      .rooms-box { order: 1; }
+      .menu-box { order: 2; }
+      .notice-box { order: 3; }
+
+      .rooms-grid { padding: 8px; gap: 6px; grid-template-columns: repeat(4, 1fr); }
+      .room-card { padding: 9px 4px; }
+      .room-ico { font-size: 1.1rem; margin-bottom: 2px; }
+      .room-name { font-size: 0.74rem; }
+      .room-count { font-size: 0.72rem; }
+
+      .menu-inner { display: grid; grid-template-columns: 112px 1fr; }
+      .clock-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border-bottom: none;
+        border-right: 1px solid var(--border);
+        padding: 10px 6px;
+      }
+      .cal-card { width: 62px; border-radius: 9px; }
+      .cal-mon { font-size: 0.56rem; padding: 3px 0; }
+      .cal-daynum { font-size: 1.28rem; padding: 4px 0 1px; }
+      .cal-yr { font-size: 0.58rem; padding-bottom: 3px; }
+      .clock-right { text-align: center; min-width: 0; width: 100%; }
+      .clock-time { font-size: 1.05rem; letter-spacing: 0.4px; }
+      .clock-date { font-size: 0.72rem; margin-top: 2px; }
+
+      .menu-right-list { grid-template-columns: 1fr; }
+      .menu-blue-item { border-right: none; border-bottom: 1px solid var(--border); justify-content: flex-start; padding: 8px 10px; font-size: 0.78rem; }
+      .menu-blue-item:last-child { border-bottom: none; }
+      .menu-red-item { padding: 8px 9px; font-size: 0.77rem; }
+
+      .notice-xmas {
+        display: grid;
+        grid-template-columns: 56px 1fr 56px;
+        grid-template-areas:
+          "tl hero tr"
+          "btns btns btns";
+        align-items: center;
+        gap: 8px 4px;
+        padding: 12px 9px;
+      }
+      .xmas-tree-left { grid-area: tl; }
+      .xmas-tree-right { grid-area: tr; }
+      .xmas-tree-left svg, .xmas-tree-right svg { width: 54px; height: 68px; }
+      .xmas-center-col { display: contents; }
+      .xmas-heading-box { grid-area: hero; text-align: center; position: relative; z-index: 2; }
+      .xmas-line1 { font-size: 1.02rem; }
+      .xmas-line2 { font-size: 0.88rem; gap: 4px; }
+      .beating-heart { font-size: 1rem; }
+      .xmas-room-links {
+        grid-area: btns;
+        max-width: 100%;
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 2px;
+      }
+      .heart-room-btn { font-size: 0.68rem; padding: 5px 5px; }
+    }
+    @media (max-width: 350px) {
+      .rooms-grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
-<body>
+<body class="home-page">
   <div class="wap-container">
     <div id="wap-header"></div>
 
-    <!-- 4 PHÒNG CHAT -->
-    <div class="box">
-      <div class="sec-header"><span>🏢 Phòng chat</span></div>
-      <div class="rooms-grid">
-        <div class="room-card" data-room="Bữa tiệc"><div class="room-ico">🏠</div><div class="room-name">Bữa tiệc</div><div class="room-count">👤 <span id="cnt-Bữa tiệc">0</span></div></div>
-        <div class="room-card" data-room="Trò chơi"><div class="room-ico">🎮</div><div class="room-name">Trò chơi</div><div class="room-count">👤 <span id="cnt-Trò chơi">0</span></div></div>
-        <div class="room-card" data-room="Giao lưu"><div class="room-ico">💬</div><div class="room-name">Giao lưu</div><div class="room-count">👤 <span id="cnt-Giao lưu">0</span></div></div>
-        <div class="room-card active" data-room="Chat room"><div class="room-ico">💬</div><div class="room-name">Chat room</div><div class="room-count">👤 <span id="cnt-Chat room">1</span></div></div>
-      </div>
-    </div>
-
-    <!-- MENU -->
-    <div class="box" id="menu-section">
-      <div class="sec-header"><span>☰ Menu</span></div>
-      <div class="menu-top">
-        <div class="clock-box">
-          <div class="clock-time" id="clock-time">--:--</div>
-          <div class="clock-date" id="clock-date">Đang tải...</div>
-        </div>
-        <div class="menu-right-list">
-          <a class="menu-blue-item" href="/profile">👤 Trang cá nhân</a>
-          <button class="menu-blue-item" id="btn-search-id">🔍 Tìm kiếm ID</button>
-          <button class="menu-blue-item" id="btn-leaderboard">📊 Bảng xếp hạng</button>
-        </div>
-      </div>
-      <div class="menu-bottom-grid">
-        <a class="menu-red-item" href="/diendan">💬 Diễn đàn</a>
-        <a class="menu-red-item" href="/friends">👥 Bạn bè</a>
-        <button class="menu-red-item" id="btn-levels">📊 Bảng cấp độ</button>
-        <a class="menu-red-item" href="/profile/settings">⚙️ Cài đặt</a>
-        <button class="menu-red-item" id="btn-stats">📈 Thống kê</button>
-        <button class="menu-red-item" onclick="switchRoom('Trò chơi')">🎮 Khu giải trí</button>
-      </div>
-    </div>
-
-    <!-- THÔNG BÁO: CÂY THÔNG NOEL + MERRY CHRISTMAS & HAPPY BIRTHDAY + TUYẾT RƠI -->
-    <div class="box">
-      <div class="sec-header">
-        <span>📢 Thông báo</span>
-        <button class="refresh-link" id="btn-refresh">↻ Làm mới</button>
-      </div>
-
-      <div class="notice-xmas">
-        <div class="snow-layer" id="snow-layer"></div>
-
-        <!-- Cây thông Noel nhấp nháy lung linh -->
-        <div class="xmas-tree-wrap">
-          <svg width="96" height="114" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-            <!-- Thân cây -->
-            <rect x="43" y="96" width="14" height="18" rx="2" fill="#78350f"/>
-            <!-- Tán cây 3 tầng -->
-            <polygon points="50,36 14,98 86,98" fill="#15803d"/>
-            <polygon points="50,24 20,76 80,76" fill="#16a34a"/>
-            <polygon points="50,14 27,54 73,54" fill="#22c55e"/>
-            <!-- Ngôi sao đỉnh cây -->
-            <polygon class="tree-star" points="50,2 53,10 61,10 55,15 57,23 50,18 43,23 45,15 39,10 47,10" fill="#fde047"/>
-            <!-- Đèn trang trí nhấp nháy -->
-            <circle class="tree-light tl-1" cx="44" cy="36" r="3.3" fill="#ef4444"/>
-            <circle class="tree-light tl-2" cx="57" cy="43" r="3.3" fill="#fde047"/>
-            <circle class="tree-light tl-3" cx="37" cy="59" r="3.3" fill="#38bdf8"/>
-            <circle class="tree-light tl-4" cx="52" cy="64" r="3.3" fill="#f472b6"/>
-            <circle class="tree-light tl-5" cx="65" cy="68" r="3.3" fill="#fde047"/>
-            <circle class="tree-light tl-2" cx="30" cy="84" r="3.3" fill="#f472b6"/>
-            <circle class="tree-light tl-1" cx="46" cy="88" r="3.3" fill="#38bdf8"/>
-            <circle class="tree-light tl-4" cx="61" cy="82" r="3.3" fill="#ef4444"/>
-            <circle class="tree-light tl-3" cx="72" cy="90" r="3.3" fill="#fde047"/>
-            <!-- Hộp quà dưới gốc -->
-            <rect x="20" y="102" width="15" height="12" rx="2" fill="#ef4444"/>
-            <rect x="26" y="102" width="3" height="12" fill="#fde047"/>
-            <rect x="65" y="104" width="14" height="10" rx="2" fill="#3b82f6"/>
-            <rect x="71" y="104" width="3" height="10" fill="#f472b6"/>
-          </svg>
-        </div>
-
-       <!-- Chữ chúc mừng -->
-        <div class="xmas-text-wrap">
-          <div class="xmas-line1">Merry Christmas &amp;</div>
-          <div class="xmas-line2">
-            <span>Happy Birthday to you</span>
-            <span class="beating-heart">❤️</span>
+    <!-- PHẦN TRÊN: PHÒNG CHAT + THÔNG BÁO (TRÁI) & MENU + ĐỒNG HỒ (PHẢI) -->
+    <div class="home-top-grid">
+      <div class="home-left-col">
+        <!-- 4 PHÒNG CHAT -->
+        <div class="box rooms-box">
+          <div class="sec-header"><span>🏢 Phòng chat</span></div>
+          <div class="rooms-grid">
+            <div class="room-card" data-room="Bữa tiệc"><div class="room-ico">🏠</div><div class="room-name">Bữa tiệc</div><div class="room-count">👤 <span id="cnt-Bữa tiệc">0</span></div></div>
+            <div class="room-card" data-room="Trò chơi"><div class="room-ico">🎮</div><div class="room-name">Trò chơi</div><div class="room-count">👤 <span id="cnt-Trò chơi">0</span></div></div>
+            <div class="room-card" data-room="Giao lưu"><div class="room-ico">💬</div><div class="room-name">Giao lưu</div><div class="room-count">👤 <span id="cnt-Giao lưu">0</span></div></div>
+            <div class="room-card active" data-room="Chat room"><div class="room-ico">👑</div><div class="room-name">Chat room</div><div class="room-count">👤 <span id="cnt-Chat room">1</span></div></div>
           </div>
-          <div class="xmas-room-links">
-            <a href="/phong-ngam-sao" class="heart-room-btn pink">
-              <span class="btn-heart-ico">💖</span>
-              <span>Phòng ngắm sao</span>
-            </a>
-            <a href="/troi-den-long" class="heart-room-btn sky">
-              <span class="btn-heart-ico">🩵</span>
-              <span>Bầu trời đèn lồng</span>
-            </a>
+        </div>
+
+        <!-- THÔNG BÁO: 2 CÂY THÔNG LẤP LÁNH ĐỐI XỨNG + 6 NÚT THU NHỎ LƯỢN SÓNG -->
+        <div class="box notice-box">
+          <div class="sec-header">
+            <span>📢 Thông báo</span>
+            <button class="refresh-link" id="btn-refresh">↻ Làm mới</button>
           </div>
-          <div class="xmas-room-links" style="margin-top:8px;">
-         <a href="/bien-dem" class="heart-room-btn ocean">
-           <span class="btn-heart-ico">🌊</span>
-           <span>Ngắm biển đêm</span>
-         </a> <a href="/cuc-quang" class="heart-room-btn aurora">
-           <span class="btn-heart-ico">🌌</span>
-           <span>Ngắm cực quang</span>
-         </a>
-       </div>
-       <div class="xmas-room-links" style="margin-top:8px;">
-         <a href="/thao-nguyen-xanh" class="heart-room-btn meadow">
-           <span class="btn-heart-ico">🐑</span>
-           <span>Thảo nguyên xanh</span>
-         </a>
-       </div>
+
+          <div class="notice-xmas">
+            <div class="snow-layer" id="snow-layer"></div>
+
+            <!-- Cây thông trái lấp lánh -->
+            <div class="xmas-tree-wrap xmas-tree-left" id="tree-slot-left"></div>
+
+            <div class="xmas-center-col">
+              <div class="xmas-heading-box">
+                <div class="xmas-line1">Merry Christmas &amp;</div>
+                <div class="xmas-line2">
+                  <span>Happy Birthday to you</span>
+                  <span class="beating-heart">❤️</span>
+                </div>
+              </div>
+              <div class="xmas-room-links">
+                <a href="/phong-ngam-sao" class="heart-room-btn pink">
+                  <span class="btn-heart-ico">💖</span><span>Phòng ngắm sao</span>
+                </a>
+                <a href="/troi-den-long" class="heart-room-btn sky">
+                  <span class="btn-heart-ico">🏮</span><span>Bầu trời đèn lồng</span>
+                </a>
+                <a href="/bien-dem" class="heart-room-btn ocean">
+                  <span class="btn-heart-ico">🌊</span><span>Ngắm biển đêm</span>
+                </a>
+                <a href="/cuc-quang" class="heart-room-btn aurora">
+                  <span class="btn-heart-ico">🌌</span><span>Ngắm cực quang</span>
+                </a>
+                <a href="/thao-nguyen-xanh" class="heart-room-btn meadow">
+                  <span class="btn-heart-ico">🐑</span><span>Thảo nguyên xanh</span>
+                </a>
+                <a href="/dinh-doi-thao-nguyen" class="heart-room-btn hilltop">
+                  <span class="btn-heart-ico">🌄</span><span>Đỉnh đồi thảo nguyên</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Cây thông phải đối xứng lấp lánh -->
+            <div class="xmas-tree-wrap xmas-tree-right" id="tree-slot-right"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENU & ĐỒNG HỒ -->
+      <div class="box menu-box" id="menu-section">
+        <div class="menu-inner">
+          <div class="clock-box">
+            <div class="cal-card">
+              <div class="cal-mon" id="cal-mon">THÁNG --</div>
+              <div class="cal-daynum" id="cal-day">--</div>
+              <div class="cal-yr" id="cal-yr">----</div>
+            </div>
+            <div class="clock-right">
+              <div class="clock-time" id="clock-time">--:--:--</div>
+              <div class="clock-date" id="clock-date">Đang tải...</div>
+            </div>
+          </div>
+          <div class="menu-links-wrap">
+            <div class="menu-right-list">
+              <a class="menu-blue-item" href="/profile">👤 Hồ sơ</a>
+              <button class="menu-blue-item" id="btn-search-id">🔍 Tìm ID</button>
+              <button class="menu-blue-item" id="btn-leaderboard">📊 Xếp hạng</button>
+            </div>
+            <div class="menu-bottom-grid">
+              <a class="menu-red-item" href="/diendan">💬 Diễn đàn</a>
+              <a class="menu-red-item" href="/friends">👥 Bạn bè</a>
+              <button class="menu-red-item" id="btn-levels">📊 Bảng cấp độ</button>
+              <a class="menu-red-item" href="/profile/settings">⚙️ Cài đặt</a>
+              <button class="menu-red-item" id="btn-stats">📈 Thống kê</button>
+              <button class="menu-red-item" onclick="switchRoom('Trò chơi')">🎮 Khu giải trí</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- KHUNG CHAT CHÍNH -->
-    <div class="box" id="chat-section">
-      <div class="compose-box">
-        <div class="compose-label">
-          <span>Nội dung:</span>
-          <span class="active-room-tag" id="current-room-label">Phòng: Chat room</span>
+    <!-- PHẦN DƯỚI: KHUNG CHAT (TRÁI) & HOẠT ĐỘNG / TIN NHẮN (PHẢI) -->
+    <div class="home-bottom-grid" id="chat-section">
+      <div class="box">
+        <div class="sec-header"><span>💬 Khung chat</span></div>
+        <div class="compose-box">
+          <div class="compose-label">
+            <span>Nội dung:</span>
+            <span class="active-room-tag" id="current-room-label">Phòng: Chat room</span>
+          </div>
+          <form id="chat-form">
+            <div class="textarea-wrap">
+              <textarea id="chat-input" placeholder="Nhập nội dung chat tại đây..."></textarea>
+              <button type="button" class="clear-btn" id="btn-clear-input" title="Xóa nội dung">🗑️</button>
+            </div>
+            <div class="compose-actions">
+              <button type="submit" class="btn-send">✈️ Gửi</button>
+              <button type="button" class="tool-btn" id="btn-emoji" title="Emoji">😊</button>
+              <button type="button" class="tool-btn" id="btn-color" title="Màu chữ">🎨</button>
+              <button type="button" class="tool-btn" id="btn-image" title="Tải ảnh / Chụp ảnh">🖼️</button>
+              <button type="button" class="tool-btn" id="btn-sticker" title="Sticker lớn">🐱</button>
+            </div>
+            <div class="picker-panel" id="emoji-panel"></div>
+            <div class="picker-panel" id="color-panel"></div>
+            <div class="picker-panel" id="sticker-panel"></div>
+          </form>
         </div>
-        <form id="chat-form">
-          <div class="textarea-wrap">
-            <textarea id="chat-input" placeholder="Nhập nội dung chat tại đây..."></textarea>
-            <button type="button" class="clear-btn" id="btn-clear-input" title="Xóa nội dung">🗑️</button>
-          </div>
-          <div class="compose-actions">
-            <button type="submit" class="btn-send">✈️ Gửi</button>
-            <button type="button" class="tool-btn" id="btn-emoji" title="Emoji">😊</button>
-            <button type="button" class="tool-btn" id="btn-color" title="Màu chữ">🎨</button>
-            <button type="button" class="tool-btn" id="btn-image" title="Tải ảnh / Chụp ảnh">🖼️</button>
-            <button type="button" class="tool-btn" id="btn-sticker" title="Sticker lớn">🐱</button>
-          </div>
-          <div class="picker-panel" id="emoji-panel"></div>
-          <div class="picker-panel" id="color-panel"></div>
-          <div class="picker-panel" id="sticker-panel"></div>
-        </form>
       </div>
 
-      <div class="pager-bar" id="pager-top"></div>
-      <div id="msg-list"><div style="padding:24px;text-align:center;color:var(--text-sub);">Đang tải tin nhắn...</div></div>
-      <div class="pager-bar" id="pager-bottom"></div>
-      <div class="bottom-pager-row">
-        <button class="btn-next" id="btn-next-page">Next ›</button>
-        <div style="font-size:0.9rem;font-weight:600;"><span style="color:var(--green);">Tổng:</span> <strong id="total-msgs">0</strong></div>
+      <div class="box">
+        <div class="sec-header"><span>💬 Hoạt động</span></div>
+        <div class="pager-bar" id="pager-top"></div>
+        <div id="msg-list"><div style="padding:24px;text-align:center;color:var(--text-sub);">Đang tải tin nhắn...</div></div>
+        <div class="pager-bar" id="pager-bottom"></div>
+        <div class="bottom-pager-row">
+          <button class="btn-next" id="btn-next-page">Next ›</button>
+          <div style="font-size:0.9rem;font-weight:600;"><span style="color:var(--green);">Tổng:</span> <strong id="total-msgs">0</strong></div>
+        </div>
       </div>
     </div>
 
@@ -460,17 +576,82 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/common.js"></script>
   <script>
-    // Tạo hiệu ứng tuyết rơi trong khung Thông báo
+    // Tạo 2 cây thông Noel lấp lánh đối xứng
+    function createSparklingTreeSVG(uid) {
+      return `
+        <svg viewBox="0 0 100 124" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="aura-${uid}" cx="50%" cy="48%" r="50%">
+              <stop offset="0%" stop-color="#fde047" stop-opacity="0.32"/>
+              <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="pine-${uid}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#34d399"/>
+              <stop offset="55%" stop-color="#16a34a"/>
+              <stop offset="100%" stop-color="#065f46"/>
+            </linearGradient>
+          </defs>
+          <circle cx="50" cy="60" r="46" fill="url(#aura-${uid})"/>
+          <rect x="44" y="96" width="12" height="19" rx="2" fill="#78350f"/>
+          <!-- Tán thông 4 tầng -->
+          <polygon points="50,46 11,100 89,100" fill="url(#pine-${uid})" stroke="#064e3b" stroke-width="0.8"/>
+          <polygon points="50,34 16,80 84,80" fill="url(#pine-${uid})" stroke="#064e3b" stroke-width="0.8"/>
+          <polygon points="50,23 22,61 78,61" fill="url(#pine-${uid})" stroke="#064e3b" stroke-width="0.8"/>
+          <polygon points="50,13 31,42 69,42" fill="#22c55e"/>
+          <!-- Dây kim tuyến vàng uốn lượn -->
+          <path d="M35 36 Q50 43 65 36" fill="none" stroke="#fde047" stroke-width="1.6" stroke-dasharray="2 2" opacity="0.9"/>
+          <path d="M26 55 Q50 66 74 55" fill="none" stroke="#fef08a" stroke-width="1.8" stroke-dasharray="2.2 2" opacity="0.9"/>
+          <path d="M19 75 Q50 88 81 75" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="2.4 2" opacity="0.9"/>
+          <path d="M14 94 Q50 104 86 94" fill="none" stroke="#fef08a" stroke-width="2" stroke-dasharray="2.4 2" opacity="0.88"/>
+          <!-- Ngôi sao đỉnh rực sáng -->
+          <g class="tree-star">
+            <polygon points="50,1 53.5,9.5 62.5,9.5 55.2,14.8 57.8,23.5 50,18.2 42.2,23.5 44.8,14.8 37.5,9.5 46.5,9.5" fill="#fef08a" stroke="#f59e0b" stroke-width="0.7"/>
+            <circle cx="50" cy="13" r="3" fill="#ffffff"/>
+          </g>
+          <!-- Đèn lấp lánh nhiều màu -->
+          <circle class="tree-light tl-1" cx="44" cy="31" r="2.8" fill="#fb7185"/>
+          <circle class="tree-light tl-2" cx="56" cy="35" r="2.8" fill="#fef08a"/>
+          <circle class="tree-light tl-3" cx="37" cy="48" r="3.1" fill="#38bdf8"/>
+          <circle class="tree-light tl-4" cx="52" cy="52" r="3" fill="#f472b6"/>
+          <circle class="tree-light tl-5" cx="64" cy="49" r="2.9" fill="#fde047"/>
+          <circle class="tree-light tl-2" cx="29" cy="68" r="3.2" fill="#f472b6"/>
+          <circle class="tree-light tl-1" cx="44" cy="72" r="3.1" fill="#fef08a"/>
+          <circle class="tree-light tl-4" cx="59" cy="69" r="3.2" fill="#38bdf8"/>
+          <circle class="tree-light tl-3" cx="72" cy="74" r="2.9" fill="#ef4444"/>
+          <circle class="tree-light tl-5" cx="23" cy="90" r="3.3" fill="#38bdf8"/>
+          <circle class="tree-light tl-2" cx="39" cy="92" r="3.2" fill="#ef4444"/>
+          <circle class="tree-light tl-1" cx="55" cy="91" r="3.3" fill="#fde047"/>
+          <circle class="tree-light tl-4" cx="71" cy="89" r="3.1" fill="#f472b6"/>
+          <circle class="tree-light tl-3" cx="81" cy="94" r="2.8" fill="#ffffff"/>
+          <!-- Sao nhỏ lấp lánh quanh cây -->
+          <path class="tree-sparkle ts-1" d="M20 28 L21.5 32 L25.5 33.5 L21.5 35 L20 39 L18.5 35 L14.5 33.5 L18.5 32 Z" fill="#fef08a"/>
+          <path class="tree-sparkle ts-2" d="M80 34 L81.2 37.2 L84.5 38.5 L81.2 39.8 L80 43 L78.8 39.8 L75.5 38.5 L78.8 37.2 Z" fill="#bae6fd"/>
+          <path class="tree-sparkle ts-3" d="M13 62 L14.2 65.2 L17.5 66.5 L14.2 67.8 L13 71 L11.8 67.8 L8.5 66.5 L11.8 65.2 Z" fill="#fbcfe8"/>
+          <path class="tree-sparkle ts-4" d="M87 64 L88.2 67.2 L91.5 68.5 L88.2 69.8 L87 73 L85.8 69.8 L82.5 68.5 L85.8 67.2 Z" fill="#fef08a"/>
+          <!-- Hộp quà dưới gốc -->
+          <rect x="18" y="103" width="16" height="13" rx="2" fill="#ef4444"/>
+          <rect x="24.5" y="103" width="3" height="13" fill="#fde047"/>
+          <rect x="18" y="108" width="16" height="2.5" fill="#fde047"/>
+          <rect x="66" y="104" width="15" height="12" rx="2" fill="#2563eb"/>
+          <rect x="72" y="104" width="3" height="12" fill="#f9a8d4"/>
+          <rect x="66" y="109" width="15" height="2.4" fill="#f9a8d4"/>
+        </svg>
+      `;
+    }
+    document.getElementById('tree-slot-left').innerHTML = createSparklingTreeSVG('l');
+    document.getElementById('tree-slot-right').innerHTML = createSparklingTreeSVG('r');
+
     (function initSnow() {
       const layer = document.getElementById('snow-layer');
       if (!layer) return;
-      const flakes = ['❄', '❅', '•', '*'];
-      for (let i = 0; i < 24; i++) {
+      const flakes = ['❄', '❅', '•', '✦'];
+      for (let i = 0; i < 26; i++) {
         const s = document.createElement('span');
         s.className = 'snowflake';
         s.textContent = flakes[i % flakes.length];
         s.style.left = Math.random() * 100 + '%';
-        s.style.fontSize = (9 + Math.random() * 9) + 'px';
+        s.style.fontSize = (8 + Math.random() * 8) + 'px';
         s.style.animationDuration = (3.5 + Math.random() * 4.5) + 's';
         s.style.animationDelay = (-Math.random() * 6) + 's';
         layer.appendChild(s);
@@ -491,7 +672,7 @@
 
     const chatInput = document.getElementById('chat-input');
     if (userSettings.textareaRows) {
-      chatInput.style.minHeight = Math.max(54, userSettings.textareaRows * 25) + 'px';
+      chatInput.style.minHeight = Math.max(60, userSettings.textareaRows * 26) + 'px';
     }
     if (userSettings.emojis === false) {
       document.getElementById('btn-emoji').style.display = 'none';
@@ -502,15 +683,18 @@
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
       const dd = String(now.getDate()).padStart(2, '0');
       const mo = String(now.getMonth() + 1).padStart(2, '0');
       const yyyy = now.getFullYear();
-      const dayName = daysVN[now.getDay()];
-      document.getElementById('clock-time').textContent = `${hh}:${mm}`;
-      document.getElementById('clock-date').textContent = `${dayName} - ${dd}/${mo}/${yyyy}`;
+      document.getElementById('cal-mon').textContent = `THÁNG ${mo}`;
+      document.getElementById('cal-day').textContent = dd;
+      document.getElementById('cal-yr').textContent = yyyy;
+      document.getElementById('clock-time').textContent = `${hh}:${mm}:${ss}`;
+      document.getElementById('clock-date').textContent = daysVN[now.getDay()];
     }
     updateClock();
-    setInterval(updateClock, 15000);
+    setInterval(updateClock, 1000);
 
     const emojiPanel = document.getElementById('emoji-panel');
     const colorPanel = document.getElementById('color-panel');
@@ -750,7 +934,7 @@
 
     document.getElementById('btn-search-id').onclick = () => {
       openModal('🔍 Tìm kiếm thành viên theo ID', (body) => {
-        body.innerHTML = `<label style="color:#22c55e;font-weight:600;">Nhập số ID thành viên:</label><input class="m-input" id="m-search-input" type="number" placeholder="1" /><button class="m-btn" id="m-search-btn">Xem Hồ sơ</button>`;
+        body.innerHTML = `<label style="color:var(--green);font-weight:600;">Nhập số ID thành viên:</label><input class="m-input" id="m-search-input" type="number" placeholder="1" /><button class="m-btn" id="m-search-btn">Xem Hồ sơ</button>`;
         document.getElementById('m-search-btn').onclick = () => {
           const id = document.getElementById('m-search-input').value.trim();
           if (id) window.location.href = '/profile?user=' + encodeURIComponent(id);
