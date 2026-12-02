@@ -53,7 +53,7 @@ canvas {
   transition: opacity 1.5s ease;
   pointer-events: none;
   white-space: nowrap;
-  max-width: 92vw;
+  max-width: calc(100vw - 116px);
   overflow: hidden;
   text-overflow: ellipsis;
   z-index: 10;
@@ -65,12 +65,32 @@ canvas {
   right: 0;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 0 12px;
   justify-content: center;
   z-index: 10;
   pointer-events: none;
 }
 .bar button { pointer-events: auto; }
+button.lotus-btn {
+  border-color: rgba(255, 175, 205, 0.58);
+  color: #ffe2ee;
+  background: rgba(44, 20, 38, 0.52);
+}
+button.lotus-btn:hover {
+  background: rgba(78, 34, 66, 0.74);
+  border-color: rgba(255, 198, 220, 0.85);
+}
+button.scene-btn {
+  border-color: rgba(160, 215, 255, 0.52);
+  color: #e4f4ff;
+  background: rgba(18, 30, 62, 0.56);
+}
+button.scene-btn:hover {
+  background: rgba(34, 56, 108, 0.78);
+  border-color: rgba(190, 232, 255, 0.85);
+}
 .letter {
   position: fixed;
   left: 0;
@@ -117,6 +137,8 @@ canvas {
   outline: none;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  user-select: text;
+  -webkit-user-select: text;
 }
 .lw input::placeholder { color: rgba(246, 238, 220, 0.55); }
 .lw input:focus-visible { border-color: var(--accent); }
@@ -145,17 +167,19 @@ button.main {
 button.main:hover { background: rgba(74, 48, 22, 0.75); }
 
 /* Menu chọn âm thanh đa chế độ */
-.audio-wrap {
+.audio-wrap, .scene-wrap {
   position: relative;
   display: inline-flex;
   pointer-events: auto;
 }
-.audio-menu {
+.audio-menu, .scene-menu {
   position: absolute;
   bottom: calc(100% + 12px);
   right: 0;
   width: min(276px, 86vw);
-  background: rgba(8, 15, 34, 0.84);
+  max-height: 74vh;
+  overflow-y: auto;
+  background: rgba(8, 15, 34, 0.86);
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: 10px;
@@ -167,7 +191,13 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
   gap: 4px;
   z-index: 30;
 }
-.audio-wrap.open .audio-menu { display: flex; }
+.scene-menu {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+.audio-wrap.open .audio-menu,
+.scene-wrap.open .scene-menu { display: flex; }
 .audio-title {
   font-size: 12px;
   font-weight: 600;
@@ -176,7 +206,7 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
   color: rgba(246, 238, 220, 0.6);
   padding: 4px 10px 6px;
 }
-.audio-opt {
+.audio-opt, .scene-opt {
   width: 100%;
   text-align: left;
   border-radius: 12px;
@@ -191,22 +221,58 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
   justify-content: space-between;
   gap: 8px;
 }
-.audio-opt:hover {
+.audio-opt:hover, .scene-opt:hover {
   background: rgba(255, 255, 255, 0.08);
 }
-.audio-opt.active {
+.audio-opt.active, .scene-opt.active {
   background: rgba(255, 184, 92, 0.16);
   border-color: rgba(255, 184, 92, 0.45);
   color: #ffe7bf;
 }
-.audio-opt .dot {
+.scene-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+.moon-pills {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  padding: 2px 4px 4px;
+}
+.moon-pill {
+  padding: 7px 8px;
+  font-size: 12.5px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(246, 238, 220, 0.16);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  text-align: center;
+}
+.moon-pill:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.moon-pill.active {
+  background: rgba(255, 184, 92, 0.2);
+  border-color: rgba(255, 184, 92, 0.65);
+  color: #ffe7bf;
+}
+.audio-opt .dot, .scene-opt .dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: transparent;
   flex-shrink: 0;
 }
-.audio-opt.active .dot {
+.audio-opt.active .dot, .scene-opt.active .dot {
   background: var(--accent);
   box-shadow: 0 0 8px var(--accent);
 }
@@ -229,7 +295,7 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
   padding: 4px 10px 6px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 .vol-row, .toggle-row {
   display: flex;
@@ -290,28 +356,92 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
 <div class="hint" id="hint">Chạm vào màn hình để thả đèn trời</div>
 <div class="bar">
   <button class="main" id="fw">Bắn pháo hoa</button>
+  <button class="lotus-btn" id="lotus">Thả hoa đăng</button>
+  <div class="scene-wrap" id="sceneWrap">
+    <button class="scene-btn" id="sceneBtn" aria-haspopup="true" aria-expanded="false">Cảnh sắc: Xanh ngọc</button>
+    <div class="scene-menu" id="sceneMenu" role="menu">
+      <div class="audio-title">Chọn cảnh sắc đêm biển</div>
+      <button class="scene-opt active" data-scene="cyan" role="menuitem">
+        <span class="scene-label"><span class="swatch" style="background:linear-gradient(135deg,#08375c,#5be0ff)"></span>Ngân Hà xanh ngọc</span>
+        <span class="dot"></span>
+      </button>
+      <button class="scene-opt" data-scene="purple" role="menuitem">
+        <span class="scene-label"><span class="swatch" style="background:linear-gradient(135deg,#2a124d,#c78aff)"></span>Tinh vân ánh tím</span>
+        <span class="dot"></span>
+      </button>
+      <button class="scene-opt" data-scene="pink" role="menuitem">
+        <span class="scene-label"><span class="swatch" style="background:linear-gradient(135deg,#42183a,#ff94c4)"></span>Đêm hồng hoàng hôn</span>
+        <span class="dot"></span>
+      </button>
+      <button class="scene-opt" data-scene="aurora" role="menuitem">
+        <span class="scene-label"><span class="swatch" style="background:linear-gradient(135deg,#072e36,#64f5b8)"></span>Cực quang xanh lục</span>
+        <span class="dot"></span>
+      </button>
+      <button class="scene-opt" data-scene="golden" role="menuitem">
+        <span class="scene-label"><span class="swatch" style="background:linear-gradient(135deg,#13224a,#ffd478)"></span>Đêm rằm trăng vàng</span>
+        <span class="dot"></span>
+      </button>
+      <div class="audio-sep"></div>
+      <div class="audio-title">Dáng mặt trăng</div>
+      <div class="moon-pills" id="moonPills">
+        <button class="moon-pill active" data-moon="full">🌕 Trăng tròn</button>
+        <button class="moon-pill" data-moon="gibbous">🌔 Trăng khuyết</button>
+        <button class="moon-pill" data-moon="half">🌓 Bán nguyệt</button>
+        <button class="moon-pill" data-moon="crescent">🌙 Lưỡi liềm</button>
+      </div>
+    </div>
+  </div>
   <div class="audio-wrap" id="audioWrap">
-    <button id="snd" aria-haspopup="true" aria-expanded="false">Âm thanh: Tắt</button>
+    <button id="snd" aria-haspopup="true" aria-expanded="false">Âm thanh: Biển đêm</button>
     <input type="file" id="audioFile" accept="audio/*" hidden>
     <div class="audio-menu" id="audioMenu" role="menu">
       <div class="audio-title">Chọn không gian âm thanh</div>
+      <button class="audio-opt active" data-mode="waves" role="menuitem"><span>🌊 Thiên nhiên biển đêm</span><span class="dot"></span></button>
       <button class="audio-opt" data-mode="ambient" role="menuitem"><span>🎵 Nhạc du dương</span><span class="dot"></span></button>
       <button class="audio-opt" data-mode="kite" role="menuitem"><span>🪁 Sáo diều vi vu</span><span class="dot"></span></button>
       <button class="audio-opt" data-mode="pentatonic" role="menuitem"><span>🌙 Ngũ cung đêm trăng</span><span class="dot"></span></button>
-      <button class="audio-opt" data-mode="waves" role="menuitem"><span>🌊 Chỉ sóng biển</span><span class="dot"></span></button>
       <button class="audio-opt" data-mode="local" role="menuitem"><span>📂 Chọn nhạc trên máy…</span><span class="dot"></span></button>
       <div class="track-name" id="trackName"></div>
-      <button class="audio-opt active" data-mode="off" role="menuitem"><span>🔇 Tắt tiếng</span><span class="dot"></span></button>
+      <button class="audio-opt" data-mode="off" role="menuitem"><span>🔇 Tắt tất cả</span><span class="dot"></span></button>
       <div class="audio-sep"></div>
+      <div class="audio-title">Bật / tắt từng tiếng</div>
       <div class="audio-ctrl">
         <div class="vol-row">
           <span>Âm lượng</span>
           <input type="range" id="volSlider" min="0" max="100" value="80" aria-label="Âm lượng tổng">
         </div>
         <label class="toggle-row">
-          <span>Kèm tiếng sóng biển</span>
+          <span>🎵 Tiếng nhạc nền</span>
+          <span class="switch">
+            <input type="checkbox" id="musicToggle">
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="toggle-row">
+          <span>🌊 Tiếng sóng biển</span>
           <span class="switch">
             <input type="checkbox" id="waveToggle" checked>
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="toggle-row">
+          <span>🌬️ Tiếng gió đêm</span>
+          <span class="switch">
+            <input type="checkbox" id="windToggle" checked>
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="toggle-row">
+          <span>🗼 Tiếng hải đăng</span>
+          <span class="switch">
+            <input type="checkbox" id="lighthouseToggle" checked>
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="toggle-row">
+          <span>⛵ Tiếng tàu thuyền</span>
+          <span class="switch">
+            <input type="checkbox" id="boatToggle" checked>
             <span class="slider"></span>
           </span>
         </label>
@@ -336,47 +466,381 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
   fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } })
     .then(r => { if (!r.ok) window.location.href = '/'; })
     .catch(() => {});
-  'use strict';
 
   const cv = document.getElementById('c');
-  const g = cv.getContext('2d', { alpha: false });
+  const g = cv.getContext('2d');
   const R = Math.random;
   const TAU = Math.PI * 2;
-
-  let W = 0, H = 0, dpr = 1;
-  let hy = 0, sy = 0; // horizon Y, shoreline Y
+  let W = 0, H = 0, dpr = 1, hy = 0, sy = 0;
+  let skyCache = null, sandCache = null, seaGrad = null;
+  let moonInfo = { x: 0, y: 0, r: 1 };
   let t = 0, last = performance.now();
 
-  // Offscreen caches for 60fps performance
-  let skyCache = null;
-  let sandCache = null;
-  let seaGrad = null;
-  let moonInfo = { x: 0, y: 0, r: 0 };
-
-  // Pre-rendered glow sprites (avoids per-frame createRadialGradient)
-  function makeGlowSprite(r, gCol, bCol, size = 128) {
+  // Pre-rendered radial glow sprites for 60fps performance
+  function makeGlowSprite(r, gr, b, coreA = 0.95, midA = 0.35) {
     const c = document.createElement('canvas');
-    c.width = c.height = size;
+    c.width = 128;
+    c.height = 128;
     const ctx = c.getContext('2d');
-    const half = size / 2;
-    const gr = ctx.createRadialGradient(half, half, 0, half, half, half);
-    gr.addColorStop(0, `rgba(${r},${gCol},${bCol},1)`);
-    gr.addColorStop(0.25, `rgba(${r},${gCol},${bCol},0.55)`);
-    gr.addColorStop(0.6, `rgba(${r},${gCol},${bCol},0.16)`);
-    gr.addColorStop(1, `rgba(${r},${gCol},${bCol},0)`);
-    ctx.fillStyle = gr;
-    ctx.fillRect(0, 0, size, size);
+    const grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, `rgba(${r},${gr},${b},${coreA})`);
+    grad.addColorStop(0.35, `rgba(${r},${gr},${b},${midA})`);
+    grad.addColorStop(1, `rgba(${r},${gr},${b},0)`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
     return c;
   }
 
   const glows = {
-    warm: makeGlowSprite(255, 175, 70),
-    gold: makeGlowSprite(255, 224, 130),
-    white: makeGlowSprite(220, 238, 255),
-    green: makeGlowSprite(115, 255, 175),
-    cyan: makeGlowSprite(130, 238, 255),
-    pink: makeGlowSprite(255, 155, 215)
+    warm: makeGlowSprite(255, 175, 78, 0.9, 0.32),
+    gold: makeGlowSprite(255, 228, 130, 0.95, 0.36),
+    cyan: makeGlowSprite(135, 238, 255, 0.92, 0.34),
+    purple: makeGlowSprite(205, 148, 255, 0.92, 0.34),
+    pink: makeGlowSprite(255, 155, 210, 0.92, 0.34),
+    green: makeGlowSprite(130, 255, 175, 0.9, 0.32),
+    white: makeGlowSprite(235, 245, 255, 0.92, 0.32)
   };
+
+  /* ==================== CẤU HÌNH CẢNH SẮC & PHA TRĂNG ==================== */
+  const SCENES = {
+    cyan: {
+      shortLabel: 'Xanh ngọc',
+      defaultMoon: 'full',
+      sky: ['#010712', '#041731', '#0a2d54', '#1a4f78'],
+      hzGlow: ['rgba(218, 245, 255, 0.58)', 'rgba(122, 206, 242, 0.28)', 'rgba(42, 132, 188, 0.12)'],
+      nebula1: [115, 224, 255],
+      nebula2: [38, 152, 218],
+      core1: [225, 248, 255],
+      core2: [92, 206, 245],
+      dust: [215, 244, 255],
+      starGlow: 'cyan',
+      moonPos: [0.22, 0.26, 0.058],
+      moonCore: ['#ffffff', '#dcecf7'],
+      moonHalo: ['rgba(235,248,255,0.36)', 'rgba(130,210,255,0.14)'],
+      moonCrater: 'rgba(145,172,196,0.24)',
+      sea: ['#021224', '#04203b', '#073c5c', '#0e6685', '#1e90ab'],
+      shallow: ['rgba(64, 214, 234, 0.38)', 'rgba(20, 146, 178, 0.18)'],
+      swellTop: [6, 44, 74],
+      swellTopDelta: [18, 92, 102],
+      swellBot: [1, 13, 30],
+      crestRGB: '218, 246, 255',
+      curl: ['rgba(168, 244, 255,', 'rgba(38, 188, 212,', 'rgba(8, 92, 126,'],
+      hzMist: 'rgba(135, 208, 240, 0.26)',
+      sand: ['#b9d4e4', '#cadde8', '#92b0c4', '#506d84'],
+      sandGlow: 'rgba(225,248,255,0.24)',
+      wet: ['rgba(14, 62, 88,', 'rgba(38, 108, 134,'],
+      washTint: 'rgba(165, 232, 248,'
+    },
+    purple: {
+      shortLabel: 'Ánh tím',
+      defaultMoon: 'gibbous',
+      sky: ['#070316', '#170b36', '#2c1759', '#49287d'],
+      hzGlow: ['rgba(232, 198, 255, 0.52)', 'rgba(168, 110, 238, 0.28)', 'rgba(92, 48, 165, 0.14)'],
+      nebula1: [204, 138, 255],
+      nebula2: [122, 62, 214],
+      core1: [246, 224, 255],
+      core2: [186, 114, 248],
+      dust: [236, 212, 255],
+      starGlow: 'purple',
+      moonPos: [0.24, 0.25, 0.06],
+      moonCore: ['#fffaff', '#e7d8fa'],
+      moonHalo: ['rgba(240,218,255,0.38)', 'rgba(176,122,248,0.16)'],
+      moonCrater: 'rgba(154,132,186,0.26)',
+      sea: ['#0c0824', '#18113d', '#281d5c', '#3d307d', '#5d4a9e'],
+      shallow: ['rgba(186, 134, 248, 0.34)', 'rgba(104, 68, 178, 0.18)'],
+      swellTop: [24, 18, 66],
+      swellTopDelta: [64, 48, 96],
+      swellBot: [8, 6, 26],
+      crestRGB: '238, 218, 255',
+      curl: ['rgba(232, 196, 255,', 'rgba(154, 104, 224,', 'rgba(64, 42, 128,'],
+      hzMist: 'rgba(196, 152, 248, 0.28)',
+      sand: ['#c6bdd8', '#d5cde3', '#9d93b5', '#584e73'],
+      sandGlow: 'rgba(235,212,255,0.25)',
+      wet: ['rgba(42, 28, 82,', 'rgba(84, 62, 132,'],
+      washTint: 'rgba(218, 192, 252,'
+    },
+    pink: {
+      shortLabel: 'Ánh hồng',
+      defaultMoon: 'crescent',
+      sky: ['#0e071a', '#261233', '#4f2049', '#8a3c5d'],
+      hzGlow: ['rgba(255, 206, 216, 0.62)', 'rgba(245, 136, 174, 0.34)', 'rgba(168, 68, 118, 0.16)'],
+      nebula1: [255, 146, 196],
+      nebula2: [188, 72, 138],
+      core1: [255, 232, 240],
+      core2: [255, 142, 186],
+      dust: [255, 224, 238],
+      starGlow: 'pink',
+      moonPos: [0.23, 0.27, 0.056],
+      moonCore: ['#fff8f4', '#ffe2da'],
+      moonHalo: ['rgba(255,222,226,0.34)', 'rgba(255,152,188,0.14)'],
+      moonCrater: 'rgba(192,146,154,0.22)',
+      sea: ['#140a24', '#291538', '#45224c', '#69345e', '#945275'],
+      shallow: ['rgba(255, 162, 194, 0.34)', 'rgba(168, 76, 118, 0.18)'],
+      swellTop: [46, 20, 52],
+      swellTopDelta: [86, 48, 68],
+      swellBot: [16, 8, 26],
+      crestRGB: '255, 226, 236',
+      curl: ['rgba(255, 204, 222,', 'rgba(214, 108, 152,', 'rgba(104, 42, 82,'],
+      hzMist: 'rgba(255, 178, 202, 0.3)',
+      sand: ['#d8c4ce', '#e3d2da', '#b095a4', '#6b5060'],
+      sandGlow: 'rgba(255,214,226,0.26)',
+      wet: ['rgba(68, 30, 56,', 'rgba(122, 66, 94,'],
+      washTint: 'rgba(255, 204, 220,'
+    },
+    aurora: {
+      shortLabel: 'Xanh lục',
+      defaultMoon: 'half',
+      sky: ['#010a12', '#041f29', '#093c44', '#146261'],
+      hzGlow: ['rgba(182, 255, 228, 0.52)', 'rgba(72, 226, 178, 0.26)', 'rgba(24, 138, 126, 0.14)'],
+      nebula1: [86, 248, 186],
+      nebula2: [26, 178, 154],
+      core1: [212, 255, 236],
+      core2: [72, 236, 182],
+      dust: [204, 255, 234],
+      starGlow: 'green',
+      moonPos: [0.22, 0.26, 0.056],
+      moonCore: ['#f8fffc', '#d4f5ea'],
+      moonHalo: ['rgba(205,255,235,0.34)', 'rgba(84,230,185,0.14)'],
+      moonCrater: 'rgba(124,178,162,0.24)',
+      sea: ['#02141c', '#052933', '#0a4850', '#127072', '#229c92'],
+      shallow: ['rgba(78, 240, 198, 0.34)', 'rgba(24, 154, 136, 0.18)'],
+      swellTop: [6, 52, 56],
+      swellTopDelta: [22, 108, 92],
+      swellBot: [2, 18, 24],
+      crestRGB: '212, 255, 240',
+      curl: ['rgba(164, 255, 226,', 'rgba(42, 208, 172,', 'rgba(10, 104, 96,'],
+      hzMist: 'rgba(120, 236, 204, 0.26)',
+      sand: ['#b8d8d4', '#cae3df', '#8cb3ae', '#4b706d'],
+      sandGlow: 'rgba(202,255,238,0.24)',
+      wet: ['rgba(12, 68, 68,', 'rgba(34, 118, 112,'],
+      washTint: 'rgba(162, 245, 224,'
+    },
+    golden: {
+      shortLabel: 'Trăng vàng',
+      defaultMoon: 'full',
+      sky: ['#030612', '#0a1533', '#162b5c', '#2c467a'],
+      hzGlow: ['rgba(255, 236, 190, 0.5)', 'rgba(220, 182, 124, 0.24)', 'rgba(110, 130, 185, 0.12)'],
+      nebula1: [255, 212, 138],
+      nebula2: [128, 158, 224],
+      core1: [255, 246, 212],
+      core2: [248, 198, 122],
+      dust: [255, 242, 214],
+      starGlow: 'gold',
+      moonPos: [0.24, 0.25, 0.072],
+      moonCore: ['#fffef0', '#f5e1a4'],
+      moonHalo: ['rgba(255,240,185,0.44)', 'rgba(255,204,115,0.16)'],
+      moonCrater: 'rgba(186,162,110,0.26)',
+      sea: ['#06132b', '#0c2247', '#143866', '#1f5382', '#34749c'],
+      shallow: ['rgba(248, 214, 148, 0.28)', 'rgba(66, 128, 172, 0.18)'],
+      swellTop: [18, 42, 76],
+      swellTopDelta: [44, 68, 84],
+      swellBot: [4, 12, 30],
+      crestRGB: '255, 242, 208',
+      curl: ['rgba(255, 238, 198,', 'rgba(84, 156, 198,', 'rgba(24, 64, 108,'],
+      hzMist: 'rgba(220, 212, 196, 0.24)',
+      sand: ['#d9d2c3', '#e5dfd1', '#b0a896', '#696254'],
+      sandGlow: 'rgba(255,240,200,0.28)',
+      wet: ['rgba(36, 52, 82,', 'rgba(78, 92, 118,'],
+      washTint: 'rgba(242, 232, 206,'
+    }
+  };
+
+  let currentSceneKey = 'cyan';
+  let currentMoonPhase = SCENES[currentSceneKey].defaultMoon;
+
+  function drawMoonOnSky(ctx, mx, my, mr, sc, phase) {
+    const haloBoost = phase === 'full' ? 1.0 : (phase === 'gibbous' ? 0.85 : (phase === 'half' ? 0.68 : 0.5));
+    const hGr = ctx.createRadialGradient(mx, my, mr * 0.55, mx, my, mr * (5.6 + haloBoost * 1.4));
+    hGr.addColorStop(0, sc.moonHalo[0]);
+    hGr.addColorStop(0.28, sc.moonHalo[1]);
+    hGr.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.save();
+    ctx.globalAlpha = haloBoost;
+    ctx.fillStyle = hGr;
+    ctx.fillRect(0, 0, W, hy + 2);
+    ctx.restore();
+
+    const pad = 6;
+    const dim = Math.ceil((mr + pad) * 2);
+    const mCv = document.createElement('canvas');
+    mCv.width = Math.max(2, Math.round(dim * dpr));
+    mCv.height = Math.max(2, Math.round(dim * dpr));
+    const mc = mCv.getContext('2d');
+    mc.scale(dpr, dpr);
+    const cx = dim * 0.5;
+    const cy = dim * 0.5;
+
+    const discGr = mc.createRadialGradient(cx - mr * 0.3, cy - mr * 0.3, mr * 0.1, cx, cy, mr);
+    discGr.addColorStop(0, sc.moonCore[0]);
+    discGr.addColorStop(1, sc.moonCore[1]);
+    mc.fillStyle = discGr;
+    mc.beginPath();
+    mc.arc(cx, cy, mr, 0, TAU);
+    mc.fill();
+
+    mc.fillStyle = sc.moonCrater;
+    [
+      [0.3, 0.2, 0.25], [-0.35, 0.3, 0.18],
+      [0.1, -0.4, 0.14], [-0.1, 0.5, 0.2], [0.5, -0.2, 0.1]
+    ].forEach(([dx, dy, cr]) => {
+      mc.beginPath();
+      mc.arc(cx + dx * mr, cy + dy * mr, cr * mr, 0, TAU);
+      mc.fill();
+    });
+
+    if (phase !== 'full') {
+      mc.save();
+      mc.translate(cx, cy);
+      mc.rotate(-0.34);
+      mc.globalCompositeOperation = 'destination-out';
+      mc.fillStyle = '#000';
+      mc.beginPath();
+      if (phase === 'gibbous') {
+        mc.arc(mr * 1.18, 0, mr * 1.06, 0, TAU);
+      } else if (phase === 'half') {
+        mc.rect(0, -mr - 2, mr + 4, (mr + 2) * 2);
+      } else if (phase === 'crescent') {
+        mc.arc(mr * 0.52, -mr * 0.04, mr * 0.96, 0, TAU);
+      }
+      mc.fill();
+      mc.restore();
+
+      ctx.save();
+      ctx.fillStyle = sc.moonHalo[1];
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      ctx.arc(mx, my, mr * 0.98, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.drawImage(mCv, mx - dim * 0.5, my - dim * 0.5, dim, dim);
+  }
+
+  function makeFoamPuffSprite() {
+    const c = document.createElement('canvas');
+    c.width = 180;
+    c.height = 88;
+    const ctx = c.getContext('2d');
+
+    for (let i = 0; i < 16; i++) {
+      const u = R();
+      const arch = Math.sin(u * Math.PI);
+      const x = 22 + u * 136;
+      const y = 60 - arch * 14 + (R() - 0.5) * 14;
+      const rx = 14 + R() * 20;
+      const ry = 7 + R() * 11;
+      const gr = ctx.createRadialGradient(x, y, 0, x, y, rx);
+      gr.addColorStop(0, 'rgba(135, 224, 245, 0.34)');
+      gr.addColorStop(1, 'rgba(135, 224, 245, 0)');
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1, ry / rx);
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (let i = 0; i < 42; i++) {
+      const u = R();
+      const arch = Math.sin(u * Math.PI);
+      const x = 18 + u * 144 + (R() - 0.5) * 14;
+      const y = 56 - arch * 18 + (R() - 0.5) * 18;
+      const rx = 6 + R() * 15 * (0.5 + arch * 0.6);
+      const ry = 4 + R() * 9 * (0.5 + arch * 0.6);
+      const gr = ctx.createRadialGradient(x, y - ry * 0.25, 0, x, y, rx);
+      const bright = R() < 0.7;
+      gr.addColorStop(0, bright ? 'rgba(250, 254, 255, 0.86)' : 'rgba(188, 238, 252, 0.64)');
+      gr.addColorStop(0.5, bright ? 'rgba(218, 246, 255, 0.44)' : 'rgba(112, 206, 232, 0.28)');
+      gr.addColorStop(1, 'rgba(112, 206, 232, 0)');
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1, ry / rx);
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (let i = 0; i < 65; i++) {
+      const u = R();
+      const arch = Math.sin(u * Math.PI);
+      const x = 22 + u * 136;
+      const y = 46 - arch * 22 + (R() - 0.5) * 24;
+      const sz = 0.8 + R() * 2.2;
+      ctx.fillStyle = `rgba(252, 254, 255, ${0.42 + R() * 0.52})`;
+      ctx.beginPath();
+      ctx.arc(x, y, sz, 0, TAU);
+      ctx.fill();
+    }
+    return c;
+  }
+
+  function makeLacyFoamSprite() {
+    const c = document.createElement('canvas');
+    c.width = 460;
+    c.height = 180;
+    const ctx = c.getContext('2d');
+
+    for (let i = 0; i < 24; i++) {
+      const x = 45 + R() * 370;
+      const y = 32 + R() * 116;
+      const rx = 24 + R() * 52;
+      const ry = 7 + R() * 16;
+      const gr = ctx.createRadialGradient(x, y, 0, x, y, rx);
+      gr.addColorStop(0, 'rgba(205, 246, 255, 0.22)');
+      gr.addColorStop(0.55, 'rgba(98, 210, 232, 0.11)');
+      gr.addColorStop(1, 'rgba(98, 210, 232, 0)');
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1, ry / rx);
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 56; i++) {
+      const x = 35 + R() * 390;
+      const y = 24 + R() * 132;
+      const rx = 10 + R() * 28;
+      const ry = 3.5 + R() * 9;
+      const rot = (R() - 0.5) * 0.45;
+      const a0 = R() * TAU;
+      ctx.strokeStyle = `rgba(238, 252, 255, ${0.22 + R() * 0.36})`;
+      ctx.lineWidth = 1.0 + R() * 2.1;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, rot, a0, a0 + 1.8 + R() * 2.8);
+      ctx.stroke();
+    }
+
+    for (let i = 0; i < 220; i++) {
+      const x = 24 + R() * 412;
+      const y = 18 + R() * 144;
+      ctx.fillStyle = `rgba(248, 254, 255, ${0.24 + R() * 0.54})`;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 1.0 + R() * 3.4, 0.65 + R() * 1.4, (R() - 0.5) * 0.3, 0, TAU);
+      ctx.fill();
+    }
+    return c;
+  }
+
+  const foamPuffSprites = [makeFoamPuffSprite(), makeFoamPuffSprite(), makeFoamPuffSprite()];
+  const lacyFoamSprites = [makeLacyFoamSprite(), makeLacyFoamSprite()];
+
+  const breakingWaves = Array.from({ length: 5 }, (_, i) => ({
+    phase: i / 5,
+    speed: 0.046 + R() * 0.011,
+    centerU: 0.16 + ((i * 0.37) % 0.68) + (R() - 0.5) * 0.08,
+    span: 0.38 + R() * 0.24,
+    tilt: (R() - 0.5) * 0.045,
+    seed: R() * 100
+  }));
 
   function drawGlow(sprite, x, y, radius, alpha = 1) {
     if (alpha <= 0.005 || radius <= 0) return;
@@ -385,16 +849,19 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     g.globalAlpha = 1;
   }
 
-  // Scene state arrays
-  const starTints = ['#ffffff', '#fff5dc', '#d8e8ff', '#ffe8cc'];
-  const stars = Array.from({ length: 420 }, () => ({
-    x: R(),
-    y: R() * 0.96,
-    r: R() * 1.25 + 0.35,
-    p: R() * TAU,
-    s: 0.6 + R() * 2.2,
-    tint: starTints[Math.floor(R() * starTints.length)]
-  }));
+  const starTints = ['#ffffff', '#e6f6ff', '#bfe8ff', '#fff6e0', '#9ee2ff'];
+  const stars = Array.from({ length: 560 }, () => {
+    const bright = R() < 0.14;
+    return {
+      x: R(),
+      y: R() * 0.96,
+      r: bright ? (1.55 + R() * 1.35) : (0.4 + R() * 1.15),
+      p: R() * TAU,
+      s: 0.7 + R() * 2.5,
+      bright,
+      tint: starTints[Math.floor(R() * starTints.length)]
+    };
+  });
 
   const lightTypes = ['warm', 'white', 'green'];
   const fishingFleet = Array.from({ length: 8 }, (_, i) => ({
@@ -414,6 +881,11 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
   let butterflies = [];
   let fireflies = [];
   let sparkles = [];
+  let lotusLanterns = [];
+  let jumpingFish = [];
+  let ripples = [];
+  let splashes = [];
+  let nextFish = 3.2;
   let rockets = [];
   let parts = [];
   let flashes = [];
@@ -428,19 +900,19 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       const y = 60 + R() * 58 - Math.abs(x - 260) * 0.12;
       const r = 22 + R() * 40;
       let rg = b.createRadialGradient(x, y, 0, x, y, r);
-      rg.addColorStop(0, 'rgba(120,142,188,0.34)');
-      rg.addColorStop(1, 'rgba(120,142,188,0)');
+      rg.addColorStop(0, 'rgba(95, 145, 195, 0.34)');
+      rg.addColorStop(1, 'rgba(95, 145, 195, 0)');
       b.fillStyle = rg;
       b.save();
       b.translate(x, y);
-      b.scale(1.6, 0.68);
+      b.scale(1.65, 0.72);
       b.translate(-x, -y);
       b.fillRect(x - r, y - r, r * 2, r * 2);
       b.restore();
 
       rg = b.createRadialGradient(x - r * 0.2, y - r * 0.35, 0, x - r * 0.2, y - r * 0.35, r * 0.7);
-      rg.addColorStop(0, 'rgba(225,234,255,0.14)');
-      rg.addColorStop(1, 'rgba(225,234,255,0)');
+      rg.addColorStop(0, 'rgba(215, 240, 255, 0.16)');
+      rg.addColorStop(1, 'rgba(215, 240, 255, 0)');
       b.fillStyle = rg;
       b.fillRect(x - r, y - r, r * 2, r * 2);
     }
@@ -448,119 +920,138 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
   }
 
   const cloudSprites = [makeCloudSprite(), makeCloudSprite(), makeCloudSprite(), makeCloudSprite()];
-
   function resize() {
+    const nextW = window.innerWidth || document.documentElement.clientWidth || 0;
+    const nextH = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (nextW < 1 || nextH < 1) return;
+
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
+    W = nextW;
+    H = nextH;
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    hy = H * 0.56;
-    sy = H * 0.84;
+    hy = H * 0.54;
+    sy = H * 0.86;
 
-    // 1. Pre-render sky, Milky Way & detailed moon
+    // 1. Pre-render deep starry ocean night sky, glowing nebula & moon by current scene
+    const sc = SCENES[currentSceneKey];
     skyCache = document.createElement('canvas');
-    skyCache.width = Math.round(W * dpr);
-    skyCache.height = Math.round((hy + 2) * dpr);
+    skyCache.width = Math.max(1, Math.round(W * dpr));
+    skyCache.height = Math.max(1, Math.round((hy + 2) * dpr));
     const b = skyCache.getContext('2d');
     b.scale(dpr, dpr);
 
     let gr = b.createLinearGradient(0, 0, 0, hy);
-    gr.addColorStop(0, '#02040d');
-    gr.addColorStop(0.52, '#0a1636');
-    gr.addColorStop(1, '#20396e');
+    gr.addColorStop(0, sc.sky[0]);
+    gr.addColorStop(0.45, sc.sky[1]);
+    gr.addColorStop(0.82, sc.sky[2]);
+    gr.addColorStop(1, sc.sky[3]);
     b.fillStyle = gr;
     b.fillRect(0, 0, W, hy + 2);
 
-    // Subtle Milky Way dust band
+    const hzGlow = b.createRadialGradient(W * 0.78, hy * 0.98, 0, W * 0.78, hy * 0.95, W * 0.48);
+    hzGlow.addColorStop(0, sc.hzGlow[0]);
+    hzGlow.addColorStop(0.32, sc.hzGlow[1]);
+    hzGlow.addColorStop(0.68, sc.hzGlow[2]);
+    hzGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    b.fillStyle = hzGlow;
+    b.fillRect(0, 0, W, hy + 2);
+
+    const [n1r, n1g, n1b] = sc.nebula1;
+    const [n2r, n2g, n2b] = sc.nebula2;
+    const [c1r, c1g, c1b] = sc.core1;
+    const [c2r, c2g, c2b] = sc.core2;
+    const [dr, dg, db] = sc.dust;
+
     b.save();
-    b.translate(W * 0.55, hy * 0.42);
-    b.rotate(-0.48);
-    for (let i = 0; i < 9; i++) {
-      const x = (i - 4) * W * 0.13;
-      const rg = b.createRadialGradient(x, 0, 0, x, 0, W * 0.17);
-      rg.addColorStop(0, 'rgba(170,192,255,0.095)');
-      rg.addColorStop(1, 'rgba(170,192,255,0)');
-      b.fillStyle = rg;
-      b.fillRect(x - W * 0.2, -W * 0.2, W * 0.4, W * 0.4);
+    b.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 36; i++) {
+      const u = i / 35;
+      const nx = W * (0.04 + u * 0.88) + (R() - 0.5) * W * 0.12;
+      const ny = hy * (0.08 + u * 0.76) + Math.sin(u * Math.PI * 2.2) * hy * 0.08 + (R() - 0.5) * hy * 0.14;
+      const nr = (W * 0.07 + R() * W * 0.12) * (0.7 + u * 0.55);
+      const intensity = (0.045 + u * 0.075) * (0.7 + R() * 0.6);
+      const nGr = b.createRadialGradient(nx, ny, 0, nx, ny, nr);
+      nGr.addColorStop(0, `rgba(${n1r}, ${n1g}, ${n1b}, ${intensity})`);
+      nGr.addColorStop(0.42, `rgba(${n2r}, ${n2g}, ${n2b}, ${intensity * 0.55})`);
+      nGr.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      b.fillStyle = nGr;
+      b.fillRect(nx - nr, ny - nr, nr * 2, nr * 2);
+    }
+    [
+      [0.54, 0.62, 0.11, 0.22],
+      [0.64, 0.72, 0.13, 0.24],
+      [0.75, 0.82, 0.14, 0.34]
+    ].forEach(([cx, cy, cr, a]) => {
+      const rx = W * cx, ry = hy * cy, rr = W * cr;
+      const cg = b.createRadialGradient(rx, ry, 0, rx, ry, rr);
+      cg.addColorStop(0, `rgba(${c1r}, ${c1g}, ${c1b}, ${a})`);
+      cg.addColorStop(0.4, `rgba(${c2r}, ${c2g}, ${c2b}, ${a * 0.55})`);
+      cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      b.fillStyle = cg;
+      b.fillRect(rx - rr, ry - rr, rr * 2, rr * 2);
+    });
+
+    for (let i = 0; i < 620; i++) {
+      const u = R();
+      const spread = (R() - 0.5) * (R() - 0.5) * 2.2;
+      const sx = W * (0.02 + u * 0.96) + spread * W * 0.22;
+      const sy0 = hy * (0.04 + u * 0.84) + spread * hy * 0.32;
+      if (sy0 < 0 || sy0 > hy) continue;
+      const sa = (0.18 + R() * 0.55) * (1 - (sy0 / hy) * 0.35);
+      b.fillStyle = R() < 0.65 ? `rgba(${dr}, ${dg}, ${db}, ${sa})` : `rgba(255, 255, 255, ${sa})`;
+      const sr = 0.6 + R() * 0.9;
+      b.fillRect(sx, sy0, sr, sr);
     }
     b.restore();
 
-    // Moon & halo
-    const mx = W * 0.26;
-    const my = hy * 0.28;
-    const mr = Math.min(W, H) * 0.072;
+    const mx = W * sc.moonPos[0];
+    const my = hy * sc.moonPos[1];
+    const mr = Math.min(W, H) * sc.moonPos[2];
     moonInfo = { x: mx, y: my, r: mr };
+    drawMoonOnSky(b, mx, my, mr, sc, currentMoonPhase);
 
-    gr = b.createRadialGradient(mx, my, mr * 0.6, mx, my, mr * 6.8);
-    gr.addColorStop(0, 'rgba(255,248,215,0.4)');
-    gr.addColorStop(0.25, 'rgba(205,224,255,0.13)');
-    gr.addColorStop(1, 'rgba(205,224,255,0)');
-    b.fillStyle = gr;
-    b.fillRect(0, 0, W, hy + 2);
-
-    gr = b.createRadialGradient(mx - mr * 0.3, my - mr * 0.3, mr * 0.1, mx, my, mr);
-    gr.addColorStop(0, '#fffef4');
-    gr.addColorStop(1, '#efe4bc');
-    b.fillStyle = gr;
-    b.beginPath();
-    b.arc(mx, my, mr, 0, TAU);
-    b.fill();
-
-    b.fillStyle = 'rgba(186,176,138,0.26)';
-    [
-      [0.3, 0.2, 0.25], [-0.35, 0.3, 0.18],
-      [0.1, -0.4, 0.14], [-0.1, 0.5, 0.2], [0.5, -0.2, 0.1]
-    ].forEach(([cx, cy, cr]) => {
-      b.beginPath();
-      b.arc(mx + cx * mr, my + cy * mr, cr * mr, 0, TAU);
-      b.fill();
-    });
-
-    // 2. Sea gradient
     seaGrad = g.createLinearGradient(0, hy, 0, sy + H * 0.05);
-    seaGrad.addColorStop(0, '#1c376b');
-    seaGrad.addColorStop(0.28, '#0e234c');
-    seaGrad.addColorStop(1, '#040c21');
+    seaGrad.addColorStop(0, sc.sea[0]);
+    seaGrad.addColorStop(0.22, sc.sea[1]);
+    seaGrad.addColorStop(0.55, sc.sea[2]);
+    seaGrad.addColorStop(0.82, sc.sea[3]);
+    seaGrad.addColorStop(1, sc.sea[4]);
 
-    // 3. Pre-render moonlit white beach sand with fine grain texture
-    const sandH = Math.ceil(H - sy + 36);
+    const sandH = Math.max(1, Math.ceil(H - sy + 36));
     sandCache = document.createElement('canvas');
-    sandCache.width = Math.round(W * dpr);
-    sandCache.height = Math.round(sandH * dpr);
+    sandCache.width = Math.max(1, Math.round(W * dpr));
+    sandCache.height = Math.max(1, Math.round(sandH * dpr));
     const sb = sandCache.getContext('2d');
     sb.scale(dpr, dpr);
 
     const sg = sb.createLinearGradient(0, 0, 0, sandH);
-    sg.addColorStop(0, '#b9c6dc');
-    sg.addColorStop(0.22, '#cfd8e6');
-    sg.addColorStop(0.62, '#a7b4ca');
-    sg.addColorStop(1, '#6f7d97');
+    sg.addColorStop(0, sc.sand[0]);
+    sg.addColorStop(0.24, sc.sand[1]);
+    sg.addColorStop(0.64, sc.sand[2]);
+    sg.addColorStop(1, sc.sand[3]);
     sb.fillStyle = sg;
     sb.fillRect(0, 0, W, sandH);
 
-    // Soft silver moonlight glow across the sand
-    const mg = sb.createRadialGradient(mx, 10, 0, mx, 10, W * 0.52);
-    mg.addColorStop(0, 'rgba(255,252,240,0.26)');
-    mg.addColorStop(1, 'rgba(255,252,240,0)');
+    const mg = sb.createRadialGradient(W * 0.65, 10, 0, W * 0.65, 10, W * 0.58);
+    mg.addColorStop(0, sc.sandGlow);
+    mg.addColorStop(1, 'rgba(0,0,0,0)');
     sb.fillStyle = mg;
     sb.fillRect(0, 0, W, sandH);
 
-    // Fine sand grains & subtle quartz glints
     const grainCount = Math.min(4200, Math.floor((W * sandH) / 42));
     for (let i = 0; i < grainCount; i++) {
       const gx = R() * W;
       const gy = R() * sandH;
       const bright = R() < 0.55;
       sb.fillStyle = bright
-        ? `rgba(255,255,255,${0.08 + R() * 0.16})`
-        : `rgba(38,52,80,${0.06 + R() * 0.12})`;
+        ? `rgba(245,253,255,${0.08 + R() * 0.16})`
+        : `rgba(22,48,72,${0.06 + R() * 0.12})`;
       sb.fillRect(gx, gy, 1 + R() * 1.1, 1);
     }
 
-    // 4. Clouds
     clouds = Array.from({ length: 7 }, (_, i) => ({
       s: cloudSprites[i % cloudSprites.length],
       x: R() * (W + 400) - 300,
@@ -574,24 +1065,28 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
   resize();
 
   /* ==================== WEB AUDIO API & MULTI-MODE AUDIO ==================== */
-  let ac, master, waveBus, musicBus, noiseBuf;
-  let audioMode = 'off'; // 'ambient' | 'kite' | 'pentatonic' | 'waves' | 'local' | 'off'
+  let ac, master, waveBus, windBus, lighthouseBus, boatBus, seaDelayBus, musicMasterBus, musicBus, fxBus, noiseBuf;
+  let audioMode = 'waves';
+  let lastMusicMode = 'ambient';
   let masterVol = 0.8;
+  let musicEnabled = false;
   let wavesEnabled = true;
+  let windEnabled = true;
+  let lighthouseEnabled = true;
+  let boatEnabled = true;
 
-  // Schedulers & active nodes for clean teardown
   let musicTimer = null;
+  let ambientFxTimer = null;
   let kiteNodes = [];
   let chordI = 0, nextChord = 0, nextBell = 0, nextPenta = 0;
+  let nextFoghorn = 0, nextBoatFx = 0;
 
-  // Local file HTML5 Audio
   const localAudio = new Audio();
   localAudio.loop = true;
   let localFileUrl = null;
   let localFileName = '';
 
   const chords = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
-  // Vietnamese pentatonic scale (C, D, E, G, A across octaves)
   const pentaScale = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81];
   const midiToFreq = m => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -608,7 +1103,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     master.gain.value = 0;
     master.connect(ac.destination);
 
-    // Pink-ish noise buffer for ocean waves, kite wind & fireworks
     const len = ac.sampleRate * 4;
     noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
     const d = noiseBuf.getChannelData(0);
@@ -618,7 +1112,17 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       d[i] = l * 3.5;
     }
 
-    // Dedicated Ocean Waves Bus
+    seaDelayBus = ac.createGain();
+    seaDelayBus.gain.value = 0.45;
+    const seaDl = ac.createDelay(1.2); seaDl.delayTime.value = 0.58;
+    const seaFb = ac.createGain(); seaFb.gain.value = 0.42;
+    const seaLp = ac.createBiquadFilter(); seaLp.type = 'lowpass'; seaLp.frequency.value = 950;
+    seaDelayBus.connect(seaDl);
+    seaDl.connect(seaLp);
+    seaLp.connect(seaFb);
+    seaFb.connect(seaDl);
+    seaLp.connect(master);
+
     waveBus = ac.createGain();
     waveBus.gain.value = wavesEnabled ? 1 : 0;
     waveBus.connect(master);
@@ -635,31 +1139,196 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       s.connect(fl); fl.connect(gn); gn.connect(waveBus);
       s.start(0, R() * 3); lfo.start();
     };
-    addWaveLayer(620, 0.085, 0.21, 0.16);
-    addWaveLayer(2100, 0.12, 0.04, 0.032);
-    addWaveLayer(360, 0.06, 0.12, 0.08);
+    addWaveLayer(580, 0.085, 0.19, 0.14);
+    addWaveLayer(1850, 0.115, 0.035, 0.026);
+    addWaveLayer(340, 0.058, 0.11, 0.075);
 
-    // Music Bus with soft delay/reverb tail
+    windBus = ac.createGain();
+    windBus.gain.value = windEnabled ? 1 : 0;
+    windBus.connect(master);
+
+    const windSrc = ac.createBufferSource();
+    windSrc.buffer = noiseBuf; windSrc.loop = true;
+    const windBp = ac.createBiquadFilter();
+    windBp.type = 'bandpass';
+    windBp.frequency.value = 340;
+    windBp.Q.value = 2.4;
+    const windFreqLfo = ac.createOscillator();
+    windFreqLfo.frequency.value = 0.068;
+    const windFreqDepth = ac.createGain();
+    windFreqDepth.gain.value = 125;
+    windFreqLfo.connect(windFreqDepth);
+    windFreqDepth.connect(windBp.frequency);
+
+    const windGain = ac.createGain();
+    windGain.gain.value = 0.085;
+    const windVolLfo = ac.createOscillator();
+    windVolLfo.frequency.value = 0.048;
+    const windVolDepth = ac.createGain();
+    windVolDepth.gain.value = 0.042;
+    windVolLfo.connect(windVolDepth);
+    windVolDepth.connect(windGain.gain);
+
+    windSrc.connect(windBp);
+    windBp.connect(windGain);
+    windGain.connect(windBus);
+    windSrc.start(0, R() * 3);
+    windFreqLfo.start();
+    windVolLfo.start();
+
+    lighthouseBus = ac.createGain();
+    lighthouseBus.gain.value = lighthouseEnabled ? 1 : 0;
+    lighthouseBus.connect(master);
+    lighthouseBus.connect(seaDelayBus);
+
+    boatBus = ac.createGain();
+    boatBus.gain.value = boatEnabled ? 1 : 0;
+    boatBus.connect(master);
+    boatBus.connect(seaDelayBus);
+
+    const hullSrc = ac.createBufferSource();
+    hullSrc.buffer = noiseBuf; hullSrc.loop = true;
+    const hullBp = ac.createBiquadFilter();
+    hullBp.type = 'bandpass';
+    hullBp.frequency.value = 480;
+    hullBp.Q.value = 1.9;
+    const hullGn = ac.createGain();
+    hullGn.gain.value = 0.042;
+    const hullLfo = ac.createOscillator();
+    hullLfo.frequency.value = 0.21;
+    const hullDepth = ac.createGain();
+    hullDepth.gain.value = 0.025;
+    hullLfo.connect(hullDepth);
+    hullDepth.connect(hullGn.gain);
+    hullSrc.connect(hullBp);
+    hullBp.connect(hullGn);
+    hullGn.connect(boatBus);
+    hullSrc.start(0, R() * 3);
+    hullLfo.start();
+
+    nextFoghorn = ac.currentTime + 2.8;
+    nextBoatFx = ac.currentTime + 1.8;
+    ambientFxTimer = setInterval(scheduleSeaAmbience, 250);
+
+    musicMasterBus = ac.createGain();
+    musicMasterBus.gain.value = musicEnabled ? 1 : 0;
+    musicMasterBus.connect(master);
+
     musicBus = ac.createGain();
     musicBus.gain.value = 0.24;
-    musicBus.connect(master);
+    musicBus.connect(musicMasterBus);
 
     const dl = ac.createDelay(1); dl.delayTime.value = 0.42;
     const fb = ac.createGain(); fb.gain.value = 0.48;
     const wet = ac.createGain(); wet.gain.value = 0.54;
-    musicBus.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(master);
+    musicBus.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(musicMasterBus);
+
+    fxBus = ac.createGain();
+    fxBus.gain.value = 0.24;
+    fxBus.connect(master);
   }
 
-  function playTone(midi, at, dur, vol, type, att) {
-    if (!ac || !musicBus) return;
-    const o = ac.createOscillator();
-    o.type = type; o.frequency.value = midiToFreq(midi);
-    const e = ac.createGain();
-    e.gain.setValueAtTime(0.0001, at);
-    e.gain.linearRampToValueAtTime(vol, at + att);
-    e.gain.exponentialRampToValueAtTime(0.0008, at + dur);
-    o.connect(e); e.connect(musicBus);
-    o.start(at); o.stop(at + dur + 0.12);
+  function triggerLighthouseHorn(at) {
+    if (!ac || !lighthouseBus) return;
+    const lp = ac.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 235;
+    const env = ac.createGain();
+    env.gain.setValueAtTime(0.0001, at);
+    env.gain.linearRampToValueAtTime(0.145, at + 1.15);
+    env.gain.setValueAtTime(0.135, at + 2.65);
+    env.gain.exponentialRampToValueAtTime(0.0006, at + 5.1);
+
+    const freqs = [92.5, 93.1, 138.6];
+    freqs.forEach((fq, idx) => {
+      const osc = ac.createOscillator();
+      osc.type = idx === 2 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(fq * 0.992, at);
+      osc.frequency.linearRampToValueAtTime(fq, at + 0.9);
+      osc.frequency.linearRampToValueAtTime(fq * 0.988, at + 4.9);
+      const gPart = ac.createGain();
+      gPart.gain.value = idx === 2 ? 0.28 : 0.42;
+      osc.connect(gPart);
+      gPart.connect(lp);
+      osc.start(at);
+      osc.stop(at + 5.3);
+    });
+
+    lp.connect(env);
+    env.connect(lighthouseBus);
+  }
+
+  function triggerBoatDetail(at) {
+    if (!ac || !boatBus) return;
+
+    const creakDur = 0.55 + R() * 0.45;
+    const startF = 115 + R() * 55;
+    const endF = startF + (R() < 0.5 ? -24 : 22);
+    const osc = ac.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(startF, at);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(70, endF), at + creakDur);
+
+    const bp = ac.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 260;
+    bp.Q.value = 4.2;
+
+    const env = ac.createGain();
+    env.gain.setValueAtTime(0.0001, at);
+    env.gain.linearRampToValueAtTime(0.055, at + creakDur * 0.35);
+    env.gain.exponentialRampToValueAtTime(0.0006, at + creakDur);
+
+    osc.connect(bp);
+    bp.connect(env);
+    env.connect(boatBus);
+    osc.start(at);
+    osc.stop(at + creakDur + 0.08);
+
+    if (R() < 0.28) {
+      const bellAt = at + 0.4;
+      [587.3, 1174.6].forEach((bf, idx) => {
+        const bo = ac.createOscillator();
+        bo.type = 'sine';
+        bo.frequency.value = bf;
+        const bg = ac.createGain();
+        bg.gain.setValueAtTime(0.0001, bellAt);
+        bg.gain.linearRampToValueAtTime(idx ? 0.012 : 0.026, bellAt + 0.02);
+        bg.gain.exponentialRampToValueAtTime(0.0004, bellAt + 2.4);
+        bo.connect(bg);
+        bg.connect(boatBus);
+        bo.start(bellAt);
+        bo.stop(bellAt + 2.5);
+      });
+    }
+  }
+
+  function scheduleSeaAmbience() {
+    if (!ac || audioMode === 'off') return;
+    const now = ac.currentTime;
+    if (nextFoghorn < now + 0.5) {
+      if (lighthouseEnabled) triggerLighthouseHorn(Math.max(now + 0.05, nextFoghorn));
+      nextFoghorn = now + 15 + R() * 8;
+    }
+    if (nextBoatFx < now + 0.5) {
+      if (boatEnabled) triggerBoatDetail(Math.max(now + 0.05, nextBoatFx));
+      nextBoatFx = now + 4.8 + R() * 4.5;
+    }
+  }
+
+  function playTone(midi, at, dur, vol, type = 'sine', att = 0.04, targetBus = musicBus) {
+    if (!ac || !targetBus) return;
+    const osc = ac.createOscillator();
+    osc.type = type;
+    osc.frequency.value = midiToFreq(midi);
+    const env = ac.createGain();
+    env.gain.setValueAtTime(0.0001, at);
+    env.gain.linearRampToValueAtTime(vol, at + att);
+    env.gain.exponentialRampToValueAtTime(0.0006, at + dur);
+    osc.connect(env);
+    env.connect(targetBus);
+    osc.start(at);
+    osc.stop(at + dur + 0.08);
   }
 
   function stopCurrentMusicNodes() {
@@ -667,22 +1336,23 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       clearInterval(musicTimer);
       musicTimer = null;
     }
-    if (kiteNodes.length && ac) {
-      const now = ac.currentTime;
-      const oldNodes = kiteNodes;
-      kiteNodes = [];
-      oldNodes.forEach(item => {
+    if (kiteNodes.length) {
+      const now = ac ? ac.currentTime : 0;
+      kiteNodes.forEach(node => {
         try {
-          if (item.gain) {
-            item.gain.gain.cancelScheduledValues(now);
-            item.gain.gain.setTargetAtTime(0.0001, now, 0.18);
+          if (node && node.gain) {
+            node.gain.gain.cancelScheduledValues(now);
+            node.gain.gain.setTargetAtTime(0.0001, now, 0.08);
+            setTimeout(() => { try { node.gain.disconnect(); } catch (_) {} }, 350);
+          } else if (node && typeof node.stop === 'function') {
+            node.stop(now + 0.3);
           }
-          if (item.stop) item.stop(now + 0.65);
         } catch (_) {}
       });
+      kiteNodes = [];
     }
     if (!localAudio.paused) {
-      localAudio.pause();
+      try { localAudio.pause(); } catch (_) {}
     }
   }
 
@@ -714,13 +1384,11 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     musicTimer = setInterval(() => {
       if (!ac || audioMode !== 'pentatonic') return;
       const now = ac.currentTime;
-      // Soft drone pad on C & G
       while (nextChord < now + 0.6) {
         playTone(48, nextChord, 8.5, 0.06, 'sine', 2.4);
         playTone(55, nextChord + 0.2, 8.0, 0.045, 'sine', 2.4);
         nextChord += 7.6;
       }
-      // Plucked zither / bamboo flute pentatonic phrases
       while (nextPenta < now + 0.6) {
         const idx = Math.floor(R() * pentaScale.length);
         const note = pentaScale[idx];
@@ -739,15 +1407,13 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
   }
 
   function startKiteFluteMode() {
-    // Traditional Vietnamese "Sáo diều" harmonic pipes + wind breath
     const now = ac.currentTime;
     const kiteBus = ac.createGain();
     kiteBus.gain.setValueAtTime(0.0001, now);
     kiteBus.gain.linearRampToValueAtTime(0.28, now + 1.8);
-    kiteBus.connect(master);
+    kiteBus.connect(musicMasterBus);
     kiteNodes.push({ gain: kiteBus });
 
-    // Slow wind gust LFO modulating overall kite flute swell
     const windLfo = ac.createOscillator();
     windLfo.frequency.value = 0.11;
     const windDepth = ac.createGain();
@@ -757,7 +1423,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     windLfo.start(now);
     kiteNodes.push(windLfo);
 
-    // 4 resonant bamboo flute pipes (C4, G4, C5, E5) with gentle pitch sway
     const pipes = [
       { freq: 261.63, vol: 0.24, type: 'sine', vibRate: 0.19, vibDepth: 5 },
       { freq: 392.00, vol: 0.18, type: 'sine', vibRate: 0.27, vibDepth: 7 },
@@ -777,7 +1442,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       const gn = ac.createGain();
       gn.gain.value = p.vol;
 
-      // Subtle wind pitch bend (vibrato)
       const vib = ac.createOscillator();
       vib.frequency.value = p.vibRate;
       const vibG = ac.createGain();
@@ -793,7 +1457,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       kiteNodes.push(osc, vib);
     });
 
-    // Breathy night wind whistling through the kite pipes
     const windSrc = ac.createBufferSource();
     windSrc.buffer = noiseBuf;
     windSrc.loop = true;
@@ -812,14 +1475,20 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
 
   function applyVolumes() {
     const isOn = audioMode !== 'off';
-    localAudio.volume = isOn ? masterVol : 0;
+    const isMusicOn = isOn && musicEnabled;
+    localAudio.volume = isMusicOn ? masterVol : 0;
+    if (audioMode === 'local' && localFileUrl) {
+      if (isMusicOn && localAudio.paused) localAudio.play().catch(() => {});
+      else if (!isMusicOn && !localAudio.paused) localAudio.pause();
+    }
     if (ac && master) {
       const now = ac.currentTime;
       master.gain.setTargetAtTime(isOn ? masterVol : 0, now, 0.25);
-      if (waveBus) {
-        const shouldPlayWaves = isOn && (audioMode === 'waves' || wavesEnabled);
-        waveBus.gain.setTargetAtTime(shouldPlayWaves ? 1 : 0, now, 0.3);
-      }
+      if (musicMasterBus) musicMasterBus.gain.setTargetAtTime(isMusicOn ? 1 : 0, now, 0.25);
+      if (waveBus) waveBus.gain.setTargetAtTime(isOn && wavesEnabled ? 1 : 0, now, 0.28);
+      if (windBus) windBus.gain.setTargetAtTime(isOn && windEnabled ? 1 : 0, now, 0.28);
+      if (lighthouseBus) lighthouseBus.gain.setTargetAtTime(isOn && lighthouseEnabled ? 1 : 0, now, 0.28);
+      if (boatBus) boatBus.gain.setTargetAtTime(isOn && boatEnabled ? 1 : 0, now, 0.28);
     }
   }
 
@@ -851,27 +1520,75 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     const now = ac.currentTime;
     const notes = [72, 76, 79, 84, 88, 91];
     notes.forEach((m, i) => {
-      playTone(m, now + i * 0.09, 2.6, 0.075, 'sine', 0.015);
+      playTone(m, now + i * 0.09, 2.6, 0.075, 'sine', 0.015, fxBus);
     });
   }
 
-  // Audio UI Controls
+  function playLotusChime() {
+    if (!ac || audioMode === 'off') return;
+    const now = ac.currentTime;
+    playTone(69, now, 2.1, 0.06, 'sine', 0.02, fxBus);
+    playTone(76, now + 0.14, 2.4, 0.05, 'triangle', 0.03, fxBus);
+  }
+
   const audioWrap = document.getElementById('audioWrap');
   const sndBtn = document.getElementById('snd');
   const audioFile = document.getElementById('audioFile');
   const trackNameEl = document.getElementById('trackName');
   const volSlider = document.getElementById('volSlider');
+  const musicToggle = document.getElementById('musicToggle');
   const waveToggle = document.getElementById('waveToggle');
+  const windToggle = document.getElementById('windToggle');
+  const lighthouseToggle = document.getElementById('lighthouseToggle');
+  const boatToggle = document.getElementById('boatToggle');
   const audioOpts = document.querySelectorAll('.audio-opt');
 
+  const sceneWrap = document.getElementById('sceneWrap');
+  const sceneBtn = document.getElementById('sceneBtn');
+  const sceneOpts = document.querySelectorAll('.scene-opt');
+  const moonPills = document.querySelectorAll('.moon-pill');
+
+  function updateSceneUI() {
+    const sc = SCENES[currentSceneKey];
+    sceneBtn.textContent = `Cảnh sắc: ${sc.shortLabel}`;
+    sceneOpts.forEach(btn => btn.classList.toggle('active', btn.dataset.scene === currentSceneKey));
+    moonPills.forEach(btn => btn.classList.toggle('active', btn.dataset.moon === currentMoonPhase));
+  }
+
+  function applyScene(sceneKey, moonPhaseOverride) {
+    if (!SCENES[sceneKey]) return;
+    currentSceneKey = sceneKey;
+    currentMoonPhase = moonPhaseOverride || SCENES[sceneKey].defaultMoon;
+    updateSceneUI();
+    resize();
+  }
+
+  sceneBtn.onclick = e => {
+    e.stopPropagation();
+    audioWrap.classList.remove('open');
+    sndBtn.setAttribute('aria-expanded', 'false');
+    const open = sceneWrap.classList.toggle('open');
+    sceneBtn.setAttribute('aria-expanded', String(open));
+  };
+
   const modeLabels = {
+    waves: 'Âm thanh: Biển đêm',
     ambient: 'Âm thanh: Du dương',
     kite: 'Âm thanh: Sáo diều',
     pentatonic: 'Âm thanh: Ngũ cung',
-    waves: 'Âm thanh: Sóng biển',
     local: 'Âm thanh: Nhạc máy',
     off: 'Âm thanh: Tắt'
   };
+
+  function updateAudioButtonLabel() {
+    if (audioMode === 'off') {
+      sndBtn.textContent = modeLabels.off;
+    } else if (!musicEnabled) {
+      sndBtn.textContent = modeLabels.waves;
+    } else {
+      sndBtn.textContent = modeLabels[audioMode] || 'Âm thanh';
+    }
+  }
 
   function setAudioMode(mode) {
     if (mode === 'local' && !localFileUrl) {
@@ -881,6 +1598,15 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
 
     stopCurrentMusicNodes();
     audioMode = mode;
+
+    const hasMusic = mode === 'ambient' || mode === 'kite' || mode === 'pentatonic' || mode === 'local';
+    if (hasMusic) {
+      lastMusicMode = mode;
+      musicEnabled = true;
+    } else {
+      musicEnabled = false;
+    }
+    if (musicToggle) musicToggle.checked = musicEnabled;
 
     if (mode !== 'off') {
       initAudioEngine();
@@ -894,9 +1620,7 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     }
 
     applyVolumes();
-
-    // Update UI
-    sndBtn.textContent = modeLabels[mode] || 'Âm thanh';
+    updateAudioButtonLabel();
     audioOpts.forEach(btn => {
       btn.classList.toggle('active', btn.dataset.mode === mode);
     });
@@ -904,6 +1628,8 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
 
   sndBtn.onclick = e => {
     e.stopPropagation();
+    sceneWrap.classList.remove('open');
+    sceneBtn.setAttribute('aria-expanded', 'false');
     const open = audioWrap.classList.toggle('open');
     sndBtn.setAttribute('aria-expanded', String(open));
   };
@@ -912,6 +1638,10 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     if (audioWrap.classList.contains('open') && !audioWrap.contains(e.target)) {
       audioWrap.classList.remove('open');
       sndBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (sceneWrap.classList.contains('open') && !sceneWrap.contains(e.target)) {
+      sceneWrap.classList.remove('open');
+      sceneBtn.setAttribute('aria-expanded', 'false');
     }
   });
 
@@ -948,37 +1678,66 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     applyVolumes();
   });
 
+  musicToggle.addEventListener('change', () => {
+    musicEnabled = musicToggle.checked;
+    if (musicEnabled && (audioMode === 'waves' || audioMode === 'off')) {
+      setAudioMode(lastMusicMode);
+      return;
+    }
+    applyVolumes();
+    updateAudioButtonLabel();
+  });
+
   waveToggle.addEventListener('change', () => {
     wavesEnabled = waveToggle.checked;
     applyVolumes();
   });
 
+  windToggle.addEventListener('change', () => {
+    windEnabled = windToggle.checked;
+    applyVolumes();
+  });
+
+  lighthouseToggle.addEventListener('change', () => {
+    lighthouseEnabled = lighthouseToggle.checked;
+    if (lighthouseEnabled && ac && audioMode !== 'off') {
+      nextFoghorn = ac.currentTime + 0.6;
+    }
+    applyVolumes();
+  });
+
+  boatToggle.addEventListener('change', () => {
+    boatEnabled = boatToggle.checked;
+    if (boatEnabled && ac && audioMode !== 'off') {
+      nextBoatFx = ac.currentTime + 0.5;
+    }
+    applyVolumes();
+  });
+
   let first = true;
+  function unlockDefaultAudio() {
+    if (audioMode === 'off') return;
+    initAudioEngine();
+    if (ac && ac.state === 'suspended') {
+      ac.resume().catch(() => {});
+    }
+    applyVolumes();
+  }
+
   function firstTouch() {
+    unlockDefaultAudio();
     if (!first) return;
     first = false;
-    if (audioMode === 'off') setAudioMode('ambient');
     setTimeout(() => document.getElementById('hint').classList.add('off'), 2400);
   }
 
-  /* ==================== INTERACTIONS ==================== */
-  cv.addEventListener('pointerdown', e => {
-    firstTouch();
-    const count = R() < 0.38 ? 2 : 1;
-    for (let i = 0; i < count; i++) {
-      lanterns.push({
-        x: e.clientX + (i ? (R() - 0.5) * 48 : 0),
-        y: e.clientY + i * 18,
-        s: Math.max(15, H * 0.028) * (0.85 + R() * 0.3),
-        ph: R() * TAU,
-        vy: -(22 + R() * 16),
-        age: 0
-      });
-    }
-    if (lanterns.length > 65) lanterns.shift();
-  });
+  try {
+    setAudioMode('waves');
+  } catch (_) {}
+  window.addEventListener('pointerdown', unlockDefaultAudio, { passive: true });
+  window.addEventListener('keydown', unlockDefaultAudio, { passive: true });
 
-  // Message UI: Release glowing butterflies + large message lantern + orbiting fireflies
+  /* ==================== MESSAGE & REAL-TIME SYNC ==================== */
   const lt = document.getElementById('letter');
   const ltb = document.getElementById('ltb');
   const inp = document.getElementById('ltin');
@@ -1013,7 +1772,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     const startX = W * (0.34 + R() * 0.32);
     const startY = sy + (H - sy) * 0.32;
 
-    // 1. Large radiant message sky lantern
     const fs = Math.round(Math.max(13, Math.min(17, H * 0.021)));
     const font = `500 ${fs}px "Be Vietnam Pro", system-ui, sans-serif`;
     const maxTagW = Math.min(260, W * 0.64);
@@ -1041,7 +1799,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     msgLanterns.push(ml);
     if (msgLanterns.length > 6) msgLanterns.shift();
 
-    // 2. 14 Glowing Butterflies fluttering up from the beach
     const bColors = [
       { wing: '#ffd778', rim: '#fff4cc', glow: glows.gold },
       { wing: '#9bf2ff', rim: '#ebfdff', glow: glows.cyan },
@@ -1065,7 +1822,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       });
     }
 
-    // 3. 12 Fireflies orbiting & following the message lantern
     for (let i = 0; i < 12; i++) {
       fireflies.push({
         target: ml,
@@ -1085,36 +1841,19 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     playChimeSparkle();
   }
 
-  const chillSocket = io({ auth: { token } });
-  chillSocket.on('connect', () => chillSocket.emit('join chill', 'bien-dem'));
-
-  chillSocket.on('chill history', (list) => {
-    (list || []).slice(-3).forEach((text, i) => {
-      setTimeout(() => spawnMessageMagic(text), i * 1600);
-    });
-  });
-
-  chillSocket.on('chill message', (data) => {
-    if (data && data.text) spawnMessageMagic(data.text);
-  });
-
-  function sendLetter() {
-    const v = inp.value.trim();
-    if (!v) return;
-    firstTouch();
-    chillSocket.emit('chill message', { room: 'bien-dem', text: v });
-    inp.value = '';
-    lt.classList.remove('open');
-    ltb.setAttribute('aria-expanded', 'false');
-    ltb.textContent = 'Lời nhắn đang bay lên trời đêm ✨';
-    setTimeout(() => { ltb.textContent = 'Gửi lời nhắn lên trời đêm'; }, 5000);
+  function spawnLanternAt(x, y, count = 1) {
+    for (let i = 0; i < count; i++) {
+      lanterns.push({
+        x: x + (i ? (R() - 0.5) * 48 : 0),
+        y: y + i * 18,
+        s: Math.max(15, H * 0.028) * (0.85 + R() * 0.3),
+        ph: R() * TAU,
+        vy: -(22 + R() * 16),
+        age: 0
+      });
+    }
+    if (lanterns.length > 65) lanterns.shift();
   }
-
-  document.getElementById('ltsend').onclick = sendLetter;
-  inp.addEventListener('keydown', e => {
-    if (e.key === 'Enter') sendLetter();
-    if (e.key === 'Escape') lt.classList.remove('open');
-  });
 
   /* ==================== FIREWORKS ==================== */
   const fwShapes = {
@@ -1188,66 +1927,494 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     playFireworkSound();
   }
 
-  function launchRocket() {
+  function launchRocket(nx, nty, typeOverride) {
     const types = Object.keys(fwShapes);
-    const type = types[Math.floor(R() * types.length)];
+    const type = typeOverride && fwShapes[typeOverride] ? typeOverride : types[Math.floor(R() * types.length)];
     rockets.push({
-      x: W * (0.16 + R() * 0.68),
+      x: W * (typeof nx === 'number' ? nx : (0.16 + R() * 0.68)),
       y0: sy + 6,
-      ty: H * (0.11 + R() * 0.27),
+      ty: H * (typeof nty === 'number' ? nty : (0.11 + R() * 0.27)),
       p: 0,
       type
     });
   }
 
+  /* ==================== LOTUS LANTERNS (HOA ĐĂNG) ==================== */
+  const lotusPalettes = [
+    { outer: '#ff8fb8', inner: '#ffd1e3', glow: glows.pink },
+    { outer: '#ffb470', inner: '#ffe5bd', glow: glows.warm },
+    { outer: '#f7a6d9', inner: '#fff0f8', glow: glows.pink },
+    { outer: '#ffd27d', inner: '#fff5d1', glow: glows.gold }
+  ];
+
+  function spawnLotusLantern(nxOverride, palIdxOverride) {
+    const startX = W * (typeof nxOverride === 'number' ? nxOverride : (0.24 + R() * 0.52));
+    const startY = shoreEdge(startX) - 6;
+    const pal = lotusPalettes[typeof palIdxOverride === 'number' ? (palIdxOverride % lotusPalettes.length) : Math.floor(R() * lotusPalettes.length)];
+    lotusLanterns.push({
+      x: startX,
+      y: startY,
+      vx: (R() - 0.5) * 8 + 4,
+      vy: -(9.5 + R() * 4.5),
+      size: Math.max(13, H * 0.021) * (0.9 + R() * 0.25),
+      ph: R() * TAU,
+      age: 0,
+      rippleT: 0.4,
+      pal
+    });
+    if (lotusLanterns.length > 36) lotusLanterns.shift();
+
+    ripples.push({
+      x: startX,
+      y: startY + 2,
+      r: 4,
+      maxR: 34,
+      age: 0,
+      life: 2.2,
+      alpha: 0.55
+    });
+    playLotusChime();
+  }
+
+  // Socket.io Real-time Sync
+  const seaSocket = io({ auth: { token } });
+  let seaHistoryLoaded = false;
+
+  seaSocket.on('connect', () => seaSocket.emit('join chill', 'bien-dem'));
+
+  seaSocket.on('sea init', (state) => {
+    if (!state) return;
+    if (state.sceneKey && (state.sceneKey !== currentSceneKey || state.moonPhase !== currentMoonPhase)) {
+      applyScene(state.sceneKey, state.moonPhase);
+    }
+    if (!seaHistoryLoaded && Array.isArray(state.wishes)) {
+      seaHistoryLoaded = true;
+      state.wishes.slice(-3).forEach((text, i) => {
+        setTimeout(() => spawnMessageMagic(text), i * 1600);
+      });
+    }
+  });
+
+  seaSocket.on('sea action', (data) => {
+    if (!data) return;
+    if (data.action === 'message' && data.text) {
+      spawnMessageMagic(data.text);
+    } else if (data.action === 'scene') {
+      applyScene(data.sceneKey, data.moonPhase);
+    } else if (data.action === 'lantern') {
+      spawnLanternAt((data.nx || 0.5) * W, (data.ny || 0.6) * H, data.count || 1);
+    } else if (data.action === 'lotus') {
+      spawnLotusLantern(data.nx, data.palIdx);
+    } else if (data.action === 'firework' && Array.isArray(data.rockets)) {
+      data.rockets.forEach(r => {
+        setTimeout(() => launchRocket(r.nx, r.nty, r.type), r.delay || 0);
+      });
+    }
+  });
+
+  sceneOpts.forEach(btn => {
+    btn.onclick = () => {
+      const sk = btn.dataset.scene;
+      const mp = SCENES[sk] ? SCENES[sk].defaultMoon : 'full';
+      if (seaSocket.connected) seaSocket.emit('sea action', { action: 'scene', sceneKey: sk, moonPhase: mp });
+      else applyScene(sk, mp);
+      sceneWrap.classList.remove('open');
+      sceneBtn.setAttribute('aria-expanded', 'false');
+    };
+  });
+
+  moonPills.forEach(btn => {
+    btn.onclick = () => {
+      const mp = btn.dataset.moon;
+      if (seaSocket.connected) seaSocket.emit('sea action', { action: 'scene', sceneKey: currentSceneKey, moonPhase: mp });
+      else applyScene(currentSceneKey, mp);
+    };
+  });
+
+  cv.addEventListener('pointerdown', e => {
+    firstTouch();
+    const count = R() < 0.38 ? 2 : 1;
+    if (seaSocket.connected) {
+      seaSocket.emit('sea action', { action: 'lantern', nx: e.clientX / W, ny: e.clientY / H, count });
+    } else {
+      spawnLanternAt(e.clientX, e.clientY, count);
+    }
+  });
+
   document.getElementById('fw').onclick = () => {
     firstTouch();
-    launchRocket();
-    setTimeout(launchRocket, 320);
-    setTimeout(launchRocket, 680);
+    const types = Object.keys(fwShapes);
+    const items = [0, 320, 680].map(delay => ({
+      nx: 0.16 + R() * 0.68,
+      nty: 0.11 + R() * 0.27,
+      type: types[Math.floor(R() * types.length)],
+      delay
+    }));
+    if (seaSocket.connected) {
+      seaSocket.emit('sea action', { action: 'firework', rockets: items });
+    } else {
+      items.forEach(r => setTimeout(() => launchRocket(r.nx, r.nty, r.type), r.delay));
+    }
   };
+
+  document.getElementById('lotus').onclick = () => {
+    firstTouch();
+    const nx = 0.24 + R() * 0.52;
+    const palIdx = Math.floor(R() * lotusPalettes.length);
+    if (seaSocket.connected) {
+      seaSocket.emit('sea action', { action: 'lotus', nx, palIdx });
+    } else {
+      spawnLotusLantern(nx, palIdx);
+    }
+  };
+
+  function sendLetter() {
+    const v = inp.value.trim();
+    if (!v) return;
+    firstTouch();
+    if (seaSocket.connected) {
+      seaSocket.emit('sea action', { action: 'message', text: v });
+    } else {
+      spawnMessageMagic(v);
+    }
+    inp.value = '';
+    lt.classList.remove('open');
+    ltb.setAttribute('aria-expanded', 'false');
+    ltb.textContent = 'Lời nhắn đang bay lên trời đêm ✨';
+    setTimeout(() => { ltb.textContent = 'Gửi lời nhắn lên trời đêm'; }, 5000);
+  }
+
+  document.getElementById('ltsend').onclick = sendLetter;
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') sendLetter();
+    if (e.key === 'Escape') lt.classList.remove('open');
+  });
+
+  function updateAndDrawLotusLanterns(dt) {
+    const w = wind();
+    for (let i = lotusLanterns.length - 1; i >= 0; i--) {
+      const l = lotusLanterns[i];
+      l.age += dt;
+
+      const depthP = Math.max(0, Math.min(1, (l.y - hy) / Math.max(1, sy - hy)));
+      const speedScale = 0.22 + 0.78 * depthP;
+
+      l.y += l.vy * speedScale * dt;
+      l.x += (l.vx + w * 0.28 + Math.sin(t * 0.8 + l.ph) * 5.5) * speedScale * dt;
+
+      if (l.y < hy + 10 || l.x < -60 || l.x > W + 60) {
+        lotusLanterns.splice(i, 1);
+        continue;
+      }
+
+      l.rippleT -= dt;
+      if (l.rippleT <= 0 && depthP > 0.22) {
+        l.rippleT = 2.4 + R() * 1.8;
+        ripples.push({
+          x: l.x,
+          y: l.y + 2,
+          r: l.size * (0.35 + 0.65 * depthP) * 0.5,
+          maxR: l.size * (0.35 + 0.65 * depthP) * 2.1,
+          age: 0,
+          life: 2.0,
+          alpha: 0.26 * depthP
+        });
+      }
+
+      const sc = 0.28 + 0.72 * depthP;
+      const s = l.size * sc;
+      const bob = Math.sin(t * 1.8 + l.ph) * (2.2 * sc);
+      const fade = Math.min(1, l.age / 0.8) * Math.min(1, (l.y - hy - 10) / 36);
+      const fl = 0.86 + 0.14 * Math.sin(t * 8.5 + l.ph) * Math.sin(t * 4.3 + l.ph);
+      const py = l.y + bob;
+
+      g.globalCompositeOperation = 'lighter';
+      for (let r = 0; r < 5; r++) {
+        const ry = py + s * 0.35 + r * (2.6 * sc);
+        const rw = s * (1.25 - r * 0.16);
+        const rx = l.x + Math.sin(t * 2.4 + r * 1.3 + l.ph) * (2.4 * sc);
+        g.fillStyle = `rgba(255, 200, 125, ${(0.34 - r * 0.055) * fade * fl})`;
+        g.fillRect(rx - rw * 0.5, ry, rw, 1.4 * sc + 0.5);
+      }
+
+      drawGlow(l.pal.glow, l.x, py - s * 0.15, s * 2.8, 0.42 * fade * fl);
+      drawGlow(glows.gold, l.x, py - s * 0.2, s * 1.7, 0.55 * fade * fl);
+      g.globalCompositeOperation = 'source-over';
+
+      g.save();
+      g.translate(l.x, py);
+      g.rotate(Math.sin(t * 1.4 + l.ph) * 0.06);
+      g.globalAlpha = fade;
+
+      g.fillStyle = 'rgba(20, 62, 52, 0.85)';
+      g.beginPath();
+      g.ellipse(0, s * 0.22, s * 0.92, s * 0.28, 0, 0, TAU);
+      g.fill();
+
+      g.fillStyle = l.pal.outer;
+      for (let k = -2; k <= 2; k++) {
+        g.save();
+        g.rotate(k * 0.36);
+        g.beginPath();
+        g.moveTo(0, s * 0.15);
+        g.quadraticCurveTo(-s * 0.28, -s * 0.2, 0, -s * 0.62);
+        g.quadraticCurveTo(s * 0.28, -s * 0.2, 0, s * 0.15);
+        g.fill();
+        g.restore();
+      }
+
+      g.fillStyle = l.pal.inner;
+      for (let k = -1; k <= 1; k++) {
+        g.save();
+        g.rotate(k * 0.26);
+        g.beginPath();
+        g.moveTo(0, s * 0.12);
+        g.quadraticCurveTo(-s * 0.2, -s * 0.18, 0, -s * 0.52);
+        g.quadraticCurveTo(s * 0.2, -s * 0.18, 0, s * 0.12);
+        g.fill();
+        g.restore();
+      }
+
+      g.fillStyle = `rgba(255, 252, 220, ${0.95 * fl})`;
+      g.beginPath();
+      g.ellipse(0, -s * 0.26, s * 0.13, s * 0.24 * fl, 0, 0, TAU);
+      g.fill();
+
+      g.restore();
+    }
+    g.globalAlpha = 1;
+  }
+
+  /* ==================== JUMPING FISH, SPLASHES & RIPPLES ==================== */
+  function spawnWaterSplash(x, y, scale, count) {
+    ripples.push({
+      x, y,
+      r: 3 * scale,
+      maxR: (28 + R() * 14) * scale,
+      age: 0,
+      life: 1.5 + R() * 0.5,
+      alpha: 0.72
+    });
+    for (let i = 0; i < count; i++) {
+      const ang = -Math.PI * (0.18 + R() * 0.64);
+      const spd = (32 + R() * 58) * scale;
+      splashes.push({
+        x: x + (R() - 0.5) * 8 * scale,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        age: 0,
+        life: 0.45 + R() * 0.35,
+        sz: (1.1 + R() * 1.4) * scale
+      });
+    }
+  }
+
+  function spawnJumpingFish() {
+    const dir = R() < 0.5 ? 1 : -1;
+    const baseDepth = 0.28 + R() * 0.54;
+    const startX = W * (0.14 + R() * 0.72);
+    const count = R() < 0.35 ? 2 : 1;
+
+    for (let i = 0; i < count; i++) {
+      const depth = Math.min(0.85, baseDepth + i * 0.06);
+      const wy = hy + depth * (sy - hy - 18);
+      const sc = 0.52 + 0.68 * depth;
+      jumpingFish.push({
+        x: startX - dir * i * 26 * sc,
+        y: wy + 2,
+        waterY: wy,
+        vx: dir * (78 + R() * 42) * sc,
+        vy: -(135 + R() * 48) * sc,
+        grav: (320 + R() * 55) * sc,
+        sc,
+        dir,
+        delay: i * 0.28,
+        emerged: false,
+        ph: R() * TAU
+      });
+    }
+  }
+
+  function updateAndDrawFishAndRipples(dt) {
+    nextFish -= dt;
+    if (nextFish <= 0) {
+      nextFish = 4.5 + R() * 6.5;
+      spawnJumpingFish();
+    }
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.age += dt;
+      if (rp.age >= rp.life) { ripples.splice(i, 1); continue; }
+      const p = rp.age / rp.life;
+      const curR = rp.r + (rp.maxR - rp.r) * (1 - Math.pow(1 - p, 2));
+      const a = rp.alpha * (1 - p);
+
+      g.strokeStyle = `rgba(218, 238, 255, ${a})`;
+      g.lineWidth = 1.15 * (1 - p * 0.4);
+      g.beginPath();
+      g.ellipse(rp.x, rp.y, curR, curR * 0.24, 0, 0, TAU);
+      g.stroke();
+    }
+
+    for (let i = jumpingFish.length - 1; i >= 0; i--) {
+      const f = jumpingFish[i];
+      if (f.delay > 0) { f.delay -= dt; continue; }
+
+      if (!f.emerged) {
+        f.emerged = true;
+        spawnWaterSplash(f.x, f.waterY, f.sc, 7);
+      }
+
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      f.vy += f.grav * dt;
+
+      if (f.y > f.waterY + 4 && f.vy > 0) {
+        spawnWaterSplash(f.x, f.waterY, f.sc * 1.1, 11);
+        jumpingFish.splice(i, 1);
+        continue;
+      }
+
+      const ang = Math.atan2(f.vy, f.vx);
+      const len = 18 * f.sc;
+      const wag = Math.sin(t * 24 + f.ph) * 2.2 * f.sc;
+
+      if (R() < dt * 16 && splashes.length < 120) {
+        splashes.push({
+          x: f.x,
+          y: f.y,
+          vx: -f.vx * 0.15 + (R() - 0.5) * 14,
+          vy: 10 + R() * 20,
+          age: 0,
+          life: 0.35 + R() * 0.2,
+          sz: 1.1 * f.sc
+        });
+      }
+
+      g.save();
+      g.translate(f.x, f.y);
+      g.rotate(ang);
+      if (f.dir < 0) g.scale(1, -1);
+
+      const fg = g.createLinearGradient(0, -len * 0.28, 0, len * 0.28);
+      fg.addColorStop(0, '#4f7aa8');
+      fg.addColorStop(0.45, '#d8eeff');
+      fg.addColorStop(1, '#ffffff');
+      g.fillStyle = fg;
+
+      g.beginPath();
+      g.moveTo(len * 0.62, 0);
+      g.quadraticCurveTo(len * 0.15, -len * 0.32, -len * 0.45, wag * 0.4);
+      g.lineTo(-len * 0.85, -len * 0.28 + wag);
+      g.lineTo(-len * 0.68, wag * 0.7);
+      g.lineTo(-len * 0.85, len * 0.26 + wag);
+      g.lineTo(-len * 0.45, wag * 0.4);
+      g.quadraticCurveTo(len * 0.15, len * 0.28, len * 0.62, 0);
+      g.closePath();
+      g.fill();
+
+      g.fillStyle = 'rgba(130, 175, 220, 0.85)';
+      g.beginPath();
+      g.moveTo(len * 0.1, -len * 0.22);
+      g.lineTo(-len * 0.18, -len * 0.42);
+      g.lineTo(-len * 0.22, -len * 0.16);
+      g.closePath();
+      g.fill();
+
+      g.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      g.beginPath();
+      g.ellipse(len * 0.15, -len * 0.05, len * 0.24, len * 0.06, -0.1, 0, TAU);
+      g.fill();
+
+      g.restore();
+    }
+
+    for (let i = splashes.length - 1; i >= 0; i--) {
+      const sp = splashes[i];
+      sp.age += dt;
+      if (sp.age >= sp.life) { splashes.splice(i, 1); continue; }
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.vy += 170 * dt;
+      const a = (1 - sp.age / sp.life) * 0.85;
+      g.fillStyle = `rgba(232, 246, 255, ${a})`;
+      g.beginPath();
+      g.arc(sp.x, sp.y, sp.sz, 0, TAU);
+      g.fill();
+    }
+  }
 
   /* ==================== SCENE HELPERS ==================== */
   const wind = () => 9 + 14 * Math.sin(t * 0.2) + 5 * Math.sin(t * 0.55);
 
   function waveSurge() {
-    return Math.pow((Math.sin(t * 0.62) + 1) * 0.5, 1.35);
+    const s1 = (Math.sin(t * 0.62) + 1) * 0.5;
+    const s2 = (Math.sin(t * 0.39 + 1.4) + 1) * 0.5;
+    return Math.pow(s1 * 0.72 + s2 * 0.28, 1.3);
+  }
+
+  function backwashSurge() {
+    const s1 = (Math.sin(t * 0.62 - 0.85) + 1) * 0.5;
+    const s2 = (Math.sin(t * 0.39 + 0.55) + 1) * 0.5;
+    return Math.pow(s1 * 0.72 + s2 * 0.28, 1.25);
   }
 
   function shoreEdge(x) {
     const su = waveSurge();
-    return sy + su * H * 0.032 + Math.sin(x * 0.014 + t * 1.1) * 2.8 + Math.sin(x * 0.038 - t * 0.7) * 1.8;
+    return (
+      sy +
+      su * H * 0.036 +
+      Math.sin(x * 0.0085 + t * 0.95) * 4.2 +
+      Math.sin(x * 0.024 - t * 0.68) * 2.2 +
+      Math.cos(x * 0.052 + t * 1.3) * 1.1
+    );
   }
 
   /* ==================== DRAWING FUNCTIONS ==================== */
   function drawSky(dt) {
-    g.drawImage(skyCache, 0, 0, W, hy + 2);
+    const sc = SCENES[currentSceneKey];
+    if (skyCache && skyCache.width > 0 && skyCache.height > 0) {
+      g.drawImage(skyCache, 0, 0, W, hy + 2);
+    }
 
-    // Twinkling stars
-    const mx = moonInfo.x, my = moonInfo.y, mr2 = moonInfo.r * 2.3;
+    const mx = moonInfo.x, my = moonInfo.y, mr2 = moonInfo.r * 1.9;
+    const starGlowSprite = glows[sc.starGlow] || glows.cyan;
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
       const x = s.x * W;
       const y = s.y * hy;
       if (Math.hypot(x - mx, y - my) < mr2) continue;
-      const a = (0.42 + 0.58 * Math.sin(t * s.s + s.p)) * (1 - (y / hy) * 0.52);
-      g.globalAlpha = Math.max(0.08, a);
-      g.fillStyle = s.tint;
-      g.fillRect(x, y, s.r, s.r);
+      const tw = 0.45 + 0.55 * Math.sin(t * s.s + s.p);
+      const a = Math.max(0.08, tw * (1 - (y / hy) * 0.38));
+      if (s.bright) {
+        g.globalCompositeOperation = 'lighter';
+        drawGlow(starGlowSprite, x, y, s.r * 4.2, a * 0.45);
+        g.globalCompositeOperation = 'source-over';
+        g.globalAlpha = a;
+        g.fillStyle = s.tint;
+        g.beginPath();
+        g.arc(x, y, s.r * 0.72, 0, TAU);
+        g.fill();
+      } else {
+        g.globalAlpha = a;
+        g.fillStyle = s.tint;
+        g.fillRect(x, y, s.r, s.r);
+      }
     }
     g.globalAlpha = 1;
 
-    // Shooting stars
     nextShoot -= dt;
     if (nextShoot < 0) {
-      nextShoot = 3.2 + R() * 6.5;
-      const n = R() < 0.22 ? 2 : 1;
+      nextShoot = 3.2 + R() * 5.8;
+      const n = R() < 0.28 ? 2 : 1;
       for (let i = 0; i < n; i++) {
         shoots.push({
-          x: W * (0.32 + R() * 0.65) + i * 35,
-          y: R() * hy * 0.36,
-          vx: -(400 + R() * 260),
-          vy: 150 + R() * 140,
+          x: W * (0.3 + R() * 0.68) + i * 28,
+          y: R() * hy * 0.34,
+          vx: -(390 + R() * 250),
+          vy: 145 + R() * 145,
           age: -i * 0.16,
           life: 0.85 + R() * 0.4
         });
@@ -1263,79 +2430,233 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       const a = Math.sin(Math.min(1, s.age / s.life) * Math.PI);
       const k = 0.11;
       const gr = g.createLinearGradient(s.x, s.y, s.x - s.vx * k, s.y - s.vy * k);
-      gr.addColorStop(0, `rgba(255,255,255,${a})`);
-      gr.addColorStop(1, 'rgba(170,210,255,0)');
+      gr.addColorStop(0, `rgba(255, 255, 255, ${a})`);
+      gr.addColorStop(1, 'rgba(130, 220, 255, 0)');
       g.strokeStyle = gr;
-      g.lineWidth = 1.8;
+      g.lineWidth = 2;
       g.beginPath();
       g.moveTo(s.x, s.y);
       g.lineTo(s.x - s.vx * k, s.y - s.vy * k);
       g.stroke();
     }
 
-    // Drifting clouds
     for (let i = 0; i < clouds.length; i++) {
       const c = clouds[i];
       c.x += c.sp * c.sc * dt;
       if (c.x > W + 40) c.x = -520 * c.sc;
-      g.globalAlpha = 0.82;
+      g.globalAlpha = 0.32;
       g.drawImage(c.s, c.x, c.y, 520 * c.sc, 160 * c.sc);
     }
     g.globalAlpha = 1;
   }
 
   function drawSea() {
+    const scTheme = SCENES[currentSceneKey];
+    const seaH = sy - hy;
     g.fillStyle = seaGrad;
-    g.fillRect(0, hy, W, sy - hy + H * 0.05);
+    g.fillRect(0, hy, W, seaH + H * 0.055);
 
-    // Crisp moonlight path on the sea
+    const shallowGlow = g.createRadialGradient(
+      W * 0.48, sy - seaH * 0.12, 12,
+      W * 0.48, sy - seaH * 0.08, W * 0.68
+    );
+    shallowGlow.addColorStop(0, scTheme.shallow[0]);
+    shallowGlow.addColorStop(0.52, scTheme.shallow[1]);
+    shallowGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    g.fillStyle = shallowGlow;
+    g.fillRect(0, hy + seaH * 0.32, W, seaH * 0.74);
+
+    const stepX = Math.max(14, Math.ceil(W / 54));
+    const swellCount = 24;
     const mx = moonInfo.x;
-    g.fillStyle = '#fff6d6';
-    for (let i = 0; i < 48; i++) {
-      const p = i / 48;
-      const y = hy + 2 + Math.pow(p, 1.55) * (sy - hy - 6);
-      const w = (6 + p * 38) * (0.55 + 0.45 * Math.sin(t * 1.8 + i * 2.3));
-      const x = mx + Math.sin(t * 1.15 + i * 1.9) * w * 1.25;
-      g.globalAlpha = (0.62 - p * 0.34) * (0.5 + 0.5 * Math.sin(t * 2.4 + i * 3.1));
-      g.fillRect(x - w * 0.5, y, w, 1 + p * 1.9);
-    }
-    g.globalAlpha = 1;
+    const glowX = W * 0.78;
+    const moonPower = currentMoonPhase === 'full' ? 0.78 : (currentMoonPhase === 'gibbous' ? 0.64 : (currentMoonPhase === 'half' ? 0.48 : 0.34));
 
-    // Sharp horizontal wave layers & shimmering crests
-    g.lineWidth = 1.15;
-    for (let i = 1; i <= 18; i++) {
-      const p = i / 18;
-      const y0 = hy + Math.pow(p, 1.78) * (sy - hy);
-      const amp = 0.6 + p * 5.2;
-      const fq = 0.022 / (0.35 + p);
-      const ph = t * (0.7 + p * 0.85) + i * 2.1;
-      const band = (sy - hy) * 0.12;
-      const yf = x => y0 + Math.sin(x * fq + ph) * amp + Math.sin(x * fq * 2.3 - ph * 1.35) * amp * 0.32;
+    for (let i = 1; i <= swellCount; i++) {
+      const p = i / swellCount;
+      const p2 = Math.pow(p, 1.92);
+      const y0 = hy + p2 * seaH;
+      const amp = 0.55 + p2 * 7.2;
+      const fq = 0.017 / (0.28 + p * 0.95);
+      const ph = t * (0.52 + p * 0.92) + i * 2.35;
+      const band = Math.max(8, seaH * (0.045 + 0.075 * p2));
+
+      const yf = x =>
+        y0 +
+        Math.sin(x * fq + ph) * amp +
+        Math.sin(x * fq * 2.15 - ph * 1.2 + i) * amp * 0.38 +
+        Math.cos(x * fq * 0.48 + ph * 0.55) * amp * 0.28;
+
+      const ridgeG = g.createLinearGradient(0, y0 - amp, 0, y0 + band);
+      const rTop = Math.round(scTheme.swellTop[0] + p * scTheme.swellTopDelta[0]);
+      const gTop = Math.round(scTheme.swellTop[1] + p * scTheme.swellTopDelta[1]);
+      const bTop = Math.round(scTheme.swellTop[2] + p * scTheme.swellTopDelta[2]);
+      const rBot = Math.round(scTheme.swellBot[0] + p * 6);
+      const gBot = Math.round(scTheme.swellBot[1] + p * 26);
+      const bBot = Math.round(scTheme.swellBot[2] + p * 40);
+      ridgeG.addColorStop(0, `rgba(${rTop}, ${gTop}, ${bTop}, ${0.34 + 0.16 * p})`);
+      ridgeG.addColorStop(0.42, `rgba(${rBot}, ${gBot}, ${bBot}, ${0.46 + 0.14 * p})`);
+      ridgeG.addColorStop(1, `rgba(${rBot}, ${gBot}, ${bBot}, 0)`);
 
       g.beginPath();
-      for (let x = 0; x <= W + 14; x += 14) {
+      for (let x = 0; x <= W + stepX; x += stepX) {
         const y = yf(x);
         x ? g.lineTo(x, y) : g.moveTo(x, y);
       }
-      g.strokeStyle = `rgba(165, 208, 255, ${0.07 + 0.15 * p})`;
-      g.stroke();
-
-      g.lineTo(W + 14, y0 + band);
+      g.lineTo(W + stepX, y0 + band);
       g.lineTo(0, y0 + band);
       g.closePath();
-      g.fillStyle = `rgba(${8 + p * 10}, ${24 + p * 22}, ${56 + p * 32}, 0.13)`;
+      g.fillStyle = ridgeG;
       g.fill();
 
-      // Crisp specular ripple highlights
-      if (p > 0.3) {
-        g.fillStyle = `rgba(235, 246, 255, ${0.12 + 0.26 * p})`;
-        for (let x = 0; x <= W; x += 16) {
-          if (Math.sin(x * fq + ph) > 0.91) {
-            g.fillRect(x - 3 * p, yf(x) - 0.8, 5 + p * 11, 1.3);
-          }
-        }
+      for (let x = 0; x < W; x += stepX) {
+        const yA = yf(x);
+        const yB = yf(x + stepX);
+        const slope = (yB - yA) / stepX;
+        const crestFactor = Math.max(0, 1 - Math.abs(slope) * 4.2);
+        if (crestFactor <= 0.18) continue;
+
+        const dMoon = Math.abs(x - mx) / (W * (0.09 + p * 0.17));
+        const dGlow = Math.abs(x - glowX) / (W * (0.16 + p * 0.24));
+        const lightBoost =
+          Math.exp(-dMoon * dMoon) * moonPower +
+          Math.exp(-dGlow * dGlow) * 0.58 +
+          0.14;
+
+        const shimmer = 0.55 + 0.45 * Math.sin(x * 0.08 + t * 2.6 + i * 1.7);
+        const alpha = Math.min(0.82, crestFactor * lightBoost * shimmer * (0.28 + 0.44 * (1 - p * 0.35)));
+        if (alpha < 0.05) continue;
+
+        g.strokeStyle = `rgba(${scTheme.crestRGB}, ${alpha})`;
+        g.lineWidth = 0.8 + p * 1.25;
+        g.beginPath();
+        g.moveTo(x, yA);
+        g.lineTo(x + stepX * (0.55 + 0.35 * shimmer), yA + (yB - yA) * 0.7);
+        g.stroke();
       }
     }
+
+    const activeWaves = breakingWaves
+      .map((bw, idx) => {
+        const prog = (bw.phase + t * bw.speed) % 1;
+        const p = 0.14 + Math.pow(prog, 1.72) * 0.8;
+        return { bw, idx, prog, p };
+      })
+      .sort((a, b) => a.p - b.p);
+
+    const wWind = wind();
+    for (let wi = 0; wi < activeWaves.length; wi++) {
+      const { bw, idx, prog, p } = activeWaves[wi];
+      const fade = Math.sin(prog * Math.PI);
+      if (fade <= 0.02) continue;
+
+      const wy = hy + p * seaH;
+      const sc = 0.32 + p * 1.22;
+      const cx = (bw.centerU + Math.sin(t * 0.11 + bw.seed) * 0.045) * W;
+      const halfSpan = bw.span * W * (0.52 + p * 0.62);
+      const x0 = cx - halfSpan;
+      const x1 = cx + halfSpan;
+      const crestH = (5.5 + p * 21) * Math.pow(fade, 0.72);
+
+      const segs = 24;
+      const pts = [];
+      for (let k = 0; k <= segs; k++) {
+        const u = k / segs;
+        const arch = Math.pow(Math.sin(u * Math.PI), 0.78);
+        const px = x0 + (x1 - x0) * u;
+        const slant = (u - 0.5) * bw.tilt * seaH;
+        const organic =
+          Math.sin(u * 9.5 + bw.seed + t * 0.9) * 2.2 * sc +
+          Math.cos(u * 17 - bw.seed * 0.7 + t * 1.4) * 1.1 * sc;
+        const py = wy + slant - arch * crestH * 0.65 + organic;
+        pts.push({ x: px, y: py, u, arch });
+      }
+
+      if (prog > 0.22) {
+        const wakeA = Math.min(0.52, (prog - 0.22) * 0.75) * fade;
+        const wakeSprite = lacyFoamSprites[idx % lacyFoamSprites.length];
+        const ww = (x1 - x0) * 0.94;
+        const wh = (14 + p * 38) * (0.6 + prog * 0.6);
+        g.globalAlpha = wakeA;
+        g.drawImage(wakeSprite, x0 + (x1 - x0) * 0.03, wy - wh * 0.85, ww, wh);
+        g.globalAlpha = 1;
+      }
+
+      const trG = g.createLinearGradient(0, wy - crestH * 0.15, 0, wy + crestH * 2.1);
+      trG.addColorStop(0, `rgba(1, 18, 36, ${0.68 * fade})`);
+      trG.addColorStop(0.55, `rgba(2, 26, 48, ${0.32 * fade})`);
+      trG.addColorStop(1, 'rgba(2, 26, 48, 0)');
+      g.fillStyle = trG;
+      g.beginPath();
+      g.moveTo(pts[0].x, pts[0].y + 2);
+      for (let k = 1; k <= segs; k++) g.lineTo(pts[k].x, pts[k].y + 2);
+      g.lineTo(x1, wy + crestH * 2.1);
+      g.lineTo(x0, wy + crestH * 2.1);
+      g.closePath();
+      g.fill();
+
+      const curlG = g.createLinearGradient(0, wy - crestH * 1.05, 0, wy + crestH * 0.85);
+      curlG.addColorStop(0, `${scTheme.curl[0]} ${0.52 * fade})`);
+      curlG.addColorStop(0.32, `${scTheme.curl[1]} ${0.54 * fade})`);
+      curlG.addColorStop(0.7, `${scTheme.curl[2]} ${0.42 * fade})`);
+      curlG.addColorStop(1, 'rgba(3, 18, 36, 0)');
+      g.fillStyle = curlG;
+      g.beginPath();
+      g.moveTo(pts[0].x, pts[0].y + crestH * 0.35);
+      for (let k = 0; k <= segs; k++) {
+        g.lineTo(pts[k].x, pts[k].y - pts[k].arch * crestH * 0.45);
+      }
+      for (let k = segs; k >= 0; k--) {
+        g.lineTo(pts[k].x, pts[k].y + crestH * (0.25 + pts[k].arch * 0.45));
+      }
+      g.closePath();
+      g.fill();
+
+      const breakIntensity = Math.min(1, Math.max(0, (prog - 0.12) * 1.65)) * fade;
+      if (breakIntensity > 0.04) {
+        for (let k = 1; k < segs; k++) {
+          const pt = pts[k];
+          if (pt.arch < 0.22) continue;
+          const sp = foamPuffSprites[(idx + k) % foamPuffSprites.length];
+          const pw = (28 + 30 * pt.arch) * sc;
+          const ph = (11 + 13 * pt.arch) * sc;
+          const jitterY = Math.sin(k * 2.3 + t * 3.1 + bw.seed) * 1.8 * sc;
+          g.globalAlpha = Math.min(0.95, (0.28 + 0.72 * pt.arch) * breakIntensity);
+          g.drawImage(sp, pt.x - pw * 0.5, pt.y - ph * 0.62 + jitterY, pw, ph);
+        }
+
+        g.fillStyle = `rgba(245, 253, 255, ${0.58 * breakIntensity})`;
+        for (let k = 3; k < segs - 2; k += 2) {
+          const pt = pts[k];
+          const sprayX = pt.x - wWind * 0.18 * sc + Math.sin(t * 6 + k * 3.1) * 3 * sc;
+          const sprayY = pt.y - pt.arch * crestH * 0.55 - (2 + (k % 3) * 2.4) * sc;
+          g.fillRect(sprayX, sprayY, 1.5 * sc, 1.3 * sc);
+        }
+        g.globalAlpha = 1;
+      }
+    }
+
+    const su = waveSurge();
+    const foamBandTop = hy + seaH * 0.68;
+    const foamBandH = seaH * 0.36;
+    for (let i = 0; i < 4; i++) {
+      const sprite = lacyFoamSprites[i % lacyFoamSprites.length];
+      const fw = W * (0.46 + (i % 2) * 0.16);
+      const fh = foamBandH * (0.62 + (i % 2) * 0.22);
+      const driftX =
+        ((i * W * 0.33 + Math.sin(t * 0.32 + i * 1.9) * 28 + t * (i % 2 ? 6 : -4.5)) % (W + fw)) -
+        fw * 0.45;
+      const driftY = foamBandTop + (i % 2) * foamBandH * 0.22 + su * 15 + Math.sin(t * 0.72 + i) * 3.5;
+      g.globalAlpha = (i % 2 === 0 ? 0.52 : 0.38) * (0.82 + 0.18 * su);
+      g.drawImage(sprite, driftX, driftY, fw, fh);
+    }
+    g.globalAlpha = 1;
+
+    const hzMist = g.createLinearGradient(0, hy - 2, 0, hy + 14);
+    hzMist.addColorStop(0, scTheme.hzMist);
+    hzMist.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    g.fillStyle = hzMist;
+    g.fillRect(0, hy - 1, W, 15);
   }
 
   function drawFishingFleet() {
@@ -1345,7 +2666,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       const by = hy + 3 + f.depth * (H * 0.026) + Math.sin(t * 1.7 + f.ph) * 0.8;
       const sc = f.size * Math.max(0.8, H * 0.0014);
 
-      // Tiny hull silhouette
       g.fillStyle = '#060c1d';
       g.beginPath();
       g.moveTo(bx - 7 * sc, by);
@@ -1356,7 +2676,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       g.fill();
       g.fillRect(bx - 2 * sc, by - 2.2 * sc, 4 * sc, 2.2 * sc);
 
-      // Fishing / squid lamp glow
       const flicker = 0.78 + 0.22 * Math.sin(t * 4.2 + f.ph);
       const sprite = f.lightType === 'green' ? glows.green : (f.lightType === 'warm' ? glows.warm : glows.white);
       const colCore = f.lightType === 'green' ? '#c8ffe0' : (f.lightType === 'warm' ? '#ffe4a3' : '#f2f8ff');
@@ -1365,7 +2684,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       g.globalCompositeOperation = 'lighter';
       drawGlow(sprite, bx, by - 2 * sc, 11 * sc, 0.75 * flicker);
 
-      // Shimmering reflection trail on water
       for (let r = 0; r < 5; r++) {
         const ry = by + 3.5 + r * 3.2;
         const rw = (4.5 - r * 0.6) * sc;
@@ -1388,7 +2706,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     const tw = H * 0.0185;
     const ly = by - th - H * 0.013;
 
-    // Rocky cliff silhouette
     g.fillStyle = '#070e1f';
     g.beginPath();
     g.moveTo(lx - bw * 3.4, hy + H * 0.032);
@@ -1403,7 +2720,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       return [lx - w * 0.5, lx + w * 0.5, by - H * 0.012 - th * u];
     };
 
-    // Crisp red & white striped tower
     const stripes = [
       [0, 0.2, '#dce2f0'], [0.2, 0.4, '#bd333d'],
       [0.4, 0.6, '#dce2f0'], [0.6, 0.8, '#bd333d'], [0.8, 1, '#dce2f0']
@@ -1420,7 +2736,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     });
     g.globalAlpha = 1;
 
-    // Right-side night shadow on tower
     const [, e1, ey] = ptsAt(1);
     const [, e0, oy] = ptsAt(0);
     g.fillStyle = 'rgba(6, 12, 30, 0.4)';
@@ -1429,7 +2744,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     g.closePath();
     g.fill();
 
-    // Gallery railing, glass lantern room, dome roof
     const gy = by - H * 0.012 - th;
     g.fillStyle = '#1f2842';
     g.fillRect(lx - tw * 0.9, gy - 2.5, tw * 1.8, 4);
@@ -1443,20 +2757,17 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     g.closePath();
     g.fill();
 
-    // Warm lit tower windows
     g.fillStyle = 'rgba(255, 220, 135, 0.92)';
     [0.3, 0.55, 0.78].forEach(u => {
       const [, , y] = ptsAt(u);
       g.fillRect(lx - tw * 0.12, y - th * 0.04, tw * 0.24, th * 0.045);
     });
 
-    // Surf foam crashing against rocks
     for (let i = 0; i < 6; i++) {
       g.fillStyle = `rgba(225, 244, 255, ${0.18 + 0.16 * Math.sin(t * 2.2 + i * 1.6)})`;
       g.fillRect(lx - bw * 2.8 + i * bw * 1.15, hy + H * 0.028, bw * 0.85, 2);
     }
 
-    // Volumetric rotating light beam
     const c = Math.cos(t * 0.85);
     const ac = Math.abs(c);
     const dir = c > 0 ? 1 : -1;
@@ -1486,166 +2797,272 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     g.closePath();
     g.fill();
 
-    // Beam reflection on sea
     g.save();
     g.translate(lx + dir * len * 0.68, hy + H * 0.026);
     g.scale(1, 0.11);
     drawGlow(glows.gold, 0, 0, len * 0.28, 0.36 * ac);
     g.restore();
 
-    // Lantern room bright halo
     drawGlow(glows.gold, lx, ly + H * 0.006, H * 0.052 * (1 + (1 - ac) * 1.15), 0.92);
     g.globalCompositeOperation = 'source-over';
   }
 
   function drawSailboatShape(u) {
-    // Curved hull
-    g.fillStyle = '#070c1e';
+    g.strokeStyle = '#151e38';
+    g.lineWidth = Math.max(1.2, u * 0.22);
     g.beginPath();
-    g.moveTo(-u * 6.2, -u * 0.55);
-    g.quadraticCurveTo(-u * 5.1, u * 1.85, -u * 3.1, u * 1.95);
-    g.lineTo(u * 4.2, u * 1.95);
-    g.quadraticCurveTo(u * 6.2, u * 0.65, u * 7.2, -u * 1.15);
-    g.lineTo(u * 5.2, -u * 0.3);
-    g.closePath();
-    g.fill();
-
-    // Cabin & mast
-    g.fillRect(-u * 1.6, -u * 2.45, u * 3.2, u * 1.95);
-    g.fillRect(-0.17 * u, -u * 11.2, 0.34 * u, u * 10.7);
-
-    // Thin rigging / stays
-    g.strokeStyle = 'rgba(200, 215, 245, 0.32)';
-    g.lineWidth = 0.8;
-    g.beginPath();
-    g.moveTo(0, -u * 11); g.lineTo(u * 6.6, -u * 0.9);
-    g.moveTo(0, -u * 10.2); g.lineTo(-u * 5.6, -u * 0.5);
+    g.moveTo(u * 5.8, -u * 0.7);
+    g.lineTo(u * 9.0, -u * 1.9);
     g.stroke();
 
-    // Sails catching moonlight
-    g.fillStyle = 'rgba(226, 234, 252, 0.92)';
+    const hullG = g.createLinearGradient(0, -u * 1.2, 0, u * 2.1);
+    hullG.addColorStop(0, '#182442');
+    hullG.addColorStop(0.55, '#0b1228');
+    hullG.addColorStop(1, '#040814');
+    g.fillStyle = hullG;
     g.beginPath();
-    g.moveTo(u * 0.55, -u * 10.7);
-    g.quadraticCurveTo(u * 5.6, -u * 6.0, u * 4.7, -u * 1.1);
-    g.lineTo(u * 0.55, -u * 1.1);
+    g.moveTo(-u * 6.4, -u * 0.75);
+    g.quadraticCurveTo(-u * 5.2, u * 1.9, -u * 3.1, u * 2.0);
+    g.lineTo(u * 4.4, u * 2.0);
+    g.quadraticCurveTo(u * 6.5, u * 0.7, u * 7.5, -u * 1.25);
+    g.quadraticCurveTo(u * 2.5, -u * 0.15, -u * 6.4, -u * 0.75);
     g.closePath();
     g.fill();
 
-    g.fillStyle = 'rgba(182, 196, 230, 0.88)';
+    g.strokeStyle = 'rgba(205, 222, 250, 0.38)';
+    g.lineWidth = 0.9;
     g.beginPath();
-    g.moveTo(-u * 0.55, -u * 9.2);
-    g.quadraticCurveTo(-u * 4.7, -u * 5.0, -u * 4.6, -u * 1.1);
-    g.lineTo(-u * 0.55, -u * 1.1);
+    g.moveTo(-u * 6.3, -u * 0.72);
+    g.quadraticCurveTo(u * 2.4, -u * 0.15, u * 7.4, -u * 1.2);
+    g.stroke();
+
+    g.strokeStyle = 'rgba(180, 72, 78, 0.55)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(-u * 4.3, u * 1.35);
+    g.lineTo(u * 5.3, u * 1.35);
+    g.stroke();
+
+    g.fillStyle = '#0e1730';
+    g.beginPath();
+    g.moveTo(-u * 2.4, -u * 0.45);
+    g.lineTo(-u * 2.1, -u * 2.25);
+    g.quadraticCurveTo(-u * 0.3, -u * 2.65, u * 1.6, -u * 2.15);
+    g.lineTo(u * 2.0, -u * 0.4);
     g.closePath();
     g.fill();
 
-    // Pennant flag & warm cabin windows
-    g.fillStyle = '#d94850';
+    g.fillStyle = '#141d36';
+    g.fillRect(-0.18 * u, -u * 11.6, 0.36 * u, u * 11.2);
+    g.strokeStyle = '#1a2542';
+    g.lineWidth = Math.max(1.2, u * 0.24);
     g.beginPath();
-    g.moveTo(0, -u * 11.2); g.lineTo(u * 2.1, -u * 10.8); g.lineTo(0, -u * 10.4);
+    g.moveTo(-u * 0.2, -u * 1.5);
+    g.lineTo(-u * 5.4, -u * 1.35);
+    g.stroke();
+
+    g.strokeStyle = 'rgba(210, 225, 252, 0.35)';
+    g.lineWidth = 0.75;
+    g.beginPath();
+    g.moveTo(0, -u * 11.4); g.lineTo(u * 8.9, -u * 1.85);
+    g.moveTo(0, -u * 10.6); g.lineTo(-u * 6.0, -u * 0.7);
+    g.moveTo(0, -u * 8.2); g.lineTo(u * 4.6, -u * 0.6);
+    g.stroke();
+
+    const jibG = g.createLinearGradient(u * 0.4, -u * 11, u * 5.8, -u * 1.2);
+    jibG.addColorStop(0, 'rgba(235, 242, 255, 0.94)');
+    jibG.addColorStop(0.65, 'rgba(195, 210, 240, 0.9)');
+    jibG.addColorStop(1, 'rgba(245, 215, 170, 0.84)');
+    g.fillStyle = jibG;
+    g.beginPath();
+    g.moveTo(u * 0.45, -u * 11.1);
+    g.quadraticCurveTo(u * 6.3, -u * 6.1, u * 6.1, -u * 1.35);
+    g.quadraticCurveTo(u * 3.1, -u * 1.6, u * 0.45, -u * 1.25);
+    g.closePath();
     g.fill();
 
-    g.fillStyle = '#ffda8e';
-    g.fillRect(-u * 1.05, -u * 1.95, u * 0.62, u * 0.52);
-    g.fillRect(u * 0.22, -u * 1.95, u * 0.62, u * 0.52);
+    const billow = Math.sin(t * 1.4) * u * 0.22;
+    const mainG = g.createLinearGradient(-u * 5.2, -u * 9.5, -u * 0.3, -u * 1.4);
+    mainG.addColorStop(0, 'rgba(205, 218, 246, 0.92)');
+    mainG.addColorStop(0.6, 'rgba(165, 182, 220, 0.88)');
+    mainG.addColorStop(1, 'rgba(235, 200, 155, 0.82)');
+    g.fillStyle = mainG;
+    g.beginPath();
+    g.moveTo(-u * 0.4, -u * 10.2);
+    g.quadraticCurveTo(-u * 5.2 - billow, -u * 5.6, -u * 5.2, -u * 1.45);
+    g.quadraticCurveTo(-u * 2.6, -u * 1.7, -u * 0.4, -u * 1.45);
+    g.closePath();
+    g.fill();
+
+    g.strokeStyle = 'rgba(110, 130, 170, 0.25)';
+    g.lineWidth = 0.7;
+    g.beginPath();
+    g.moveTo(-u * 0.45, -u * 5.6); g.lineTo(-u * 4.4, -u * 4.6);
+    g.moveTo(u * 0.5, -u * 5.4); g.lineTo(u * 4.9, -u * 4.2);
+    g.stroke();
+
+    const fl = Math.sin(t * 4.8) * u * 0.2;
+    g.fillStyle = '#de4b54';
+    g.beginPath();
+    g.moveTo(0, -u * 11.6);
+    g.quadraticCurveTo(u * 1.2, -u * 11.4 + fl, u * 2.3, -u * 11.15 - fl);
+    g.lineTo(0, -u * 10.75);
+    g.closePath();
+    g.fill();
+
+    g.fillStyle = '#ffe099';
+    g.beginPath();
+    g.arc(-u * 1.2, -u * 1.45, u * 0.34, 0, TAU);
+    g.arc(u * 0.0, -u * 1.45, u * 0.34, 0, TAU);
+    g.arc(u * 1.05, -u * 1.4, u * 0.28, 0, TAU);
+    g.fill();
+
+    g.fillStyle = '#fff5cc';
+    g.beginPath();
+    g.arc(0, -u * 11.75, u * 0.28, 0, TAU);
+    g.arc(-u * 5.3, -u * 1.4, u * 0.26, 0, TAU);
+    g.fill();
   }
 
   function drawMainSailboat() {
     const bx = ((t * 6.8) % (W * 1.28)) - W * 0.14;
-    const u = Math.max(5.5, H * 0.0115);
-    const wl = hy + H * 0.056;
-    const by = wl + Math.sin(t * 1.3) * 1.6;
+    const u = Math.max(5.8, H * 0.012);
+    const wl = hy + H * 0.058;
+    const by = wl + Math.sin(t * 1.3) * 1.7;
 
-    // Inverted reflection
     g.save();
-    g.translate(bx, wl + u * 1.95);
-    g.scale(1, -0.5);
+    g.translate(bx, wl + u * 2.0);
+    g.scale(1, -0.48);
     g.globalAlpha = 0.24;
     drawSailboatShape(u);
     g.restore();
 
-    // Ripples & warm reflection under boat
-    g.fillStyle = 'rgba(10, 26, 60, 0.52)';
-    for (let i = 0; i < 7; i++) {
-      g.fillRect(bx - u * 8, wl + u * (2.2 + i * 0.9) + Math.sin(t * 2 + i) * 1.4, u * 16, 1.2);
+    g.fillStyle = 'rgba(10, 26, 60, 0.5)';
+    for (let i = 0; i < 8; i++) {
+      g.fillRect(bx - u * 8.5, wl + u * (2.2 + i * 0.88) + Math.sin(t * 2.1 + i) * 1.5, u * 17, 1.25);
     }
+
     g.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 7; i++) {
-      g.fillStyle = 'rgba(255, 196, 108, 0.16)';
-      g.fillRect(bx - u * (2.4 - i * 0.2) + Math.sin(t * 2 + i) * 2.6, wl + u * (2.4 + i * 1.1), u * (4.8 - i * 0.45), 1.5);
+    for (let i = 0; i < 8; i++) {
+      g.fillStyle = `rgba(255, 198, 112, ${0.18 - i * 0.016})`;
+      g.fillRect(bx - u * (2.6 - i * 0.2) + Math.sin(t * 2.2 + i) * 2.8, wl + u * (2.3 + i * 1.05), u * (5.2 - i * 0.42), 1.5);
     }
     g.globalCompositeOperation = 'source-over';
 
-    // Wake behind hull
-    g.fillStyle = 'rgba(220, 238, 255, 0.25)';
-    g.fillRect(bx - u * 10.5, wl + u * 1.85, u * 4.5, 1.3);
-    g.fillRect(bx - u * 15, wl + u * 2.35, u * 5.2, 1);
+    g.strokeStyle = 'rgba(225, 242, 255, 0.34)';
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(bx + u * 6.6, wl + u * 1.7);
+    g.quadraticCurveTo(bx - u * 2, wl + u * 2.15, bx - u * 15.5, wl + u * 3.1);
+    g.stroke();
 
-    // Main boat
+    g.strokeStyle = 'rgba(210, 234, 255, 0.22)';
+    g.lineWidth = 1.1;
+    g.beginPath();
+    g.moveTo(bx - u * 4.5, wl + u * 1.85);
+    g.quadraticCurveTo(bx - u * 11, wl + u * 1.65, bx - u * 19, wl + u * 2.2);
+    g.stroke();
+
+    g.fillStyle = `rgba(240, 250, 255, ${0.42 + 0.18 * Math.sin(t * 3.5)})`;
+    g.beginPath();
+    g.ellipse(bx + u * 6.4, wl + u * 1.65, u * 1.4, u * 0.32, -0.1, 0, TAU);
+    g.fill();
+
     g.save();
     g.translate(bx, by);
     g.rotate(Math.sin(t * 1.3 + 1) * 0.032);
     g.globalCompositeOperation = 'lighter';
-    drawGlow(glows.warm, 0, -u * 10.4, u * 6.5, 0.62);
+    drawGlow(glows.warm, 0, -u * 11.4, u * 5.2, 0.52);
+    drawGlow(glows.gold, -u * 0.5, -u * 1.5, u * 4.6, 0.44);
+    drawGlow(glows.warm, -u * 5.3, -u * 1.4, u * 3.2, 0.48);
     g.globalCompositeOperation = 'source-over';
     drawSailboatShape(u);
     g.restore();
   }
 
   function drawShore() {
+    const scTheme = SCENES[currentSceneKey];
     const su = waveSurge();
+    const bw = backwashSurge();
+    const washReach = Math.max(0, (bw - su) * H * 0.042);
 
-    // 1. Clip to shoreline curve and draw cached realistic white sand
     g.save();
     g.beginPath();
     g.moveTo(0, H);
-    for (let x = 0; x <= W + 10; x += 10) g.lineTo(x, shoreEdge(x));
+    for (let x = 0; x <= W + 10; x += 10) {
+      g.lineTo(x, shoreEdge(x));
+    }
     g.lineTo(W + 10, H);
     g.closePath();
     g.clip();
 
-    g.drawImage(sandCache, 0, sy - 24, W, sandCache.height / dpr);
+    if (sandCache && sandCache.width > 0 && sandCache.height > 0) {
+      g.drawImage(sandCache, 0, sy - 16, W, H - sy + 36);
+    }
 
-    // 2. Wet sand band along water's edge (reflects moonlight & firework flashes)
+    const wetDepth = 26 + (1 - su) * 24 + washReach;
+    const wetG = g.createLinearGradient(0, sy, 0, sy + wetDepth + 38);
+    wetG.addColorStop(0, `${scTheme.wet[0]} ${0.52 + (1 - su) * 0.16})`);
+    wetG.addColorStop(0.55, `${scTheme.wet[1]} ${0.32 + (1 - su) * 0.14})`);
+    wetG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
     g.beginPath();
     for (let x = 0; x <= W + 10; x += 10) {
       const y = shoreEdge(x);
       x ? g.lineTo(x, y) : g.moveTo(x, y);
     }
     for (let x = W + 10; x >= 0; x -= 10) {
-      g.lineTo(x, shoreEdge(x) + 22 + (1 - su) * 18);
+      g.lineTo(x, shoreEdge(x) + wetDepth + Math.sin(x * 0.02 + 1.2) * 4);
     }
     g.closePath();
-    g.fillStyle = `rgba(38, 56, 88, ${0.42 + (1 - su) * 0.16})`;
+    g.fillStyle = wetG;
     g.fill();
 
-    // Subtle moonlight sheen on wet sand
-    g.globalCompositeOperation = 'lighter';
-    drawGlow(glows.white, moonInfo.x, sy + 14, W * 0.22, 0.14);
-
-    // Firework flash reflection on wet sand
-    for (let i = 0; i < flashes.length; i++) {
-      const fl = flashes[i];
-      g.fillStyle = `hsla(${fl.h}, 95%, 75%, ${fl.a * 0.14})`;
-      g.fillRect(0, sy - 6, W, 42);
+    if (washReach > 1) {
+      g.beginPath();
+      for (let x = 0; x <= W + 10; x += 10) {
+        const y = shoreEdge(x);
+        x ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      for (let x = W + 10; x >= 0; x -= 10) {
+        g.lineTo(x, shoreEdge(x) + washReach + 8 + Math.sin(x * 0.03 + t) * 2.5);
+      }
+      g.closePath();
+      g.fillStyle = `${scTheme.washTint} ${0.18 * Math.min(1, washReach / 14)})`;
+      g.fill();
     }
-    g.globalCompositeOperation = 'source-over';
     g.restore();
 
-    // 3. Multi-layered white sea foam
-    // Outer receding lacy foam
+    for (let x = 0; x <= W + 64; x += 64) {
+      const fy = shoreEdge(x) + Math.sin(x * 0.045 + t * 1.4) * 2.2;
+      const sp = foamPuffSprites[Math.floor(x / 64) % foamPuffSprites.length];
+      g.globalAlpha = 0.36 + (1 - su) * 0.24;
+      g.drawImage(sp, x - 44, fy - 12, 88, 22);
+    }
+    g.globalAlpha = 1;
+
     g.lineWidth = 1.6;
-    g.strokeStyle = `rgba(235, 246, 255, ${0.22 + (1 - su) * 0.22})`;
+    g.strokeStyle = `rgba(228, 250, 255, ${0.24 + (1 - su) * 0.32})`;
     g.beginPath();
     for (let x = 0; x <= W + 10; x += 10) {
-      const y = shoreEdge(x) + 6 + (1 - su) * 10 + Math.sin(x * 0.05 + t * 1.8) * 2;
+      const y = shoreEdge(x) + 5 + washReach + (1 - su) * 7 + Math.sin(x * 0.055 + t * 1.6) * 1.8;
       x ? g.lineTo(x, y) : g.moveTo(x, y);
     }
     g.stroke();
 
-    // Main crisp bright foam edge
-    g.lineWidth = 2.6;
-    g.strokeStyle = 'rgba(245, 251, 255, 0.85)';
+    g.fillStyle = `rgba(244, 253, 255, ${0.3 + (1 - su) * 0.28})`;
+    for (let x = 10; x < W; x += 20) {
+      const n = Math.sin(x * 0.19 + t * 0.75);
+      if (n > 0.12) {
+        const fy = shoreEdge(x) + 2.5 + n * (5 + washReach * 0.5 + (1 - su) * 5);
+        g.beginPath();
+        g.ellipse(x, fy, 4 + n * 5.5, 1.15 + n * 1.0, 0, 0, TAU);
+        g.fill();
+      }
+    }
+
+    g.lineWidth = 2.8;
+    g.strokeStyle = 'rgba(250, 254, 255, 0.94)';
     g.beginPath();
     for (let x = 0; x <= W + 10; x += 10) {
       const y = shoreEdge(x) - 0.8;
@@ -1653,12 +3070,11 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     }
     g.stroke();
 
-    // Secondary incoming wave crest foam
-    g.lineWidth = 1.3;
-    g.strokeStyle = 'rgba(225, 242, 255, 0.34)';
+    g.lineWidth = 1.4;
+    g.strokeStyle = 'rgba(195, 242, 255, 0.44)';
     g.beginPath();
     for (let x = 0; x <= W + 10; x += 10) {
-      const y = shoreEdge(x) - 10 - Math.sin(t * 0.62) * 4.5 + Math.sin(x * 0.032 + t) * 2;
+      const y = shoreEdge(x) - 9 - Math.sin(t * 0.62) * 4.2 + Math.sin(x * 0.032 + t) * 2.2;
       x ? g.lineTo(x, y) : g.moveTo(x, y);
     }
     g.stroke();
@@ -1680,7 +3096,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     g.closePath();
     g.fill();
 
-    // Ribs
     g.strokeStyle = 'rgba(120, 42, 10, 0.45)';
     g.lineWidth = 1;
     g.beginPath();
@@ -1688,7 +3103,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     g.moveTo(-s * 0.48, -s * 0.08); g.lineTo(s * 0.48, -s * 0.08);
     g.stroke();
 
-    // Inner flame
     g.fillStyle = `rgba(255, 252, 210, ${0.92 * fl})`;
     g.beginPath();
     g.ellipse(0, s * 0.45, s * 0.21, s * 0.13, 0, 0, TAU);
@@ -1719,7 +3133,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       drawLanternBody(s, fl, a);
       g.restore();
 
-      // Subtle reflection on sea when low
       if (l.y < hy && l.y > hy * 0.25) {
         g.globalCompositeOperation = 'lighter';
         drawGlow(glows.warm, l.x, hy + (hy - l.y) * 0.45, s * 1.4, 0.14 * a);
@@ -1749,19 +3162,16 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       g.save();
       g.translate(l.x, l.y);
 
-      // Radiant warm halo around lantern & message
       g.globalCompositeOperation = 'lighter';
       drawGlow(glows.gold, 0, s * 0.8, Math.max(s * 4.5, l.tagW * 0.85), 0.42 * a * fl);
       drawGlow(glows.warm, 0, 0, s * 3.6, 0.65 * a * fl);
       g.globalCompositeOperation = 'source-over';
 
-      // Lantern body
       g.save();
       g.rotate(sway);
       drawLanternBody(s, fl, a);
       g.restore();
 
-      // Hanging glowing message parchment tag
       g.save();
       g.translate(0, s * 0.56);
       g.rotate(sway * 1.35);
@@ -1770,7 +3180,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       const tw = l.tagW;
       const th = l.tagH;
 
-      // Thin strings
       g.globalAlpha = a * 0.85;
       g.strokeStyle = 'rgba(255, 226, 165, 0.8)';
       g.lineWidth = 1.1;
@@ -1779,7 +3188,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       g.moveTo(s * 0.28, 0); g.lineTo(tw * 0.28, stringLen);
       g.stroke();
 
-      // Parchment card
       const rx = -tw * 0.5, ry = stringLen, rad = 10;
       g.fillStyle = 'rgba(34, 24, 16, 0.68)';
       g.strokeStyle = 'rgba(255, 218, 145, 0.78)';
@@ -1789,7 +3197,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       g.fill();
       g.stroke();
 
-      // Message text
       g.font = l.font;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
@@ -1803,7 +3210,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       }
       g.shadowBlur = 0;
 
-      // Small golden tassel at bottom of tag
       g.strokeStyle = 'rgba(255, 200, 110, 0.75)';
       g.beginPath();
       g.moveTo(0, ry + th); g.lineTo(0, ry + th + 12);
@@ -1825,7 +3231,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       b.y += b.vy * dt;
       b.vx *= Math.pow(0.92, dt * 60);
 
-      // Emit sparkling fairy dust
       if (R() < dt * 14 && sparkles.length < 220) {
         sparkles.push({
           x: b.x + (R() - 0.5) * 6,
@@ -1854,7 +3259,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       g.globalAlpha = fade * 0.95;
       g.fillStyle = b.col.wing;
 
-      // Left & right wings (upper + lower)
       for (const side of [-1, 1]) {
         g.save();
         g.scale(side * wingScaleX, 1);
@@ -1867,7 +3271,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
         g.restore();
       }
 
-      // Bright body core
       g.fillStyle = b.col.rim;
       g.fillRect(-0.8, -s * 0.45, 1.6, s * 0.9);
       g.globalCompositeOperation = 'source-over';
@@ -1887,7 +3290,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       const tx = f.target.x + Math.cos(f.angle) * f.orbitR;
       const ty = f.target.y + f.yOff + Math.sin(f.angle * 1.4 + f.ph) * f.bobAmp;
 
-      // Smooth follow
       f.x += (tx - f.x) * Math.min(1, dt * 3.5);
       f.y += (ty - f.y) * Math.min(1, dt * 3.5);
 
@@ -1900,7 +3302,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       g.arc(f.x, f.y, f.size, 0, TAU);
       g.fill();
 
-      // Tiny trailing sparkle
       if (R() < dt * 3.5 && sparkles.length < 220) {
         sparkles.push({
           x: f.x, y: f.y,
@@ -1936,7 +3337,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
   function updateAndDrawFireworks(dt) {
     const w = wind();
 
-    // Rising rockets
     for (let i = rockets.length - 1; i >= 0; i--) {
       const r = rockets[i];
       r.p += dt;
@@ -1974,7 +3374,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
 
     g.globalCompositeOperation = 'lighter';
 
-    // Sky flashes
     for (let i = flashes.length - 1; i >= 0; i--) {
       const fl = flashes[i];
       fl.a -= dt * 2.8;
@@ -1986,7 +3385,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       g.fillRect(0, 0, W, H);
     }
 
-    // Particles
     const drag = Math.pow(0.965, dt * 60);
     for (let i = parts.length - 1; i >= 0; i--) {
       const p = parts[i];
@@ -2008,7 +3406,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
       const a = k * (0.72 + 0.28 * Math.sin(t * 32 + i));
       const L = p.age < 0.22 ? 95 : 58 + k * 28;
 
-      // Crisp two-stage trail
       for (let q = 0; q < 2; q++) {
         const s0 = Math.max(0, q ? p.tr.length - 8 : 0);
         g.strokeStyle = `hsla(${p.h}, 100%, ${L}%, ${a * (q ? 0.58 : 0.18)})`;
@@ -2020,13 +3417,11 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
         g.stroke();
       }
 
-      // Bright white-hot core
       g.fillStyle = `hsla(${p.h}, 100%, ${Math.min(100, L + 12)}%, ${a})`;
       g.beginPath();
       g.arc(p.x, p.y, p.sz * (0.52 + k * 0.72), 0, TAU);
       g.fill();
 
-      // Vivid reflection on sea
       if (p.y < hy) {
         const ry = hy + (hy - p.y) * 0.56 + Math.sin(t * 3.2 + i) * 2;
         if (ry < sy) {
@@ -2035,7 +3430,6 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
         }
       }
 
-      // Secondary crackle sparks
       if (p.cr && p.age > p.life * 0.52 && R() < dt * 5.2 && parts.length < 2400) {
         parts.push({
           x: p.x, y: p.y,
@@ -2051,6 +3445,17 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+
+    const curW = window.innerWidth || document.documentElement.clientWidth || 0;
+    const curH = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (curW > 0 && curH > 0 && (curW !== W || curH !== H)) {
+      resize();
+    }
+    if (W < 1 || H < 1 || !skyCache || skyCache.width < 1 || !sandCache || sandCache.width < 1) {
+      requestAnimationFrame(frame);
+      return;
+    }
+
     t += dt;
 
     drawSky(dt);
@@ -2058,7 +3463,9 @@ button.main:hover { background: rgba(74, 48, 22, 0.75); }
     drawFishingFleet();
     drawLighthouse();
     drawMainSailboat();
+    updateAndDrawFishAndRipples(dt);
     drawShore();
+    updateAndDrawLotusLanterns(dt);
 
     updateAndDrawLanterns(dt);
     updateAndDrawMessageLanterns(dt);

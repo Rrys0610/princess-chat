@@ -631,11 +631,7 @@
       <span>✨</span>
       <span class="hide-xs">Thả đom đóm</span>
     </button>
-    <button id="lanternBtn" type="button" class="glass-btn" title="Thả đèn trời lên bầu trời cực quang">
-      <span>🏮</span>
-      <span class="hide-xs">Thả đèn trời</span>
-    </button>
-    <button id="fireworkBtn" type="button" class="glass-btn" title="Bắn pháo hoa 1 tia hoặc nhiều tia (trái tim, cánh hoa) phía chân trời">
+    <button id="fireworkBtn" type="button" class="glass-btn" title="Bắn pháo hoa nhẹ nhàng phía chân trời">
       <span>🎆</span>
       <span class="hide-xs">Pháo hoa</span>
     </button>
@@ -751,7 +747,6 @@
       const meteorBtn = document.getElementById('meteorBtn');
       const dandelionBtn = document.getElementById('dandelionBtn');
       const fireflyBtn = document.getElementById('fireflyBtn');
-      const lanternBtn = document.getElementById('lanternBtn');
       const fireworkBtn = document.getElementById('fireworkBtn');
       const auroraWaveBtn = document.getElementById('auroraWaveBtn');
       const auroraWaveLabel = document.getElementById('auroraWaveLabel');
@@ -872,21 +867,21 @@
         }, 2600);
       }
 
-      // Tính toán hình học dòng suối uốn lượn cân đối theo tâm màn hình (từ thung lũng tới tiền cảnh)
+      // Tính toán hình học dòng suối uốn lượn cân đối theo tâm màn hình (mở rộng lòng suối tự nhiên)
       function getStreamMetrics(y) {
         const topY = H * 0.642;
         const botY = H * 1.02;
         const u = Math.max(0, Math.min(1, (y - topY) / Math.max(1, botY - topY)));
-        const eased = Math.pow(u, 1.32);
+        const eased = Math.pow(u, 1.24);
 
-        const centerOffsetBase = W < 600 ? 0.015 : 0.012;
+        const centerOffsetBase = W < 600 ? 0.022 : 0.018;
         const centerX =
           W * 0.5 +
-          Math.sin(u * Math.PI * 1.45 - 0.35) * (W * centerOffsetBase * (0.28 + u * 0.85)) +
-          Math.cos(u * Math.PI * 2.5) * (W * 0.004 * u);
+          Math.sin(u * Math.PI * 1.45 - 0.35) * (W * centerOffsetBase * (0.28 + u * 0.9)) +
+          Math.cos(u * Math.PI * 2.4) * (W * 0.005 * u);
 
-        const minHalfW = W < 600 ? 1.8 : 2.2;
-        const maxHalfW = W < 600 ? W * 0.082 : Math.min(W * 0.068, 86);
+        const minHalfW = W < 600 ? 3.2 : 4.2;
+        const maxHalfW = W < 600 ? W * 0.135 : Math.min(W * 0.115, 148);
         const halfWidth = lerp(minHalfW, maxHalfW, eased);
 
         return { centerX, halfWidth, u };
@@ -1094,57 +1089,55 @@
           });
         }
 
-        // Bảng màu hoa hồng đa sắc dưới ánh cực quang đêm
+        // Bảng màu hoa hồng tinh tuyển: chỉ hoa hồng xanh & hoa hồng vàng đan xen nhẹ nhàng giữa rừng bồ công anh
         const ROSE_PALETTES = [
-          { name: 'crimson', outer: '#9f1239', mid: '#e11d48', inner: '#fda4af', core: '#ffe4e6', glow: 'rgba(244, 63, 94, 0.34)' },    // Hồng đỏ nhung
-          { name: 'blue',    outer: '#0369a1', mid: '#06b6d4', inner: '#67e8f9', core: '#ecfeff', glow: 'rgba(34, 211, 238, 0.38)' },    // Hồng xanh băng ngọc
-          { name: 'yellow',  outer: '#b45309', mid: '#f59e0b', inner: '#fde047', core: '#fefce8', glow: 'rgba(250, 204, 21, 0.34)' },    // Hồng vàng ánh trăng
-          { name: 'purple',  outer: '#581c87', mid: '#9333ea', inner: '#d8b4fe', core: '#faf5ff', glow: 'rgba(192, 132, 252, 0.36)' },   // Hồng tím oải hương
-          { name: 'pink',    outer: '#be185d', mid: '#ec4899', inner: '#f9a8d4', core: '#fdf2f8', glow: 'rgba(244, 114, 182, 0.34)' },   // Hồng phấn dịu dàng
-          { name: 'emerald', outer: '#065f46', mid: '#10b981', inner: '#6ee7b7', core: '#ecfdf5', glow: 'rgba(52, 211, 153, 0.36)' }     // Hồng xanh ngọc lục bảo
+          { name: 'blue',   outer: '#075985', mid: '#06b6d4', inner: '#67e8f9', core: '#ecfeff', glow: 'rgba(34, 211, 238, 0.34)' },
+          { name: 'yellow', outer: '#b45309', mid: '#f59e0b', inner: '#fde047', core: '#fefce8', glow: 'rgba(250, 204, 21, 0.32)' }
         ];
 
         gardenFlora = [];
-        const totalPlants = W < 600 ? 44 : 78;
+        const totalPlants = W < 600 ? 155 : 290;
+        let roseCount = 0;
         for (let idx = 0; idx < totalPlants; idx++) {
-          const depth = Math.pow(rand(0.08, 0.96), 1.06);
-          const y = lerp(H * 0.652, H * 0.945, depth);
+          const depth = Math.pow(rand(0.03, 0.985), 0.92);
+          const y = lerp(H * 0.648, H * 0.965, depth);
           const sm = getStreamMetrics(y);
           const side = idx % 2 === 0 ? -1 : 1;
-          const nearBank = Math.random() < 0.48;
-          const maxSpan = W * 0.46;
+          const nearBank = Math.random() < 0.22;
+          const maxSpan = W * 0.49;
           const rawX = nearBank
-            ? sm.centerX + side * (sm.halfWidth + rand(10, 42) * (0.4 + depth))
-            : sm.centerX + side * (sm.halfWidth + rand(24, maxSpan));
-          const x = Math.max(18, Math.min(W - 18, rawX));
-          if (Math.abs(x - sm.centerX) < sm.halfWidth + 7 * depth) continue;
+            ? sm.centerX + side * (sm.halfWidth + rand(12, 48) * (0.35 + depth))
+            : sm.centerX + side * (sm.halfWidth + rand(16, maxSpan));
+          const x = Math.max(12, Math.min(W - 12, rawX));
+          if (Math.abs(x - sm.centerX) < sm.halfWidth + 8 * depth) continue;
 
-          const isDandelion = idx % 3 === 1;
-          const scale = (0.45 + depth * 0.85) * (W < 600 ? 0.85 : 1.04);
+          const isRose = idx % 11 === 4 && depth > 0.14;
+          const scale = (0.36 + depth * 0.96) * (W < 600 ? 0.84 : 1.04);
 
-          if (isDandelion) {
+          if (!isRose) {
             gardenFlora.push({
               kind: 'dandelion',
               x,
               y,
               depth,
               scale,
-              stemH: rand(34, 58) * scale,
-              lean: side * rand(3, 13) * scale,
-              puffRadius: rand(8.5, 13.5) * scale,
-              completeness: rand(0.62, 1.0),
+              stemH: rand(28, 60) * scale,
+              lean: side * rand(2, 11) * scale,
+              puffRadius: rand(9.5, 16.0) * scale,
+              completeness: rand(0.84, 1.0),
               phase: x * 0.015 + y * 0.02 + rand(0, 2),
-              swayAmp: rand(4.5, 11.5) * scale,
-              shedTimer: rand(0.6, 3.8)
+              swayAmp: rand(4.0, 10.2) * scale,
+              shedTimer: rand(0.6, 4.4)
             });
           } else {
-            const pal = ROSE_PALETTES[(idx + Math.floor(rand(0, 3))) % ROSE_PALETTES.length];
+            const pal = ROSE_PALETTES[roseCount % 2];
+            roseCount++;
             const buds = [];
-            if (Math.random() < 0.62) {
+            if (Math.random() < 0.55) {
               buds.push({
-                dx: (Math.random() < 0.5 ? -1 : 1) * rand(8, 15) * scale,
-                dy: rand(-14, -24) * scale,
-                size: rand(3.5, 5.5) * scale
+                dx: (Math.random() < 0.5 ? -1 : 1) * rand(8, 14) * scale,
+                dy: rand(-14, -22) * scale,
+                size: rand(3.4, 5.2) * scale
               });
             }
             gardenFlora.push({
@@ -1154,27 +1147,26 @@
               depth,
               scale,
               palette: pal,
-              stemH: rand(26, 48) * scale,
-              lean: side * rand(2, 11) * scale,
-              bloomRadius: rand(7.5, 12.8) * scale,
+              stemH: rand(26, 46) * scale,
+              lean: side * rand(2, 10) * scale,
+              bloomRadius: rand(7.8, 12.2) * scale,
               phase: x * 0.016 + y * 0.018 + rand(0, 2),
-              swayAmp: rand(3.2, 8.5) * scale,
+              swayAmp: rand(3.0, 7.8) * scale,
               buds
             });
           }
         }
         gardenFlora.sort((a, b) => a.y - b.y);
 
-        // Khởi tạo các cánh hoa bồ công anh đang bay lơ lửng sẵn trong gió đêm
         dandelionSeeds = [];
-        const initSeedCount = W < 600 ? 22 : 38;
+        const initSeedCount = W < 600 ? 32 : 56;
         for (let s = 0; s < initSeedCount; s++) {
           dandelionSeeds.push({
             x: rand(-20, W + 20),
-            y: rand(H * 0.36, H * 0.94),
+            y: rand(H * 0.34, H * 0.94),
             vx: rand(12, 34),
             vy: rand(-14, 6),
-            scale: rand(0.65, 1.35) * (W < 600 ? 0.86 : 1.0),
+            scale: rand(0.62, 1.32) * (W < 600 ? 0.85 : 1.0),
             rot: rand(-0.4, 0.4),
             rotSpeed: rand(-0.9, 0.9),
             phase: rand(0, Math.PI * 2),
@@ -1291,31 +1283,41 @@
       }
 
       // =====================================================================
-      // 3. PHÁO HOA NGHỆ THUẬT PHÍA XA (1 TIA HOẶC NHIỀU TIA: TRÁI TIM, CÁNH HOA)
+      // 3. PHÁO HOA NGHỆ THUẬT PHÍA XA (TRÁI TIM, BÔNG HOA & HÌNH VÒM)
       // =====================================================================
       const FIREWORK_PALETTES = [
-        { core: '#fff1f2', mid: '#fb7185', outer: '#e11d48', glow: 'rgba(244, 63, 94, 0.34)' },
-        { core: '#fefce8', mid: '#facc15', outer: '#f97316', glow: 'rgba(251, 146, 60, 0.34)' },
-        { core: '#ecfeff', mid: '#67e8f9', outer: '#3b82f6', glow: 'rgba(56, 189, 248, 0.32)' },
-        { core: '#faf5ff', mid: '#e879f9', outer: '#9333ea', glow: 'rgba(192, 132, 252, 0.32)' },
-        { core: '#f0fdf4', mid: '#6ee7b7', outer: '#10b981', glow: 'rgba(52, 211, 153, 0.32)' }
+        { core: '#fff1f2', mid: '#fb7185', outer: '#e11d48', glow: 'rgba(244, 63, 94, 0.28)' },
+        { core: '#fefce8', mid: '#facc15', outer: '#f97316', glow: 'rgba(251, 146, 60, 0.28)' },
+        { core: '#ecfeff', mid: '#67e8f9', outer: '#3b82f6', glow: 'rgba(56, 189, 248, 0.26)' },
+        { core: '#faf5ff', mid: '#e879f9', outer: '#9333ea', glow: 'rgba(192, 132, 252, 0.26)' },
+        { core: '#f0fdf4', mid: '#6ee7b7', outer: '#10b981', glow: 'rgba(52, 211, 153, 0.26)' }
       ];
 
       function playFireworkLaunchSound() {
         if (!audioCtx) return;
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
+        const bp = audioCtx.createBiquadFilter();
         const gain = audioCtx.createGain();
+
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(260, now);
-        osc.frequency.exponentialRampToValueAtTime(840, now + 0.55);
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(1480, now + 0.65);
+
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(950, now);
+        bp.Q.value = 2.0;
+
         gain.gain.setValueAtTime(0.0001, now);
         gain.gain.linearRampToValueAtTime(0.045, now + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
-        osc.connect(gain);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.92);
+
+        osc.connect(bp);
+        bp.connect(gain);
         gain.connect(audioCtx.destination);
+
         osc.start(now);
-        osc.stop(now + 0.65);
+        osc.stop(now + 0.96);
       }
 
       function playFireworkBoomSound(scale = 1) {
@@ -1323,34 +1325,48 @@
         const now = audioCtx.currentTime;
 
         const boomOsc = audioCtx.createOscillator();
+        const subOsc = audioCtx.createOscillator();
         const boomGain = audioCtx.createGain();
+
         boomOsc.type = 'sine';
-        boomOsc.frequency.setValueAtTime(118, now);
-        boomOsc.frequency.exponentialRampToValueAtTime(34, now + 0.85);
+        boomOsc.frequency.setValueAtTime(145, now);
+        boomOsc.frequency.exponentialRampToValueAtTime(28, now + 1.15);
+
+        subOsc.type = 'triangle';
+        subOsc.frequency.setValueAtTime(86, now);
+        subOsc.frequency.exponentialRampToValueAtTime(22, now + 0.95);
+
         boomGain.gain.setValueAtTime(0.0001, now);
-        boomGain.gain.linearRampToValueAtTime(0.18 * scale, now + 0.02);
-        boomGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+        boomGain.gain.linearRampToValueAtTime(0.32 * scale, now + 0.015);
+        boomGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+
         boomOsc.connect(boomGain);
+        subOsc.connect(boomGain);
         boomGain.connect(audioCtx.destination);
         boomOsc.start(now);
-        boomOsc.stop(now + 1.0);
+        subOsc.start(now);
+        boomOsc.stop(now + 1.3);
+        subOsc.stop(now + 1.3);
 
         const crackleBuf = createPinkNoiseBuffer(audioCtx);
         const noise = audioCtx.createBufferSource();
         noise.buffer = crackleBuf;
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'bandpass';
-        filter.frequency.value = 1400;
-        filter.Q.value = 0.7;
+        filter.frequency.setValueAtTime(1650, now);
+        filter.frequency.exponentialRampToValueAtTime(520, now + 1.45);
+        filter.Q.value = 0.65;
+
         const nGain = audioCtx.createGain();
         nGain.gain.setValueAtTime(0.0001, now);
-        nGain.gain.linearRampToValueAtTime(0.24 * scale, now + 0.04);
-        nGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+        nGain.gain.linearRampToValueAtTime(0.38 * scale, now + 0.025);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.55);
+
         noise.connect(filter);
         filter.connect(nGain);
         nGain.connect(audioCtx.destination);
         noise.start(now);
-        noise.stop(now + 1.2);
+        noise.stop(now + 1.6);
       }
 
       function launchSingleFirework(xRatio, targetYRatio, shape, palIdx, delay = 0) {
@@ -1379,27 +1395,27 @@
 
       function explodeFirework(rocket) {
         const { x, y, shape, palette } = rocket;
-        const scale = W < 600 ? 0.74 : 1.05;
+        const scale = W < 600 ? 0.96 : 1.36;
 
         skyFlashes.push({
           x,
           y,
-          radius: (W < 600 ? 190 : 320),
+          radius: (W < 600 ? 250 : 420),
           color: palette.glow,
           coreColor: palette.mid,
           life: 0,
-          maxLife: 1.45
+          maxLife: 1.65
         });
 
         playFireworkBoomSound(scale);
 
         if (shape === 'heart') {
-          const pts = 72;
+          const pts = 88;
           for (let i = 0; i < pts; i++) {
             const a = (i / pts) * Math.PI * 2;
             const hx = 16 * Math.pow(Math.sin(a), 3);
             const hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a));
-            const speed = 7.4 * scale;
+            const speed = 8.4 * scale;
 
             fireworkParticles.push({
               x,
@@ -1408,11 +1424,11 @@
               vy: hy * speed + rand(-4, 4),
               drag: 0.945,
               gravity: 22,
-              size: rand(2.1, 3.2) * scale,
+              size: rand(2.3, 3.5) * scale,
               color: i % 3 === 0 ? palette.core : palette.mid,
               glowColor: palette.outer,
               life: 0,
-              maxLife: rand(1.45, 1.95),
+              maxLife: rand(1.65, 2.2),
               twinkle: rand(0, Math.PI * 2),
               history: []
             });
@@ -1425,23 +1441,23 @@
                 vy: hy * speed * 0.56 + rand(-3, 3),
                 drag: 0.94,
                 gravity: 20,
-                size: rand(1.5, 2.3) * scale,
+                size: rand(1.6, 2.5) * scale,
                 color: palette.core,
                 glowColor: palette.mid,
                 life: 0,
-                maxLife: rand(1.15, 1.55),
+                maxLife: rand(1.3, 1.75),
                 twinkle: rand(0, Math.PI * 2),
                 history: []
               });
             }
           }
-        } else {
+        } else if (shape === 'flower') {
           const petals = 6;
-          const pts = 90;
+          const pts = 108;
           for (let i = 0; i < pts; i++) {
             const theta = (i / pts) * Math.PI * 2;
-            const petalEnvelope = 0.42 + 0.58 * Math.abs(Math.cos((petals * theta) / 2));
-            const speed = (128 * petalEnvelope + rand(-6, 6)) * scale;
+            const petalEnvelope = 0.40 + 0.60 * Math.abs(Math.cos((petals * theta) / 2));
+            const speed = (142 * petalEnvelope + rand(-6, 6)) * scale;
 
             fireworkParticles.push({
               x,
@@ -1450,19 +1466,19 @@
               vy: Math.sin(theta) * speed,
               drag: 0.945,
               gravity: 24,
-              size: rand(2.0, 3.2) * scale,
+              size: rand(2.2, 3.5) * scale,
               color: petalEnvelope > 0.82 ? palette.core : palette.mid,
               glowColor: palette.outer,
               life: 0,
-              maxLife: rand(1.4, 1.9),
+              maxLife: rand(1.6, 2.15),
               twinkle: rand(0, Math.PI * 2),
               history: []
             });
           }
 
-          for (let c = 0; c < 22; c++) {
+          for (let c = 0; c < 28; c++) {
             const ang = rand(0, Math.PI * 2);
-            const sp = rand(12, 42) * scale;
+            const sp = rand(14, 48) * scale;
             fireworkParticles.push({
               x,
               y,
@@ -1470,12 +1486,36 @@
               vy: Math.sin(ang) * sp,
               drag: 0.93,
               gravity: 18,
-              size: rand(1.8, 2.8) * scale,
+              size: rand(2.0, 3.0) * scale,
               color: '#fef08a',
               glowColor: '#f59e0b',
               life: 0,
-              maxLife: rand(1.1, 1.5),
+              maxLife: rand(1.25, 1.65),
               twinkle: rand(0, Math.PI * 2),
+              history: []
+            });
+          }
+        } else {
+          // Hình vòm rực rỡ tỏa tròn đều (dome / chrysanthemum)
+          const pts = 120;
+          for (let i = 0; i < pts; i++) {
+            const ang = (i / pts) * Math.PI * 2 + rand(-0.04, 0.04);
+            const ringScale = i % 3 === 0 ? 1.05 : (i % 3 === 1 ? 0.78 : 0.52);
+            const speed = (128 * ringScale + rand(-8, 8)) * scale;
+            fireworkParticles.push({
+              x,
+              y,
+              vx: Math.cos(ang) * speed,
+              vy: Math.sin(ang) * speed,
+              drag: 0.942,
+              gravity: 28,
+              size: rand(2.1, 3.4) * scale,
+              color: i % 3 === 0 ? palette.core : palette.mid,
+              glowColor: palette.outer,
+              life: 0,
+              maxLife: rand(1.75, 2.35),
+              twinkle: rand(0, Math.PI * 2),
+              maxTrail: 10,
               history: []
             });
           }
@@ -1563,8 +1603,8 @@
           }
 
           pt.history.push({ x: pt.x, y: pt.y });
-          if (pt.history.length > 5) pt.history.shift();
-
+          const trailLimit = pt.maxTrail || 6;
+          if (pt.history.length > trailLimit) pt.history.shift();
           const dragFactor = Math.pow(pt.drag, dt * 60);
           pt.vx *= dragFactor;
           pt.vy = pt.vy * dragFactor + pt.gravity * dt;
@@ -2011,7 +2051,7 @@
         const preset = AURORA_PRESETS[currentPresetIdx];
         const topY = H * 0.642;
         const botY = H;
-        const slices = 110;
+        const slices = 135;
 
         ctx.save();
 
@@ -2024,7 +2064,7 @@
           const sm1 = getStreamMetrics(y1);
           const smM = getStreamMetrics(ym);
 
-          const headFade = Math.min(1, Math.pow(Math.max(0, (smM.u - 0.01) / 0.24), 1.45));
+          const headFade = Math.min(1, Math.pow(Math.max(0, (smM.u - 0.01) / 0.20), 1.35));
           if (headFade <= 0.01) continue;
 
           ctx.beginPath();
@@ -2040,44 +2080,102 @@
             smM.centerX + smM.halfWidth,
             ym
           );
-          waterGrad.addColorStop(0, `rgba(4, 24, 30, ${0.72 * headFade})`);
-          waterGrad.addColorStop(0.5, `rgba(7, 36, 44, ${0.88 * headFade})`);
-          waterGrad.addColorStop(1, `rgba(4, 24, 30, ${0.72 * headFade})`);
+          waterGrad.addColorStop(0.0, `rgba(2, 14, 18, ${0.84 * headFade})`);
+          waterGrad.addColorStop(0.18, `rgba(5, 28, 36, ${0.88 * headFade})`);
+          waterGrad.addColorStop(0.5, `rgba(9, 44, 54, ${0.92 * headFade})`);
+          waterGrad.addColorStop(0.82, `rgba(5, 28, 36, ${0.88 * headFade})`);
+          waterGrad.addColorStop(1.0, `rgba(2, 14, 18, ${0.84 * headFade})`);
           ctx.fillStyle = waterGrad;
           ctx.fill();
 
+          const flowCoord = Math.pow(smM.u, 0.78) * 18 - t * 2.6;
           const shimmerOffset =
-            Math.sin(ym * 0.065 - t * 2.4 + Math.sin(ym * 0.02 + t * 0.8) * 2.5) *
-            (smM.halfWidth * 0.34);
-          const reflW = Math.max(1.2, smM.halfWidth * (0.48 + 0.14 * Math.cos(ym * 0.09 - t * 3.1)));
+            Math.sin(flowCoord + Math.sin(ym * 0.025 + t * 0.7) * 1.8) *
+            (smM.halfWidth * 0.30);
+          const reflW = Math.max(1.8, smM.halfWidth * (0.54 + 0.16 * Math.cos(flowCoord * 1.35)));
           const reflCenter = smM.centerX + shimmerOffset;
 
           const reflGrad = ctx.createLinearGradient(reflCenter - reflW, ym, reflCenter + reflW, ym);
           if (preset.isDuskSunset) {
             reflGrad.addColorStop(0, 'rgba(239, 68, 68, 0)');
-            reflGrad.addColorStop(0.5, `rgba(248, 113, 113, ${0.30 * headFade})`);
+            reflGrad.addColorStop(0.5, `rgba(248, 113, 113, ${0.34 * headFade})`);
             reflGrad.addColorStop(1, 'rgba(251, 146, 60, 0)');
           } else {
             reflGrad.addColorStop(0, 'rgba(52, 211, 153, 0)');
-            reflGrad.addColorStop(0.5, preset.waterTint.replace(/[\d.]+\)$/, `${0.26 * headFade})`));
-            reflGrad.addColorStop(1, 'rgba(167, 139, 250, 0)');
+            reflGrad.addColorStop(0.35, `rgba(52, 211, 153, ${0.26 * headFade})`);
+            reflGrad.addColorStop(0.65, `rgba(167, 139, 250, ${0.22 * headFade})`);
+            reflGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
           }
 
           ctx.fillStyle = reflGrad;
-          ctx.fillRect(reflCenter - reflW, y0, reflW * 2, y1 - y0 + 0.6);
+          ctx.fillRect(reflCenter - reflW, y0, reflW * 2, y1 - y0 + 0.7);
 
-          if (smM.u > 0.14 && (i + Math.floor(t * 6)) % 3 === 0) {
-            const glintX = smM.centerX + Math.sin(t * 1.9 + i * 0.7) * (smM.halfWidth * 0.48);
-            const glintLen = Math.max(3, smM.halfWidth * rand(0.25, 0.65));
+          const wavePulse = Math.sin(Math.pow(smM.u, 0.72) * 34 - t * 4.4 + i * 0.15);
+          if (smM.u > 0.08 && wavePulse > 0.42) {
+            const crestAlpha = (wavePulse - 0.42) * 0.55 * headFade * (0.35 + smM.u * 0.65);
+            const crestShift = Math.sin(t * 1.4 + i * 0.45) * (smM.halfWidth * 0.28);
+            const crestW = smM.halfWidth * (0.36 + 0.24 * Math.sin(i * 0.9 + t));
+
             ctx.strokeStyle = preset.isDuskSunset
-              ? `rgba(254, 215, 170, ${0.24 * headFade * smM.u})`
-              : `rgba(207, 250, 254, ${0.18 * headFade * smM.u})`;
-            ctx.lineWidth = Math.max(0.6, smM.u * 1.2);
+              ? `rgba(254, 215, 170, ${crestAlpha})`
+              : `rgba(186, 230, 253, ${crestAlpha})`;
+            ctx.lineWidth = Math.max(0.7, smM.u * 1.65);
             ctx.beginPath();
-            ctx.moveTo(glintX - glintLen * 0.5, ym);
-            ctx.lineTo(glintX + glintLen * 0.5, ym);
+            ctx.moveTo(smM.centerX + crestShift - crestW, ym);
+            ctx.quadraticCurveTo(
+              smM.centerX + crestShift,
+              ym + 1.4 * smM.u,
+              smM.centerX + crestShift + crestW,
+              ym
+            );
             ctx.stroke();
           }
+        }
+
+        ctx.globalCompositeOperation = 'screen';
+        const filamentCount = 5;
+        for (let f = 0; f < filamentCount; f++) {
+          const lane = ((f / (filamentCount - 1)) - 0.5) * 1.25;
+          ctx.beginPath();
+          let started = false;
+          for (let s = 2; s <= 46; s++) {
+            const u = s / 46;
+            const y = lerp(topY, botY, u);
+            const sm = getStreamMetrics(y);
+            const meander = Math.sin(Math.pow(u, 0.8) * 16 - t * 3.2 + f * 1.4) * (sm.halfWidth * 0.16);
+            const x = sm.centerX + lane * sm.halfWidth * 0.65 + meander;
+            if (!started) {
+              ctx.moveTo(x, y);
+              started = true;
+            } else {
+              ctx.lineTo(x, y);
+            }
+          }
+          ctx.strokeStyle = preset.isDuskSunset
+            ? 'rgba(253, 186, 116, 0.12)'
+            : 'rgba(165, 243, 252, 0.13)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        const foamCount = W < 600 ? 22 : 36;
+        for (let k = 0; k < foamCount; k++) {
+          const rawU = ((k / foamCount) + t * (0.045 + (k % 5) * 0.008)) % 1;
+          const u = Math.pow(rawU, 1.18);
+          if (u < 0.06) continue;
+          const y = lerp(topY, botY, u);
+          const sm = getStreamMetrics(y);
+          const side = k % 2 === 0 ? -1 : 1;
+          const edgeRatio = k % 3 === 0 ? 0.86 : rand(0.15, 0.78);
+          const fx = sm.centerX + side * sm.halfWidth * edgeRatio + Math.sin(t * 2.4 + k) * (2.5 * u);
+          const alpha = Math.sin(rawU * Math.PI) * (0.28 + 0.35 * u);
+
+          ctx.fillStyle = preset.isDuskSunset
+            ? `rgba(254, 240, 138, ${alpha})`
+            : `rgba(224, 242, 254, ${alpha})`;
+          ctx.beginPath();
+          ctx.ellipse(fx, y, Math.max(0.8, 2.2 * u), Math.max(0.5, 0.9 * u), 0, 0, Math.PI * 2);
+          ctx.fill();
         }
 
         ctx.restore();
@@ -2125,7 +2223,6 @@
         ctx.save();
         ctx.translate(x, y);
 
-        // Quầng sáng dịu nhẹ phản chiếu ánh cực quang quanh bông hồng
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
         const shimmer = 0.78 + 0.22 * Math.sin(t * 2.1 + phase);
@@ -2138,7 +2235,6 @@
         ctx.fill();
         ctx.restore();
 
-        // Đài lá xanh ôm dưới nụ hoa hồng
         ctx.fillStyle = '#0f3d32';
         for (let s = 0; s < 5; s++) {
           ctx.save();
@@ -2153,7 +2249,6 @@
           ctx.restore();
         }
 
-        // Vòng cánh ngoài mềm mại
         for (let p = 0; p < 6; p++) {
           ctx.save();
           ctx.rotate((p * Math.PI * 2) / 6 + 0.15);
@@ -2172,7 +2267,6 @@
           ctx.restore();
         }
 
-        // Vòng cánh giữa xếp lớp xoắn ốc
         for (let p = 0; p < 5; p++) {
           ctx.save();
           ctx.rotate((p * Math.PI * 2) / 5 + 0.65);
@@ -2187,7 +2281,6 @@
           ctx.restore();
         }
 
-        // Tâm nụ xoáy sáng ở giữa bông hồng
         const coreGrad = ctx.createRadialGradient(-r * 0.08, -r * 0.08, 0.4, 0, 0, r * 0.34);
         coreGrad.addColorStop(0, pal.core);
         coreGrad.addColorStop(0.65, pal.inner);
@@ -2204,55 +2297,89 @@
         ctx.save();
         ctx.translate(x, y);
 
-        // Hào quang trắng bạc mơ màng quanh quả cầu bồ công anh
+        // 1. Quầng sáng sương đêm mềm mại bao quanh quả cầu bồ công anh tròn xoe
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
-        const pulse = 0.82 + 0.18 * Math.sin(t * 1.8 + phase);
-        const aura = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.75);
-        aura.addColorStop(0, `rgba(240, 253, 250, ${0.42 * pulse})`);
-        aura.addColorStop(0.55, `rgba(167, 243, 208, ${0.16 * pulse})`);
+        const pulse = 0.86 + 0.14 * Math.sin(t * 1.6 + phase);
+        const aura = ctx.createRadialGradient(0, 0, r * 0.12, 0, 0, r * 1.48);
+        aura.addColorStop(0, `rgba(255, 255, 255, ${0.42 * pulse})`);
+        aura.addColorStop(0.55, `rgba(209, 250, 229, ${0.22 * pulse})`);
+        aura.addColorStop(0.85, `rgba(167, 243, 208, ${0.08 * pulse})`);
         aura.addColorStop(1, 'rgba(167, 243, 208, 0)');
         ctx.fillStyle = aura;
         ctx.beginPath();
-        ctx.arc(0, 0, r * 1.75, 0, Math.PI * 2);
+        ctx.arc(0, 0, r * 1.48, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        // Các tia hạt tơ mảnh tỏa tròn tạo thành cầu bông bồ công anh
-        const spokes = 26;
-        for (let s = 0; s < spokes; s++) {
-          const frac = s / spokes;
-          if (frac > completeness && s % 2 === 0) continue;
-          const ang = frac * Math.PI * 2 + Math.sin(t * 0.9 + phase + s) * 0.025;
-          const len = r * (0.86 + 0.16 * Math.sin(s * 2.7));
-          const tx = Math.cos(ang) * len;
-          const ty = Math.sin(ang) * len;
+        // 2. Lớp bóng khối cầu 3D bên trong tạo độ phồng tròn tự nhiên (tâm nâu vàng ấm áp, rìa trắng xốp)
+        const sphereFill = ctx.createRadialGradient(-r * 0.15, -r * 0.18, r * 0.05, 0, 0, r * 1.02);
+        sphereFill.addColorStop(0, 'rgba(254, 243, 199, 0.34)');
+        sphereFill.addColorStop(0.32, 'rgba(180, 155, 115, 0.24)');
+        sphereFill.addColorStop(0.68, 'rgba(226, 242, 240, 0.22)');
+        sphereFill.addColorStop(0.92, 'rgba(255, 255, 255, 0.28)');
+        sphereFill.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = sphereFill;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2);
+        ctx.fill();
 
-          ctx.strokeStyle = 'rgba(224, 242, 254, 0.46)';
-          ctx.lineWidth = Math.max(0.45, r * 0.045);
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(tx, ty);
-          ctx.stroke();
+        // 3. Tâm đài hoa nâu vàng chi tiết ở lõi cầu bông
+        const coreGrad = ctx.createRadialGradient(0, 0, r * 0.02, 0, 0, r * 0.28);
+        coreGrad.addColorStop(0, 'rgba(254, 240, 138, 0.92)');
+        coreGrad.addColorStop(0.55, 'rgba(146, 118, 78, 0.85)');
+        coreGrad.addColorStop(1, 'rgba(92, 74, 48, 0)');
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+        ctx.fill();
 
-          // Chùm lông tơ nhỏ ở đầu mỗi hạt bồ công anh
-          const tuftR = Math.max(1.1, r * 0.17);
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
-          ctx.lineWidth = Math.max(0.4, r * 0.038);
-          for (let f = -1; f <= 1; f++) {
-            const fa = ang + f * 0.42;
+        // 4. Hàng chục tia hạt & lớp chùm lông tơ 3 lớp (lớp trong, lớp giữa và vòng rìa tròn mịn như ảnh thật)
+        const rings = [
+          { count: 18, minR: 0.42, maxR: 0.56, alpha: 0.55, tuftScale: 0.72 },
+          { count: 28, minR: 0.68, maxR: 0.82, alpha: 0.72, tuftScale: 0.88 },
+          { count: 38, minR: 0.88, maxR: 1.03, alpha: 0.88, tuftScale: 1.0 }
+        ];
+
+        for (let ri = 0; ri < rings.length; ri++) {
+          const ring = rings[ri];
+          for (let s = 0; s < ring.count; s++) {
+            const frac = s / ring.count;
+            if (ri === 2 && frac > completeness && s % 3 === 0) continue;
+
+            const jitter = Math.sin(s * 3.7 + ri * 1.9) * 0.045;
+            const ang = frac * Math.PI * 2 + ri * 0.21 + jitter + Math.sin(t * 0.85 + phase + s) * 0.018;
+            const len = r * lerp(ring.minR, ring.maxR, 0.5 + 0.5 * Math.cos(s * 2.3 + ri));
+            const tx = Math.cos(ang) * len;
+            const ty = Math.sin(ang) * len;
+
+            ctx.strokeStyle = `rgba(241, 245, 249, ${ring.alpha * 0.46})`;
+            ctx.lineWidth = Math.max(0.4, r * 0.032);
             ctx.beginPath();
-            ctx.moveTo(tx, ty);
-            ctx.lineTo(tx + Math.cos(fa) * tuftR, ty + Math.sin(fa) * tuftR);
+            ctx.moveTo(Math.cos(ang) * (r * 0.14), Math.sin(ang) * (r * 0.14));
+            ctx.lineTo(tx, ty);
             ctx.stroke();
+
+            const tuftR = Math.max(1.2, r * 0.21 * ring.tuftScale);
+            ctx.strokeStyle = `rgba(255, 255, 255, ${ring.alpha})`;
+            ctx.lineWidth = Math.max(0.38, r * 0.028);
+            for (let f = -2; f <= 2; f++) {
+              const fa = ang + f * 0.34;
+              const fLen = tuftR * (1 - Math.abs(f) * 0.11);
+              ctx.beginPath();
+              ctx.moveTo(tx, ty);
+              ctx.lineTo(tx + Math.cos(fa) * fLen, ty + Math.sin(fa) * fLen);
+              ctx.stroke();
+            }
+
+            if (ri >= 1 && r > 6.5) {
+              ctx.fillStyle = `rgba(255, 253, 240, ${ring.alpha * 0.92})`;
+              ctx.beginPath();
+              ctx.arc(tx, ty, Math.max(0.55, r * 0.036), 0, Math.PI * 2);
+              ctx.fill();
+            }
           }
         }
-
-        // Nhụy đài hạt nâu nhạt ở tâm
-        ctx.fillStyle = '#fef3c7';
-        ctx.beginPath();
-        ctx.arc(0, 0, Math.max(1.4, r * 0.18), 0, Math.PI * 2);
-        ctx.fill();
 
         ctx.restore();
       }
@@ -2272,7 +2399,6 @@
           const ctrlX = p.x + (p.lean + sway) * 0.45;
           const ctrlY = p.y - p.stemH * 0.54;
 
-          // Thả hạt bồ công anh bay vào gió theo chu kỳ êm dịu
           if (p.kind === 'dandelion') {
             p.shedTimer -= dt;
             if (p.shedTimer <= 0) {
@@ -2282,13 +2408,11 @@
           }
 
           ctx.save();
-          // Bóng đổ mềm trên thảm cỏ
           ctx.fillStyle = 'rgba(1, 8, 11, 0.46)';
           ctx.beginPath();
           ctx.ellipse(p.x, p.y + 1, 7 * p.scale, 2.2 * p.scale, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Cành cây uốn cong mềm mại
           const stemGrad = ctx.createLinearGradient(p.x, p.y, topX, topY);
           stemGrad.addColorStop(0, '#041715');
           stemGrad.addColorStop(0.55, '#0e4438');
@@ -2302,7 +2426,6 @@
           ctx.stroke();
 
           if (p.kind === 'rose') {
-            // Lá hoa hồng hình răng cưa mềm hai bên cành
             [-1, 1].forEach((side, idx) => {
               const u = idx === 0 ? 0.42 : 0.64;
               const lx = lerp(p.x, topX, u);
@@ -2316,7 +2439,6 @@
               ctx.fill();
             });
 
-            // Nụ hồng phụ bên cạnh (nếu có)
             for (let b = 0; b < p.buds.length; b++) {
               const bd = p.buds[b];
               const bx = lerp(p.x, topX, 0.58) + bd.dx + sway * 0.35;
@@ -2330,10 +2452,8 @@
               drawRoseBloom(bx, by, bd.size, p.palette, t, p.phase + 1.2);
             }
 
-            // Bông hoa hồng nở rộ rực rỡ
             drawRoseBloom(topX, topY, p.bloomRadius, p.palette, t, p.phase);
           } else {
-            // Lá bồ công anh xòe sát gốc
             [-1, 1].forEach((side) => {
               const lLen = 12 * p.scale;
               ctx.fillStyle = '#0c3f34';
@@ -2344,7 +2464,6 @@
               ctx.fill();
             });
 
-            // Quả cầu hoa bồ công anh trắng mịn
             drawDandelionHead(topX, topY, p.puffRadius, p.completeness, t, p.phase);
           }
 
@@ -2393,7 +2512,6 @@
           ctx.rotate(s.rot);
           ctx.globalAlpha = fade;
 
-          // Quầng sáng dịu nhẹ quanh chiếc dù bồ công anh
           ctx.save();
           ctx.globalCompositeOperation = 'screen';
           const gGlow = ctx.createRadialGradient(0, -4 * sc, 0.5, 0, -4 * sc, 13 * sc);
@@ -2406,7 +2524,6 @@
           ctx.fill();
           ctx.restore();
 
-          // Cuống mảnh & hạt nhỏ treo phía dưới
           ctx.strokeStyle = 'rgba(240, 253, 250, 0.72)';
           ctx.lineWidth = Math.max(0.6, 0.85 * sc);
           ctx.beginPath();
@@ -2419,7 +2536,6 @@
           ctx.ellipse(0, 7.5 * sc, 1.1 * sc, 2.1 * sc, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Chùm tơ dù xòe hình bán cầu phía trên
           const filaments = 9;
           for (let f = 0; f < filaments; f++) {
             const u = (f / (filaments - 1)) - 0.5;
@@ -2509,26 +2625,6 @@
           ctx.fill();
         }
         ctx.restore();
-      }
-
-      function spawnLanterns() {
-        const count = W < 600 ? 4 : 6;
-        for (let i = 0; i < count; i++) {
-          if (lanterns.length > 28) lanterns.shift();
-          const spreadU = count === 1 ? 0.5 : i / (count - 1);
-          lanterns.push({
-            x: lerp(W * 0.22, W * 0.78, spreadU) + rand(-24, 24),
-            y: H * rand(0.68, 0.84) + i * 10,
-            vx: rand(-6, 10),
-            vy: rand(-34, -24),
-            baseScale: rand(0.95, 1.28) * (W < 600 ? 0.92 : 1.08),
-            swayPhase: rand(0, Math.PI * 2),
-            swaySpeed: rand(0.9, 1.5),
-            flickerPhase: rand(0, Math.PI * 2),
-            age: 0,
-            maxAge: rand(26, 38)
-          });
-        }
       }
 
       function updateAndDrawLanterns(t, dt) {
@@ -2635,7 +2731,6 @@
         const clean = text.trim();
         if (!clean) return;
 
-        // 1. Thả một loạt đèn trời nhỏ sáng lấp lánh bay xung quanh hộ tống
         const escortCount = W < 600 ? 10 : 15;
         for (let i = 0; i < escortCount; i++) {
           if (lanterns.length > 42) lanterns.shift();
@@ -2657,7 +2752,6 @@
           });
         }
 
-        // 2. Tạo 1 chiếc đèn trời lớn ở phía dưới gắn tấm thẻ lời nhắn lấp lánh + đàn đom đóm bay theo
         if (wishLanterns.length >= 2) {
           wishLanterns.shift();
         }
@@ -2707,7 +2801,6 @@
             continue;
           }
 
-          // Càng lên cao thì bay chậm rãi và thu nhỏ dần tự nhiên theo phối cảnh
           const progressY = Math.max(0, Math.min(1, 1 - wl.y / H));
           const speedScale = lerp(1.0, 0.58, progressY);
           const windX = Math.sin(t * 0.52 + wl.swayPhase) * 9;
@@ -2724,7 +2817,6 @@
           const flicker = 0.90 + 0.10 * Math.sin(t * 10.5 + wl.flickerPhase) * Math.cos(t * 5.8);
           const tilt = Math.sin(t * 0.95 + wl.swayPhase) * 0.055;
 
-          // Bụi sao lấp lánh rơi nhẹ quanh đèn trời lớn
           wl.sparkleTimer -= dt;
           if (wl.sparkleTimer <= 0 && alpha > 0.35) {
             spawnSparkleBurst(wl.x, wl.y + 24 * sc, ['#fef08a', '#fdba74', '#a7f3d0'], 2, 24 * sc, 14 * sc);
@@ -2735,7 +2827,6 @@
           ctx.translate(wl.x, wl.y);
           ctx.globalAlpha = alpha;
 
-          // 1. Quầng sáng vàng cam ấm áp lan tỏa rộng quanh đèn trời lớn
           ctx.save();
           ctx.globalCompositeOperation = 'screen';
           const haloR = 68 * sc * (0.95 + flicker * 0.06);
@@ -2750,7 +2841,6 @@
           ctx.fill();
           ctx.restore();
 
-          // 2. Thân chiếc đèn trời lớn ở phía trên
           ctx.save();
           ctx.rotate(tilt);
           const wTop = 15 * sc;
@@ -2771,7 +2861,6 @@
           ctx.fillStyle = bodyGrad;
           ctx.fill();
 
-          // Nan tre đèn trời lớn
           ctx.strokeStyle = 'rgba(124, 45, 18, 0.34)';
           ctx.lineWidth = Math.max(0.8, 1.0 * sc);
           ctx.beginPath();
@@ -2781,7 +2870,6 @@
           ctx.quadraticCurveTo(wTop * 0.52, -hLan * 0.05, wTop * 0.24, -hLan * 0.52);
           ctx.stroke();
 
-          // Vành đáy & ngọn lửa sáng rực
           ctx.fillStyle = 'rgba(92, 32, 14, 0.78)';
           ctx.beginPath();
           ctx.ellipse(0, hLan * 0.5, wBot, 2.5 * sc, 0, 0, Math.PI * 2);
@@ -2793,7 +2881,6 @@
           ctx.ellipse(0, hLan * 0.34, 2.6 * sc, flameH, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // 3. Dây lụa mảnh treo tấm thẻ lời nhắn lấp lánh bên dưới đèn trời lớn
           const tagTopY = hLan * 0.5 + 11 * sc;
           const tagSwing = Math.sin(t * 1.45 + wl.swayPhase + 0.6) * 0.05;
           ctx.strokeStyle = 'rgba(254, 240, 138, 0.68)';
@@ -2805,7 +2892,6 @@
           ctx.lineTo(wBot * 0.32, tagTopY);
           ctx.stroke();
 
-          // Tấm thẻ thư lời nhắn phát sáng lung linh
           ctx.save();
           ctx.translate(0, tagTopY);
           ctx.rotate(tagSwing);
@@ -2817,7 +2903,6 @@
           const boxW = Math.min(W * 0.82, Math.max(66 * sc, textMetrics.width + padX * 2));
           const boxH = 26 * sc;
 
-          // Nền tấm thẻ lụa ánh vàng hồng bán trong suốt
           const cardGrad = ctx.createLinearGradient(-boxW * 0.5, 0, boxW * 0.5, boxH);
           cardGrad.addColorStop(0, 'rgba(30, 16, 28, 0.72)');
           cardGrad.addColorStop(0.5, 'rgba(67, 24, 34, 0.78)');
@@ -2827,13 +2912,11 @@
           ctx.roundRect(-boxW * 0.5, 0, boxW, boxH, 9 * sc);
           ctx.fill();
 
-          // Viền ánh kim lấp lánh quanh tấm thẻ
           const borderShimmer = 0.65 + 0.35 * Math.sin(t * 4.2 + wl.flickerPhase);
           ctx.strokeStyle = `rgba(254, 240, 138, ${0.82 * borderShimmer})`;
           ctx.lineWidth = Math.max(1, 1.3 * sc);
           ctx.stroke();
 
-          // Chữ lời nhắn phát sáng lấp lánh bên trong thẻ
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.shadowColor = '#fbbf24';
@@ -2841,7 +2924,6 @@
           ctx.fillStyle = '#fef9c3';
           ctx.fillText(wl.text, 0, boxH * 0.52, boxW - padX);
 
-          // Tua rua vàng nhỏ treo dưới đáy thẻ thư
           ctx.strokeStyle = 'rgba(253, 224, 71, 0.78)';
           ctx.lineWidth = Math.max(0.8, 1.1 * sc);
           ctx.beginPath();
@@ -2852,7 +2934,6 @@
           ctx.restore();
           ctx.restore();
 
-          // 4. Đàn đom đóm bay quấn quýt & lấp lánh xung quanh chiếc đèn trời lớn
           ctx.save();
           ctx.globalCompositeOperation = 'screen';
           for (let k = 0; k < wl.companions.length; k++) {
@@ -3393,22 +3474,23 @@
       function runFireworkByCycle(cycle) {
         const isMultiShot = cycle % 2 === 1;
         const shapeMode = cycle % 3;
+        const shapes = ['heart', 'flower', 'dome'];
         if (!isMultiShot) {
-          const shape = shapeMode === 0 ? 'heart' : 'flower';
+          const shape = shapes[shapeMode];
           const palIdx = shape === 'heart' ? 0 : (cycle % (FIREWORK_PALETTES.length - 1)) + 1;
-          launchSingleFirework(0.5, 0.21, shape, palIdx, 0);
-          return shape === 'heart'
-            ? '💖 Đã bắn 1 tia pháo hoa trái tim rực sáng bầu trời!'
-            : '🌸 Đã bắn 1 tia pháo hoa cánh hoa nở rộ phía chân trời!';
+          launchSingleFirework(0.5, 0.20, shape, palIdx, 0);
+          if (shape === 'heart') return '💖 Đã bắn pháo hoa trái tim rực sáng bầu trời!';
+          if (shape === 'flower') return '🌸 Đã bắn pháo hoa bông hoa nở rộ phía chân trời!';
+          return '🎆 Đã bắn pháo hoa hình vòm lấp lánh rực rỡ!';
         } else {
           const count = W < 600 ? 3 : 4;
           const basePal = cycle % FIREWORK_PALETTES.length;
           for (let i = 0; i < count; i++) {
-            const u = count === 1 ? 0.5 : lerp(0.24, 0.76, i / (count - 1));
-            const shape = i % 2 === 0 ? 'heart' : 'flower';
-            launchSingleFirework(u, 0.17 + (i % 2) * 0.06, shape, basePal + i, i * 0.22);
+            const u = count === 1 ? 0.5 : lerp(0.22, 0.78, i / (count - 1));
+            const shape = shapes[(shapeMode + i) % 3];
+            launchSingleFirework(u, 0.17 + (i % 2) * 0.06, shape, basePal + i, i * 0.24);
           }
-          return '🎆 Đã bắn chùm pháo hoa trái tim & cánh hoa rực sáng!';
+          return '🎆 Đã bắn chùm pháo hoa trái tim, bông hoa & hình vòm rực sáng!';
         }
       }
 
@@ -3460,9 +3542,6 @@
         } else if (data.action === 'firefly') {
           spawnFireflyBurst();
           showToast('✨ Đàn đom đóm vừa bay lên trên thảo nguyên!');
-        } else if (data.action === 'lantern') {
-          spawnLanterns();
-          showToast('🏮 Đèn trời vừa được thả lên bầu trời!');
         } else if (data.action === 'firework') {
           fireworkClickCycle = (data.cycle || 0) + 1;
           const msg = runFireworkByCycle(data.cycle || 0);
@@ -3478,35 +3557,37 @@
 
       meteorBtn.addEventListener('click', () => {
         startAudioEngine();
-        auroraSocket.emit('aurora action', { action: 'meteor' });
+        if (auroraSocket.connected) auroraSocket.emit('aurora action', { action: 'meteor' });
+        else { meteorShowerQueue += 5; meteorShowerTimer = 0; showToast('🌠 Đã gọi thêm mưa sao băng bay ngang bầu trời!'); }
       });
 
       dandelionBtn.addEventListener('click', () => {
         startAudioEngine();
-        auroraSocket.emit('aurora action', { action: 'dandelion' });
+        if (auroraSocket.connected) auroraSocket.emit('aurora action', { action: 'dandelion' });
+        else { spawnDandelionBreeze(); showToast('🌼 Gió đêm nhẹ thổi tung những cánh hoa bồ công anh bay lượn!'); }
       });
 
       fireflyBtn.addEventListener('click', () => {
         startAudioEngine();
-        auroraSocket.emit('aurora action', { action: 'firefly' });
-      });
-
-      lanternBtn.addEventListener('click', () => {
-        startAudioEngine();
-        auroraSocket.emit('aurora action', { action: 'lantern' });
+        if (auroraSocket.connected) auroraSocket.emit('aurora action', { action: 'firefly' });
+        else { spawnFireflyBurst(); showToast('✨ Đã thả thêm đàn đom đóm bay lượn trên thảo nguyên!'); }
       });
 
       fireworkBtn.addEventListener('click', () => {
         startAudioEngine();
-        auroraSocket.emit('aurora action', { action: 'firework', cycle: fireworkClickCycle });
+        if (auroraSocket.connected) auroraSocket.emit('aurora action', { action: 'firework', cycle: fireworkClickCycle });
+        else { showToast(runFireworkByCycle(fireworkClickCycle++)); }
       });
 
       auroraWaveBtn.addEventListener('click', () => {
-        auroraSocket.emit('aurora action', { action: 'wave', enabled: !auroraWaveEnabled });
+        if (auroraSocket.connected) auroraSocket.emit('aurora action', { action: 'wave', enabled: !auroraWaveEnabled });
+        else applyAuroraWave(!auroraWaveEnabled);
       });
 
       auroraPresetBtn.addEventListener('click', () => {
-        auroraSocket.emit('aurora action', { action: 'preset', idx: (currentPresetIdx + 1) % AURORA_PRESETS.length });
+        const nextIdx = (currentPresetIdx + 1) % AURORA_PRESETS.length;
+        if (auroraSocket.connected) auroraSocket.emit('aurora action', { action: 'preset', idx: nextIdx });
+        else applyAuroraPreset(nextIdx);
       });
 
       musicToggleBtn.addEventListener('click', () => {
@@ -3605,7 +3686,8 @@
         const val = wishInput.value.trim();
         if (!val) return;
         startAudioEngine();
-        auroraSocket.emit('aurora action', { action: 'wish-star', text: val });
+        if (auroraSocket.connected) auroraSocket.emit('aurora action', { action: 'wish-star', text: val });
+        else launchWishToStars(val);
         wishInput.value = '';
         wishInput.blur();
       });
@@ -3618,7 +3700,8 @@
           return;
         }
         startAudioEngine();
-        auroraSocket.emit('aurora action', { action: 'wish-lantern', text: val });
+        if (auroraSocket.connected) auroraSocket.emit('aurora action', { action: 'wish-lantern', text: val });
+        else { launchWishLanternFleet(val); showToast('🏮 Đã thả đoàn đèn trời lấp lánh cùng đèn trời lớn mang lời nhắn của bạn!'); }
         wishInput.value = '';
         wishInput.blur();
       });
@@ -3628,9 +3711,15 @@
           musicPanel.classList.add('panel-hidden');
         }
         if (e.clientY < H * 0.62) {
-          auroraSocket.emit('aurora action', { action: 'sparkle', nx: e.clientX / W, ny: e.clientY / H });
+          if (auroraSocket.connected) auroraSocket.emit('aurora action', { action: 'sparkle', nx: e.clientX / W, ny: e.clientY / H });
+          else spawnSparkleBurst(e.clientX, e.clientY, ['#fef08a', '#6ee7b7', '#67e8f9', '#f9a8d4'], 14, 18, 18);
         } else {
-          auroraSocket.emit('aurora action', { action: 'dandelion-touch', nx: e.clientX / W, ny: e.clientY / H });
+          if (auroraSocket.connected) auroraSocket.emit('aurora action', { action: 'dandelion-touch', nx: e.clientX / W, ny: e.clientY / H });
+          else {
+            for (let k = 0; k < 5; k++) {
+              spawnDandelionSeed(e.clientX + rand(-14, 14), e.clientY + rand(-10, 10), rand(0.85, 1.25), false);
+            }
+          }
         }
       });
 

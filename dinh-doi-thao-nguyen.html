@@ -1,0 +1,2480 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Đỉnh đồi thảo nguyên</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#2a1a2a}
+  body{font-family:'Segoe UI',system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #scene{z-index:1}
+  #fx{z-index:3}
+
+  /* ---------- Chữ lời nhắn ---------- */
+  .msg{
+    position:fixed;left:0;top:0;z-index:4;pointer-events:none;
+    width:max-content;max-width:84vw;text-align:center;
+    font-family:'Dancing Script','Segoe UI',cursive;font-weight:700;line-height:1.3;
+    font-size:clamp(28px,6.4vw,54px);
+    transform-origin:50% 50%;will-change:transform,opacity;
+  }
+  .word{display:inline-block;white-space:nowrap}
+  .ch{
+    display:inline-block;color:#fff;
+    text-shadow:0 1px 3px rgba(40,10,40,.7),0 0 8px currentColor,0 0 20px currentColor,0 2px 14px rgba(30,10,50,.6);
+    animation:rainbow 3.4s linear infinite,twinkle 1.2s ease-in-out infinite;
+    animation-delay:calc(var(--i) * -0.17s),calc(var(--i) * -0.11s);
+  }
+  .msg.small .ch{text-shadow:0 1px 3px rgba(40,10,40,.8),0 0 8px currentColor}
+  @keyframes rainbow{
+    0%{color:#ff6b8f}16%{color:#ffe27a}33%{color:#9dffb8}
+    50%{color:#7aeaff}66%{color:#b59bff}83%{color:#ff86f2}100%{color:#ff6b8f}
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:1;transform:scale(1)}
+    35%{opacity:.6;transform:scale(.94)}
+    60%{opacity:1;transform:scale(1.12)}
+    80%{opacity:.82;transform:scale(1)}
+  }
+
+  /* ---------- Ô nhập lời nhắn ---------- */
+  #bar{
+    position:fixed;left:50%;transform:translateX(-50%);z-index:10;
+    bottom:max(14px,env(safe-area-inset-bottom));
+    width:min(92vw,560px);display:flex;gap:8px;padding:7px;
+    border-radius:999px;border:1px solid rgba(255,255,255,.35);
+    background:rgba(60,28,40,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 0 30px rgba(255,150,80,.3);
+    opacity:0;pointer-events:none;transition:opacity 1.2s ease .4s;
+  }
+  body.ready #bar{opacity:1;pointer-events:auto}
+  #txt{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:16px;padding:10px 16px;user-select:text;-webkit-user-select:text}
+  #txt::placeholder{color:rgba(255,255,255,.6)}
+  #send{
+    width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:18px;
+    background:linear-gradient(135deg,#ffa05c,#ff6f9a);box-shadow:0 0 16px rgba(255,140,110,.7);
+  }
+  #send:active{transform:scale(.92)}
+  #hint{
+    position:fixed;z-index:9;left:0;right:0;text-align:center;padding:0 16px;
+    bottom:calc(max(14px,env(safe-area-inset-bottom)) + 66px);
+    color:rgba(255,255,255,.85);font-size:13px;letter-spacing:.04em;line-height:1.6;pointer-events:none;
+    text-shadow:0 1px 6px rgba(40,10,30,.8);opacity:0;transition:opacity 1.5s;
+  }
+  body.ready #hint{opacity:1}
+  #hint.off{opacity:0 !important}
+
+  /* ---------- Bảng điều khiển ---------- */
+  #music{position:fixed;top:12px;left:12px;z-index:12;opacity:0;pointer-events:none;transition:opacity 1s}
+  body.ready #music{opacity:1;pointer-events:auto}
+  #musicBtn{
+    width:44px;height:44px;border-radius:50%;font-size:19px;cursor:pointer;color:#fff;
+    border:1px solid rgba(255,255,255,.35);background:rgba(60,28,40,.5);backdrop-filter:blur(8px);
+  }
+  #panel{
+    margin-top:8px;width:min(290px,82vw);padding:12px;border-radius:18px;
+    border:1px solid rgba(255,255,255,.25);background:rgba(44,22,36,.86);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 40px rgba(0,0,0,.5);
+    max-height:76vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  }
+  #panel.hide{display:none}
+  .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+  .tgrid .opt{margin:0;text-align:center;padding:9px 6px}
+  .sep{height:1px;background:rgba(255,255,255,.14);margin:8px 2px}
+  .ptitle{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#ffcfa6;margin:2px 4px 8px}
+  .opt{
+    display:block;width:100%;text-align:left;padding:10px 12px;margin-bottom:6px;border-radius:12px;
+    border:1px solid transparent;background:rgba(255,255,255,.08);color:#fff;font-size:14px;cursor:pointer;
+    transition:background .2s,border-color .2s;
+  }
+  .opt.on{border-color:rgba(255,180,120,.8);background:rgba(255,150,90,.2);box-shadow:0 0 14px rgba(255,150,90,.3)}
+  .opt small{display:block;color:#ffcfa6;font-size:11px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vol{display:flex;align-items:center;gap:10px;padding:6px 6px 2px;font-size:15px}
+  .vol input{flex:1;accent-color:#ffa070}
+
+  /* ---------- Màn hình vào ---------- */
+  #intro{
+    position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 55%,rgba(255,130,70,.32),rgba(36,18,40,.94));
+    backdrop-filter:blur(3px);transition:opacity 1.6s ease;
+  }
+  #intro.gone{opacity:0;pointer-events:none}
+  .introBox{text-align:center;padding:0 24px}
+  .sun{font-size:clamp(46px,13vw,76px);filter:drop-shadow(0 0 26px rgba(255,160,70,.9));animation:float 3.5s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-10px)}}
+  .introTitle{
+    font-family:'Dancing Script',cursive;font-weight:700;font-size:clamp(38px,10.5vw,74px);margin:8px 0 6px;
+    background:linear-gradient(90deg,#ffd27a,#ff9a6a,#ffc9a0,#b9e68a,#ffd27a);background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite;
+  }
+  @keyframes flow{to{background-position:300% 0}}
+  .introSub{color:#ffe0c6;font-size:15px;letter-spacing:.05em;margin-bottom:26px;line-height:1.6}
+  #enter{
+    font:600 17px 'Segoe UI',sans-serif;color:#fff;letter-spacing:.05em;cursor:pointer;
+    padding:14px 32px;border-radius:999px;border:1px solid rgba(255,255,255,.45);
+    background:linear-gradient(135deg,rgba(255,140,60,.6),rgba(255,90,130,.55));
+    box-shadow:0 0 26px rgba(255,150,80,.65);animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 40px rgba(255,190,120,.9)}}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<canvas id="fx"></canvas>
+
+<div id="music">
+  <div style="display:flex;gap:8px;align-items:center;">
+    <button id="musicBtn" type="button" aria-label="Cài đặt &amp; Âm thanh">🎵</button>
+    <a href="/home" title="Về Trang chủ" style="width:44px;height:44px;border-radius:50%;font-size:18px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);background:rgba(60,28,40,.5);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;">🏠</a>
+  </div>
+  <div id="panel" class="hide">
+    <div class="ptitle">Thời gian &amp; Thời tiết</div>
+    <div id="themes" class="tgrid"></div>
+    <div id="rainOpts" class="hide" style="margin-top:6px;padding:8px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)">
+      <div class="ptitle" style="margin-bottom:6px">Tùy chỉnh trời mưa</div>
+      <div class="tgrid">
+        <button id="rainLightBtn" class="opt on" type="button">🌦️ Mưa nhỏ</button>
+        <button id="rainHeavyBtn" class="opt" type="button">⛈️ Mưa to</button>
+      </div>
+      <div class="tgrid" style="margin-bottom:0">
+        <button id="thunderBtn" class="opt on" type="button">⚡ Sấm: Bật</button>
+        <button id="testThunderBtn" class="opt" type="button">🌩️ Thử ngay</button>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div class="ptitle">Hiển thị &amp; Hiệu ứng</div>
+    <button id="fogBtn" class="opt" type="button">🌫️ Hiệu ứng làm mờ (sương): Tắt</button>
+    <button id="lookBtn" class="opt" type="button">🖱️ Hiệu ứng di chuột: Tắt</button>
+    <button id="waveBtn" class="opt on" type="button">🌾 Sóng cỏ &amp; gió: Bật</button>
+    <div class="sep"></div>
+    <div class="ptitle">Âm thanh &amp; Nhạc nền</div>
+    <button id="natBtn" class="opt on" type="button">🍃 Âm thanh thiên nhiên &amp; thời tiết: Bật</button>
+    <button id="birdBtn" class="opt on" type="button">🐦 Tiếng chim hót &amp; gà gáy: Bật</button>
+    <div class="tgrid" style="margin-bottom:6px">
+      <button id="testBirdBtn" class="opt" type="button">🎶 Thử chim hót</button>
+      <button id="testRoosterBtn" class="opt" type="button">🐓 Thử gà gáy</button>
+    </div>
+    <div id="opts"></div>
+    <label class="opt" id="fileLabel" for="file">📂 Chọn nhạc từ máy…<small id="fileName"></small>
+      <input id="file" type="file" accept="audio/*" hidden>
+    </label>
+    <div class="vol"><span title="Nhạc">🎼</span><input id="vol" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Âm lượng nhạc"></div>
+    <div class="vol"><span title="Suối, gió, chim">🍃</span><input id="nvol" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Âm lượng thiên nhiên"></div>
+  </div>
+</div>
+
+<div id="hint">Gõ lời nhắn — máy bay giấy và hạc giấy sẽ mang chữ bay xuống thung lũng ✈️🕊️</div>
+<form id="bar" autocomplete="off">
+  <input id="txt" type="text" maxlength="60" placeholder="Gửi lời nhắn bay xuống thung lũng…" enterkeyhint="send">
+  <button id="send" type="submit" aria-label="Gửi">➤</button>
+</form>
+
+<div id="intro">
+  <div class="introBox">
+    <div class="sun">🌄</div>
+    <div class="introTitle">Đỉnh đồi thảo nguyên</div>
+    <div class="introSub">Đứng trên đỉnh đồi, ngắm khung cảnh núi sông kỳ vỹ · đeo tai nghe để nghe gió</div>
+    <button id="enter" type="button">✨ Bước vào ✨</button>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(() => {
+  'use strict';
+  const token = localStorage.getItem('wap_token') || sessionStorage.getItem('wap_token');
+  if (!token) { window.location.href = '/'; return; }
+  fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } })
+    .then(r => { if (!r.ok) window.location.href = '/'; })
+    .catch(() => {});
+
+  const $ = id => document.getElementById(id);
+  const rand = (a, b) => Math.random() * (b - a) + a;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const TAU = Math.PI * 2;
+  const hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+  const MAX_CORNER = 5;
+  const T0 = performance.now();
+  const tsec = () => (performance.now() - T0) / 1000;
+
+  let hilltopSocket = null;
+  let waveOn = true;
+  let fogOn = false;
+  let mouseLookOn = false;
+  let rainLevel = 'light';
+  let thunderOn = true;
+  let lightningFlash = 0;
+
+  function weatherWindMul() {
+    if (TH_ID === 'rain') return rainLevel === 'heavy' ? 1.85 : 1.28;
+    if (TH_ID === 'snow') return .78;
+    return 1;
+  }
+
+  const windAt = t => {
+    const raw = clamp(.48 + .26 * Math.sin(t * .23) + .18 * Math.sin(t * .61 + 1.4) + .11 * Math.sin(t * 1.37 + .5), .12, 1);
+    return clamp(raw * weatherWindMul(), .12, 1.85);
+  };
+  function windField(x, z, t) {
+    if (!waveOn) return .18;
+    const base = windAt(t);
+    const spd = TH_ID === 'rain' ? (rainLevel === 'heavy' ? 1.55 : 1.2) : TH_ID === 'snow' ? .72 : 1;
+    const gust1 = Math.sin(x * .0045 - t * 1.45 * spd + z * .0065);
+    const gust2 = Math.sin(x * .011 - t * 2.35 * spd - z * .003 + 2.1);
+    const turb = Math.sin(x * .028 + t * 3.6 * spd + z * .019) * (TH_ID === 'rain' ? .24 : .15);
+    return clamp(base * (.64 + .36 * gust1 + .16 * gust2) + turb * base, -.25, 2.1);
+  }
+
+  /* =====================================================
+     ÂM THANH: nhạc nền + suối tí tách + gió + chim + chuông bò
+  ===================================================== */
+  const Snd = (() => {
+    let ctx = null, master, musicBus, natBus, revIn, fxTr, NB = null;
+    let vol = .7, nvol = .7, natOn = true, birdsOn = true, cur = null, timer = null, aTimer = null, dTimer = null, el = null, objUrl = null;
+    const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+
+    function impulse(dur, decay) {
+      const len = ctx.sampleRate * dur, b = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = b.getChannelData(c);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay); }
+      return b;
+    }
+    function noiseBuf() {
+      if (!NB) { NB = ctx.createBuffer(2, ctx.sampleRate * 6, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) { const d = NB.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } }
+      return NB;
+    }
+    function mkTrack(bus, level = 1, wet = .6) {
+      const out = ctx.createGain(); out.gain.value = level;
+      const send = ctx.createGain(); send.gain.value = wet;
+      out.connect(bus); out.connect(send); send.connect(revIn);
+      return { out };
+    }
+    function note(tr, f, t, d, o = {}) {
+      const { type = 'sine', vol: v = .1, att = .005, pan = 0, lp = 0, det = 0 } = o;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = type; osc.frequency.value = f; if (det) osc.detune.value = det;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.linearRampToValueAtTime(v, t + att);
+      g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      osc.connect(g); let node = g;
+      if (lp) { const f2 = ctx.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = lp; node.connect(f2); node = f2; }
+      if (pan) { const p = ctx.createStereoPanner(); p.pan.value = pan; node.connect(p); node = p; }
+      node.connect(tr.out); osc.start(t); osc.stop(t + d + .05);
+    }
+    function bell(tr, m, t, d, v, pan) {
+      const f = mf(m);
+      note(tr, f, t, d, { vol: v, pan });
+      note(tr, f * 2, t, d * .5, { vol: v * .3, pan });
+      note(tr, f * 3.01, t, d * .2, { vol: v * .12, pan });
+    }
+    function pluck(tr, m, t, v, pan) {
+      const f = mf(m);
+      note(tr, f, t, 1.7, { type: 'triangle', vol: v, att: .003, pan, lp: 2300 });
+      note(tr, f * 2, t, .5, { vol: v * .22, att: .002, pan });
+    }
+    function flute(tr, m, t, d, v, pan) {
+      const f = mf(m), o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f; lfo.frequency.value = 5.2; lg.gain.value = f * .007;
+      lfo.connect(lg); lg.connect(o.frequency);
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .14);
+      g.gain.setValueAtTime(v, t + d * .65); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g); let node = g;
+      if (pan) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); node = p; }
+      node.connect(tr.out); o.start(t); lfo.start(t); o.stop(t + d + .05); lfo.stop(t + d + .05);
+      const n = ctx.createBufferSource(); n.buffer = noiseBuf();
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * 2; bp.Q.value = 2;
+      const ng = ctx.createGain(); ng.gain.setValueAtTime(.0001, t); ng.gain.linearRampToValueAtTime(v * .16, t + .08); ng.gain.exponentialRampToValueAtTime(.0001, t + d);
+      n.connect(bp); bp.connect(ng); ng.connect(tr.out); n.start(t, Math.random() * 4); n.stop(t + d + .05);
+    }
+
+    const GCH = [[55,59,62],[52,55,59],[48,52,55],[50,54,57]];
+    const GPEN = [67,69,71,74,76,79];
+    const CALM = [[57,60,64,67],[53,57,60,64],[48,55,60,64],[55,59,62,67]];
+    const BOX_CH = [[57,60,64,69],[53,57,60,65],[60,64,67,72],[55,59,62,67],[57,60,64,69],[53,57,60,65],[55,59,62,67],[57,60,64,69]];
+    const BOX_MEL = [[76,0,72,76],[77,0,72,77],[79,0,76,72],[74,0,79,83],[81,0,76,72],[77,0,81,77],[79,74,0,71],[76,0,0,0]];
+    const TRACKS = {
+      sunset: { name: '🌅 Hoàng hôn thảo nguyên', beat: 60 / 70 * 4, step(tr, t, i) {
+        const b = 60 / 70, c = GCH[i % 4];
+        note(tr, mf(c[0] - 24), t, b * 3.6, { vol: .1, att: .02, lp: 500 });
+        [0,1,2,1,2,1,0,1].forEach((ix, k) => pluck(tr, c[ix % 3] + 12, t + k * b / 2, .06, k % 2 ? .25 : -.25));
+        [[0,.7],[1.5,.5],[2.5,.65]].forEach(([beat, p]) => {
+          if (Math.random() < p) flute(tr, pick(GPEN), t + beat * b, b * rand(1.2, 2.2), .05, rand(-.2, .2));
+        });
+      }},
+      calm: { name: '🌌 Bình yên', beat: 8, step(tr, t, i) {
+        const ch = CALM[i % 4];
+        ch.forEach((m, k) => [-7, 7].forEach(d => note(tr, mf(m), t, 11, { type: 'triangle', vol: .035, att: 4, lp: 800, det: d, pan: (k - 1.5) * .3 })));
+        note(tr, mf(ch[0] - 12), t, 10, { vol: .08, att: 3 });
+        for (let k = 0; k < 3; k++) bell(tr, pick(ch) + 24, t + rand(2, 7), 4, .04, rand(-.7, .7));
+      }},
+      box: { name: '🎼 Hộp nhạc', beat: 60 / 64 * 4, step(tr, t, i) {
+        const b = 60 / 64, c = BOX_CH[i % 8], mel = BOX_MEL[i % 8];
+        note(tr, mf(c[0] - 12), t, b * 3.6, { vol: .1, att: .03 });
+        c.slice(0, 3).forEach(m => note(tr, mf(m), t, b * 4.2, { type: 'triangle', vol: .03, att: b * 1.6, lp: 900, det: 5 }));
+        [0,1,2,3,2,1,2,1].forEach((ix, k) => bell(tr, c[ix] + 12, t + k * b / 2, 1.4, .04, k % 2 ? .3 : -.3));
+        mel.forEach((m, k) => { if (m) bell(tr, m, t + k * b, 2.4, .09, 0); });
+      }}
+    };
+    function stopSynth() {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (cur) { const g = cur.out.gain, now = ctx.currentTime;
+        g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0, now + 1.8); cur = null; }
+    }
+    function plink() {
+      if (!natOn || nvol <= 0.001) return;
+      const t = ctx.currentTime + .01, f0 = rand(520, 1500), o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner();
+      o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * rand(1.5, 2.1), t + .055);
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(rand(.012, .035), t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + rand(.07, .14));
+      p.pan.value = rand(-.8, .8); o.connect(g); g.connect(p); p.connect(natBus);
+      const s = ctx.createGain(); s.gain.value = .5; p.connect(s); s.connect(revIn); o.start(t); o.stop(t + .2);
+    }
+    function sendBirdNode(node, pan, wet = .62) {
+      const p = ctx.createStereoPanner(); p.pan.value = pan;
+      node.connect(p); p.connect(natBus);
+      const s = ctx.createGain(); s.gain.value = wet; p.connect(s); s.connect(revIn);
+    }
+
+    function chirp(force = false, spOverride = null, panOverride = null) {
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      if ((!natOn || !birdsOn || nvol <= 0.001) && !force) return;
+      if (force && (!natOn || !birdsOn || nvol <= 0.001) && !birdsOn) return;
+      const sp = (typeof spOverride === 'number') ? spOverride : Math.random();
+      const pan = (typeof panOverride === 'number') ? panOverride : rand(-.85, .85);
+      let t = ctx.currentTime + .02;
+      const boost = force ? 1.25 : 1.0;
+
+      if (sp < .26) {
+        const n = Math.floor(rand(3, 7)), base = rand(2600, 4200);
+        for (let i = 0; i < n; i++) {
+          const o = ctx.createOscillator(), g = ctx.createGain(), f = base * rand(.88, 1.18);
+          o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * rand(.72, 1.38), t + .065);
+          g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.075 * boost, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .09);
+          o.connect(g); sendBirdNode(g, pan, .55); o.start(t); o.stop(t + .11); t += rand(.075, .14);
+        }
+      } else if (sp < .48) {
+        const n = Math.floor(rand(2, 4)), base = rand(2050, 3100);
+        for (let i = 0; i < n; i++) {
+          const d = rand(.22, .42), f0 = base * rand(.9, 1.2), f1 = f0 * rand(.85, 1.25);
+          const o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
+          lfo.frequency.value = rand(18, 28); lg.gain.value = f0 * .045;
+          lfo.connect(lg); lg.connect(o.frequency);
+          g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.085 * boost, t + .035);
+          g.gain.setValueAtTime(.072 * boost, t + d * .65); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+          o.connect(g); sendBirdNode(g, pan, .68); o.start(t); lfo.start(t); o.stop(t + d + .04); lfo.stop(t + d + .04);
+          t += d + rand(.06, .14);
+        }
+      } else if (sp < .66) {
+        const fHi = rand(720, 860), fLo = fHi * .78;
+        [fHi, fLo].forEach((f, idx) => {
+          const d = idx === 0 ? .18 : .36;
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(f * 1.03, t); o.frequency.exponentialRampToValueAtTime(f, t + d);
+          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600;
+          g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.115 * boost, t + .025); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+          o.connect(lp); lp.connect(g); sendBirdNode(g, pan, .75); o.start(t); o.stop(t + d + .05);
+          t += idx === 0 ? .24 : .4;
+        });
+      } else if (sp < .84) {
+        const base = rand(450, 540), pats = [[.14, 1], [.18, 1.12], [.44, .96]];
+        for (const [d, mul] of pats) {
+          const o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(base * mul, t); o.frequency.exponentialRampToValueAtTime(base * mul * .94, t + d);
+          lfo.frequency.value = 26; lg.gain.value = 14; lfo.connect(lg); lg.connect(o.frequency);
+          g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.11 * boost, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+          o.connect(g); sendBirdNode(g, pan, .72); o.start(t); lfo.start(t); o.stop(t + d + .04); lfo.stop(t + d + .04);
+          t += d + .07;
+        }
+      } else {
+        const d = rand(.35, .58), f0 = rand(1550, 2100);
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f0, t);
+        o.frequency.exponentialRampToValueAtTime(f0 * 1.48, t + d * .45);
+        o.frequency.exponentialRampToValueAtTime(f0 * 1.12, t + d);
+        g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.085 * boost, t + .04); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+        o.connect(g); sendBirdNode(g, pan, .7); o.start(t); o.stop(t + d + .05);
+      }
+    }
+
+    function rooster(force = false, baseOverride = null, panOverride = null) {
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      if ((!natOn || !birdsOn || nvol <= 0.001) && !force) return;
+      if (force && !birdsOn) return;
+      const now = ctx.currentTime + .03;
+      const pan = (typeof panOverride === 'number') ? panOverride : rand(-.65, .65);
+      const base = (typeof baseOverride === 'number') ? baseOverride : rand(490, 560);
+      const boost = force ? 1.2 : 1.0;
+      const syls = [
+        { dt: 0.00, dur: 0.16, f0: base * .86, f1: base * 1.08, v: .18 },
+        { dt: 0.20, dur: 0.24, f0: base * 1.38, f1: base * 1.58, v: .25 },
+        { dt: 0.47, dur: 0.18, f0: base * 1.26, f1: base * 1.14, v: .20 },
+        { dt: 0.68, dur: 1.12, f0: base * 1.44, f1: base * .96,  v: .24, vib: true }
+      ];
+      for (const s of syls) {
+        const t = now + s.dt;
+        const o = ctx.createOscillator(), o2 = ctx.createOscillator();
+        const bp = ctx.createBiquadFilter(), g = ctx.createGain();
+        o.type = 'sawtooth'; o2.type = 'triangle';
+        o.frequency.setValueAtTime(s.f0, t); o.frequency.exponentialRampToValueAtTime(s.f1, t + s.dur);
+        o2.frequency.setValueAtTime(s.f0 * 2, t); o2.frequency.exponentialRampToValueAtTime(s.f1 * 2, t + s.dur);
+        if (s.vib) {
+          const lfo = ctx.createOscillator(), lg = ctx.createGain();
+          lfo.frequency.value = 14; lg.gain.value = 20;
+          lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+          lfo.start(t); lfo.stop(t + s.dur + .05);
+        }
+        bp.type = 'bandpass'; bp.frequency.value = s.f0 * 2.2; bp.Q.value = 1.6;
+        g.gain.setValueAtTime(.0001, t);
+        g.gain.linearRampToValueAtTime(s.v * boost, t + .03);
+        g.gain.setValueAtTime(s.v * .85 * boost, t + s.dur * .65);
+        g.gain.exponentialRampToValueAtTime(.0001, t + s.dur);
+        o.connect(bp); o2.connect(bp); bp.connect(g); sendBirdNode(g, pan, .72);
+        o.start(t); o2.start(t); o.stop(t + s.dur + .06); o2.stop(t + s.dur + .06);
+      }
+    }
+    function cowbell() {
+      if (!natOn || nvol <= 0.001) return;
+      let t = ctx.currentTime + .02; const n = Math.floor(rand(2, 5));
+      for (let i = 0; i < n; i++) {
+        [540, 812].forEach((f, k) => {
+          const o = ctx.createOscillator(), g = ctx.createGain(), bp = ctx.createBiquadFilter();
+          o.type = 'square'; o.frequency.value = f; bp.type = 'bandpass'; bp.frequency.value = f * 1.5; bp.Q.value = 3;
+          g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.012 / (k + 1), t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + .55);
+          o.connect(bp); bp.connect(g); g.connect(natBus); const s = ctx.createGain(); s.gain.value = .7; g.connect(s); s.connect(revIn);
+          o.start(t); o.stop(t + .6);
+        });
+        t += rand(.35, .9);
+      }
+    }
+    function rainDrop() {
+      if (!natOn || nvol <= 0.001 || !NB) return;
+      const t = ctx.currentTime + .005;
+      const s = ctx.createBufferSource(); s.buffer = NB;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+      bp.frequency.value = rand(2400, 6200); bp.Q.value = rand(2.2, 4.5);
+      const g = ctx.createGain(), p = ctx.createStereoPanner();
+      const heavy = rainLevel === 'heavy';
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.linearRampToValueAtTime(rand(heavy ? .018 : .01, heavy ? .045 : .026), t + .003);
+      g.gain.exponentialRampToValueAtTime(.0001, t + rand(.018, .042));
+      p.pan.value = rand(-.9, .9);
+      s.connect(bp); bp.connect(g); g.connect(p); p.connect(natBus);
+      s.start(t, rand(0, 4.5)); s.stop(t + .06);
+    }
+
+    function snowSparkle() {
+      if (!natOn || nvol <= 0.001) return;
+      const t = ctx.currentTime + .02, f = rand(1800, 3200);
+      const o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.linearRampToValueAtTime(.007, t + .04);
+      g.gain.exponentialRampToValueAtTime(.0001, t + .55);
+      p.pan.value = rand(-.85, .85);
+      o.connect(g); g.connect(p); p.connect(natBus);
+      const s = ctx.createGain(); s.gain.value = .65; p.connect(s); s.connect(revIn);
+      o.start(t); o.stop(t + .6);
+    }
+
+    function startNature() {
+      const mkSrc = () => { const s = ctx.createBufferSource(); s.buffer = noiseBuf(); s.loop = true; s.start(0, Math.random() * 5); return s; };
+      const bp1 = ctx.createBiquadFilter(); bp1.type = 'bandpass'; bp1.frequency.value = 1400; bp1.Q.value = .6;
+      const hp2 = ctx.createBiquadFilter(); hp2.type = 'highpass'; hp2.frequency.value = 4200;
+      const bp3 = ctx.createBiquadFilter(); bp3.type = 'bandpass'; bp3.frequency.value = 480; bp3.Q.value = .35;
+      const rainBP = ctx.createBiquadFilter(); rainBP.type = 'bandpass'; rainBP.frequency.value = 1800; rainBP.Q.value = .45;
+      const rainLP = ctx.createBiquadFilter(); rainLP.type = 'lowpass'; rainLP.frequency.value = 420;
+      const snowHP = ctx.createBiquadFilter(); snowHP.type = 'highpass'; snowHP.frequency.value = 5400;
+      const snowBP = ctx.createBiquadFilter(); snowBP.type = 'bandpass'; snowBP.frequency.value = 310; snowBP.Q.value = .9;
+
+      const g1 = ctx.createGain(), g2 = ctx.createGain(), g3 = ctx.createGain();
+      const gRain = ctx.createGain(), gRainLow = ctx.createGain(), gSnow = ctx.createGain(), gSnowWind = ctx.createGain();
+      g1.gain.value = g2.gain.value = g3.gain.value = gRain.gain.value = gRainLow.gain.value = gSnow.gain.value = gSnowWind.gain.value = 0;
+
+      mkSrc().connect(bp1); bp1.connect(g1); g1.connect(natBus);
+      mkSrc().connect(hp2); hp2.connect(g2); g2.connect(natBus);
+      mkSrc().connect(bp3); bp3.connect(g3); g3.connect(natBus);
+      mkSrc().connect(rainBP); rainBP.connect(gRain); gRain.connect(natBus);
+      mkSrc().connect(rainLP); rainLP.connect(gRainLow); gRainLow.connect(natBus);
+      mkSrc().connect(snowHP); snowHP.connect(gSnow); gSnow.connect(natBus);
+      mkSrc().connect(snowBP); snowBP.connect(gSnowWind); gSnowWind.connect(natBus);
+
+      aTimer = setInterval(() => {
+        const now = ctx.currentTime;
+        if (!natOn || nvol <= 0.001) {
+          [g1, g2, g3, gRain, gRainLow, gSnow, gSnowWind].forEach(gx => gx.gain.setTargetAtTime(0, now, .08));
+          return;
+        }
+        const t = tsec(), w = Math.min(1.4, windAt(t));
+        const isRain = TH_ID === 'rain', isSnow = TH_ID === 'snow', heavy = isRain && rainLevel === 'heavy';
+
+        const brookMul = isSnow ? .22 : isRain ? .65 : 1;
+        g1.gain.setTargetAtTime((.045 + .02 * Math.sin(t * 3.1) + .02 * Math.sin(t * 7.3)) * brookMul, now, .18);
+        bp1.frequency.setTargetAtTime(1250 + 350 * Math.sin(t * 1.7) + 200 * Math.sin(t * 4.1), now, .2);
+        g2.gain.setTargetAtTime((.025 + .012 * Math.sin(t * 5.3)) * brookMul, now, .18);
+        g3.gain.setTargetAtTime((.05 + .18 * w * w) * (isSnow ? .25 : heavy ? 1.25 : 1), now, .35);
+        bp3.frequency.setTargetAtTime(320 + 420 * w, now, .35);
+
+        if (isRain) {
+          const rLvl = heavy ? .26 : .11;
+          gRain.gain.setTargetAtTime(rLvl * (.88 + .22 * Math.sin(t * .9 + 1)), now, .25);
+          rainBP.frequency.setTargetAtTime(heavy ? (1600 + 450 * w) : (2100 + 300 * w), now, .25);
+          gRainLow.gain.setTargetAtTime(heavy ? (.16 + .06 * w) : .045, now, .25);
+        } else {
+          gRain.gain.setTargetAtTime(0, now, .2);
+          gRainLow.gain.setTargetAtTime(0, now, .2);
+        }
+
+        if (isSnow) {
+          gSnow.gain.setTargetAtTime(.026 + .012 * Math.sin(t * .7), now, .3);
+          gSnowWind.gain.setTargetAtTime(.085 + .07 * w, now, .35);
+          snowBP.frequency.setTargetAtTime(240 + 140 * Math.sin(t * .35) + 90 * w, now, .35);
+          if (Math.random() < .025) snowSparkle();
+        } else {
+          gSnow.gain.setTargetAtTime(0, now, .2);
+          gSnowWind.gain.setTargetAtTime(0, now, .2);
+        }
+
+        const synced = hilltopSocket && hilltopSocket.connected;
+        if (!synced) {
+          if (!isRain && !isSnow && TH_ID !== 'night') {
+            if (birdsOn) {
+              if (Math.random() < (TH_ID === 'morning' ? .062 : .045)) chirp();
+              if (Math.random() < (TH_ID === 'morning' ? .011 : .006)) rooster();
+            }
+          } else if (birdsOn && !heavy) {
+            if (Math.random() < .014) chirp();
+            if (TH_ID === 'night' && Math.random() < .0035) rooster();
+          }
+        }
+        if (!isRain && !isSnow && TH_ID !== 'night' && Math.random() < .005) cowbell();
+      }, 130);
+
+      dTimer = setInterval(() => {
+        if (!natOn || nvol <= 0.001) return;
+        if (TH_ID === 'rain') {
+          const heavy = rainLevel === 'heavy';
+          if (Math.random() < (heavy ? .85 : .42)) rainDrop();
+          if (heavy && Math.random() < .55) rainDrop();
+          if (Math.random() < .08) plink();
+        } else if (TH_ID === 'snow') {
+          if (Math.random() < .03) plink();
+        } else {
+          if (Math.random() < .12) plink();
+          if (Math.random() < .04) plink();
+        }
+      }, 95);
+    }
+
+    function applyNatGain() {
+      if (ctx && natBus) natBus.gain.setTargetAtTime(natOn ? nvol : 0, ctx.currentTime, .05);
+    }
+
+    return {
+      TRACKS,
+      isNatOn: () => natOn,
+      isBirdsOn: () => birdsOn,
+      setBirdsEnabled(on) { birdsOn = !!on; },
+      chirp,
+      rooster,
+      init() {
+        if (ctx) {
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          return true;
+        }
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+        ctx = new AC();
+        master = ctx.createGain(); master.gain.value = 1;
+        const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+        musicBus = ctx.createGain(); musicBus.gain.value = vol; musicBus.connect(master);
+        natBus = ctx.createGain(); natBus.gain.value = natOn ? nvol : 0; natBus.connect(master);
+        const conv = ctx.createConvolver(); conv.buffer = impulse(3, 2.2);
+        revIn = ctx.createGain(); revIn.connect(conv); conv.connect(master);
+        fxTr = mkTrack(master, 1, .5);
+        startNature(); ctx.resume();
+        document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend() : ctx.resume(); });
+        return true;
+      },
+      play(id) {
+        if (!ctx) return;
+        stopSynth(); if (el) el.pause();
+        if (id === 'none') return;
+        const T = TRACKS[id]; if (!T) return;
+        const tr = mkTrack(musicBus, 0, .6);
+        tr.out.gain.setValueAtTime(0, ctx.currentTime); tr.out.gain.linearRampToValueAtTime(1, ctx.currentTime + 2.5);
+        cur = tr; let i = 0, nextT = ctx.currentTime + .1;
+        const pump = () => { while (nextT < ctx.currentTime + 2.5) { T.step(tr, nextT, i++); nextT += T.beat; } };
+        pump(); timer = setInterval(pump, 400);
+      },
+      playFile(file) {
+        if (!ctx) return;
+        stopSynth();
+        if (!el) { el = new window.Audio(); el.loop = true; }
+        if (objUrl) URL.revokeObjectURL(objUrl);
+        objUrl = URL.createObjectURL(file); el.src = objUrl; el.volume = vol; el.play().catch(() => {});
+      },
+      setVol(v) { vol = v; if (ctx) musicBus.gain.setTargetAtTime(v, ctx.currentTime, .05); if (el) el.volume = v; },
+      setNatVol(v) { nvol = v; applyNatGain(); },
+      setNatEnabled(on) { natOn = !!on; applyNatGain(); },
+      ting() { if (ctx) { const t = ctx.currentTime + .02; bell(fxTr, 88, t, 2.6, .06, 0); bell(fxTr, 95, t + .12, 2.2, .045, .3); } },
+      whoosh() {
+        if (!ctx || !NB || !natOn || nvol <= 0.001) return;
+        const t = ctx.currentTime + .01, s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner();
+        s.buffer = NB; s.loop = true; bp.type = 'bandpass'; bp.Q.value = 1.6;
+        bp.frequency.setValueAtTime(500, t); bp.frequency.exponentialRampToValueAtTime(2600, t + .35); bp.frequency.exponentialRampToValueAtTime(900, t + 1.1);
+        g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.09, t + .3); g.gain.exponentialRampToValueAtTime(.0001, t + 1.2);
+        p.pan.value = rand(-.5, .5); s.connect(bp); bp.connect(g); g.connect(p); p.connect(natBus); s.start(t, rand(0, 1)); s.stop(t + 1.3);
+      },
+      thunder(power = 1, immediate = false) {
+        if (!ctx) return;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        if (!NB) noiseBuf();
+        if (!immediate && (!natOn || nvol <= 0.001)) return;
+        if (!this._tb) {
+          const len = ctx.sampleRate * 6, b = ctx.createBuffer(2, len, ctx.sampleRate);
+          for (let c = 0; c < 2; c++) {
+            const d = b.getChannelData(c); let last = 0, pk = 0;
+            for (let i = 0; i < len; i++) {
+              const w = Math.random() * 2 - 1;
+              last = (last + 0.032 * w) / 1.032;
+              d[i] = last;
+              if (Math.abs(last) > pk) pk = Math.abs(last);
+            }
+            const inv = pk > 0 ? 1 / pk : 1;
+            for (let i = 0; i < len; i++) d[i] *= inv;
+          }
+          this._tb = b;
+          const curve = new Float32Array(256);
+          for (let i = 0; i < 256; i++) {
+            const x = (i * 2) / 255 - 1;
+            curve[i] = Math.tanh(x * 2.6);
+          }
+          this._tc = curve;
+        }
+
+        const now = ctx.currentTime + (immediate ? .04 : rand(.14, .48));
+        const close = immediate || power > .85;
+        const basePan = rand(-.55, .55);
+
+        const shaper = ctx.createWaveShaper(); shaper.curve = this._tc; shaper.oversample = '2x';
+        const outG = ctx.createGain(); outG.gain.value = .95 * power;
+        const revS = ctx.createGain(); revS.gain.value = .88;
+        const dest = (immediate && (!natOn || nvol <= 0.001)) ? master : natBus;
+        shaper.connect(outG); outG.connect(dest); outG.connect(revS); revS.connect(revIn);
+
+        if (close) {
+          const sC = ctx.createBufferSource(); sC.buffer = NB; sC.loop = true;
+          const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 650;
+          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(5200, now);
+          lp.frequency.exponentialRampToValueAtTime(550, now + .24);
+          const gC = ctx.createGain();
+          gC.gain.setValueAtTime(.0001, now);
+          gC.gain.linearRampToValueAtTime(.82 * power, now + .006);
+          gC.gain.exponentialRampToValueAtTime(.18 * power, now + .045);
+          gC.gain.exponentialRampToValueAtTime(.0001, now + .26);
+          const pC = ctx.createStereoPanner(); pC.pan.value = basePan;
+          sC.connect(hp); hp.connect(lp); lp.connect(gC); gC.connect(pC); pC.connect(shaper);
+          sC.start(now, rand(0, 3)); sC.stop(now + .3);
+        }
+
+        const claps = close ? 6 : 4;
+        let tOff = 0.015;
+        for (let i = 0; i < claps; i++) {
+          const t0 = now + tOff;
+          const dur = rand(.45, 1.35) * (1 + i * .22);
+          const amp = (i === 0 ? 1.35 : rand(.42, 1.05) * Math.pow(.84, i)) * power;
+          const s = ctx.createBufferSource(); s.buffer = this._tb; s.loop = true;
+          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+          const fStart = clamp((close ? 1400 : 650) * Math.pow(.72, i) * rand(.8, 1.25), 140, 1800);
+          lp.frequency.setValueAtTime(fStart, t0);
+          lp.frequency.exponentialRampToValueAtTime(clamp(fStart * .24, 55, 220), t0 + dur);
+          lp.Q.value = rand(.6, 1.4);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(.0001, t0);
+          g.gain.linearRampToValueAtTime(amp, t0 + rand(.012, .055));
+          g.gain.exponentialRampToValueAtTime(amp * .28, t0 + dur * .35);
+          g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+          const p = ctx.createStereoPanner(); p.pan.value = clamp(basePan + rand(-.45, .45), -.9, .9);
+          s.connect(lp); lp.connect(g); g.connect(p); p.connect(shaper);
+          s.start(t0, rand(0, 3.5)); s.stop(t0 + dur + .08);
+          tOff += i === 0 ? rand(.09, .22) : rand(.18, .52);
+        }
+
+        const rDur = rand(3.8, 5.8);
+        const sR = ctx.createBufferSource(); sR.buffer = this._tb; sR.loop = true;
+        const lpR = ctx.createBiquadFilter(); lpR.type = 'lowpass';
+        lpR.frequency.setValueAtTime(280, now + .05);
+        lpR.frequency.exponentialRampToValueAtTime(62, now + rDur);
+        const gR = ctx.createGain();
+        gR.gain.setValueAtTime(.0001, now);
+        gR.gain.linearRampToValueAtTime(1.15 * power, now + .14);
+        gR.gain.linearRampToValueAtTime(.62 * power, now + rDur * .28);
+        gR.gain.linearRampToValueAtTime(.92 * power, now + rDur * .44);
+        gR.gain.linearRampToValueAtTime(.42 * power, now + rDur * .68);
+        gR.gain.exponentialRampToValueAtTime(.0001, now + rDur);
+        const pR = ctx.createStereoPanner(); pR.pan.value = basePan * .4;
+        sR.connect(lpR); lpR.connect(gR); gR.connect(pR); pR.connect(shaper);
+        sR.start(now, rand(0, 2)); sR.stop(now + rDur + .15);
+      }
+    };
+  })();
+
+  /* =====================================================
+     CHỦ ĐỀ THỜI GIAN + BẦU TRỜI, MẶT TRỜI/TRĂNG, MÂY
+  ===================================================== */
+  const cv = $('scene'), g = cv.getContext('2d');
+  const fxc = $('fx'), fx = fxc.getContext('2d');
+  let W = 0, H = 0, DPR = 1, hy = 0, U = 1, sunX = 0, sunY = 0, sunR = 0, lookX = 0, lookT = 0;
+  let skyImg = null, clouds = [], flocks = [], pollen = [], stars = [];
+
+  const THEMES = {
+    morning: { name: '🌤️ Sáng', sx: .3, sy: .048, sr: 1, rays: .75, haze: [244, 198, 162], far: [164, 152, 196], mist: [252, 224, 200],
+      sky: [[0, '#3a78c9'], [.3, '#79aee6'], [.58, '#f2cfb4'], [.8, '#ffc08e'], [.93, '#ffd3a2'], [1, 'rgb(244,198,162)']], glow: [255, 214, 150],
+      L: [-.5, .8, .32], A: [.48, .54, .70], S: [1.38, 1.14, .82], cloud: { hi: [255, 250, 244], mid: [244, 240, 250], low: [255, 170, 140], la: .3 },
+      water: { deep: [54, 88, 124], sky: [255, 214, 176], sp: [115, 100, 74] }, tint: [255, 246, 238], grade: [255, 244, 236], pol: '255,236,180', stars: 0, moon: false, win: 0, shadow: .26, fgTip: '255,226,160' },
+    noon: { name: '☀️ Trưa', sx: .6, sy: .29, sr: .85, rays: .18, haze: [176, 210, 242], far: [134, 168, 214], mist: [212, 232, 250],
+      sky: [[0, '#1f66c8'], [.35, '#4a8fe0'], [.7, '#8dbdf0'], [.92, '#c6dcf5'], [1, 'rgb(176,210,242)']], glow: [255, 244, 214],
+      L: [.18, .32, .93], A: [.54, .62, .80], S: [1.26, 1.18, 1.04], cloud: { hi: [255, 255, 255], mid: [236, 243, 253], low: [186, 204, 230], la: .55 },
+      water: { deep: [28, 76, 118], sky: [170, 210, 242], sp: [125, 125, 115] }, tint: [255, 255, 250], grade: [255, 255, 250], pol: '255,250,214', stars: 0, moon: false, win: 0, shadow: .42, fgTip: '255,250,190' },
+    evening: { name: '🌇 Chiều tà', sx: .66, sy: .06, sr: 1, rays: 1, haze: [238, 124, 76], far: [146, 96, 134], mist: [250, 164, 116],
+      sky: [[0, '#17509f'], [.26, '#3680d4'], [.5, '#7ea8e3'], [.68, '#e6b48f'], [.82, '#ff9757'], [.93, '#fb8648'], [1, 'rgb(238,124,76)']], glow: [255, 205, 115],
+      L: [.32, .86, .39], A: [.38, .42, .58], S: [1.52, 1.10, .60], cloud: { hi: [255, 250, 242], mid: [238, 238, 250], low: [255, 100, 55], la: .5 },
+      water: { deep: [50, 74, 114], sky: [248, 150, 96], sp: [125, 98, 58] }, tint: [255, 236, 218], grade: [255, 226, 204], pol: '255,225,150', stars: 0, moon: false, win: .6, shadow: .92, fgTip: '255,205,115' },
+    night: { name: '🌙 Đêm', sx: .7, sy: .2, sr: .95, rays: 0, haze: [38, 50, 102], far: [24, 32, 74], mist: [66, 84, 146],
+      sky: [[0, '#040922'], [.4, '#0a1a46'], [.72, '#1b2e6b'], [.92, '#34478a'], [1, 'rgb(38,50,102)']], glow: [150, 180, 255],
+      L: [.25, .6, .55], A: [.28, .35, .62], S: [.62, .78, 1.2], cloud: { hi: [112, 128, 190], mid: [62, 76, 134], low: [24, 32, 74], la: .6 },
+      water: { deep: [12, 22, 52], sky: [120, 150, 220], sp: [70, 90, 150] }, tint: [118, 138, 205], grade: [150, 168, 225], pol: '190,255,120', stars: 1, moon: true, win: 1, shadow: .68, fgTip: '160,190,255' },
+    rain: { name: '🌧️ Trời mưa', sx: .55, sy: .22, sr: .7, rays: 0, noSun: true, haze: [110, 126, 142], far: [78, 92, 110], mist: [148, 164, 178],
+      sky: [[0, '#222f3f'], [.32, '#364658'], [.65, '#54667a'], [.9, '#6f8295'], [1, 'rgb(110,126,142)']], glow: [176, 198, 220],
+      L: [.15, .45, .88], A: [.44, .50, .58], S: [.52, .58, .66], cloud: { hi: [148, 160, 176], mid: [96, 108, 124], low: [48, 56, 70], la: .82 },
+      water: { deep: [28, 46, 62], sky: [116, 134, 150], sp: [72, 84, 96] }, tint: [186, 208, 214], grade: [195, 212, 224], pol: '190,220,240', stars: 0, moon: false, win: .8, shadow: .28, fgTip: '175,212,226' },
+    snow: { name: '❄️ Tuyết rơi', sx: .58, sy: .2, sr: .88, rays: .24, snowy: true, haze: [204, 220, 238], far: [170, 192, 222], mist: [232, 240, 250],
+      sky: [[0, '#4f74a6'], [.35, '#7fa2cc'], [.68, '#b5cce6'], [.92, '#d6e4f4'], [1, 'rgb(204,220,238)']], glow: [242, 248, 255],
+      L: [.22, .45, .86], A: [.58, .66, .80], S: [.98, 1.02, 1.12], cloud: { hi: [255, 255, 255], mid: [234, 242, 252], low: [192, 208, 228], la: .58 },
+      water: { deep: [36, 66, 98], sky: [196, 216, 238], sp: [110, 122, 136] }, tint: [220, 236, 255], grade: [228, 238, 252], pol: '245,250,255', stars: 0, moon: false, win: .92, shadow: .38, fgTip: '236,246,255' }
+  };
+  let TH_ID = 'evening', TM = THEMES.evening, HAZE = TM.haze;
+  function applyTheme(id) { TH_ID = id; TM = THEMES[id]; HAZE = TM.haze; }
+  const rgb = a => `rgb(${a[0]},${a[1]},${a[2]})`;
+  const rgba = (a, al) => `rgba(${a[0]},${a[1]},${a[2]},${al})`;
+
+  const fogFactor = z => fogOn
+    ? clamp(1 - Math.exp(-Math.max(0, z - 85) / 3100), 0, .92)
+    : clamp((z - 2200) / 1550, 0, 1) * .12;
+
+  function fogColorAt(z) {
+    const zt = clamp((z - 1100) / 2400, 0, 1);
+    return [lerp(HAZE[0], TM.far[0], zt * .55), lerp(HAZE[1], TM.far[1], zt * .55), lerp(HAZE[2], TM.far[2], zt * .55)];
+  }
+  function tintC(r, gg, b, z = 0) {
+    let rr = r * TM.tint[0] / 255, g2 = gg * TM.tint[1] / 255, bb = b * TM.tint[2] / 255;
+    if (z > 85) {
+      const f = fogFactor(z);
+      if (f > .002) {
+        const fc = fogColorAt(z);
+        rr = lerp(rr, fc[0], f); g2 = lerp(g2, fc[1], f); bb = lerp(bb, fc[2], f);
+      }
+    }
+    return `rgb(${clamp(rr, 0, 255) | 0},${clamp(g2, 0, 255) | 0},${clamp(bb, 0, 255) | 0})`;
+  }
+
+  function buildSky() {
+    skyImg = document.createElement('canvas');
+    skyImg.width = Math.ceil(W * 1.2 * DPR); skyImg.height = Math.ceil(H * DPR);
+    const c = skyImg.getContext('2d'); c.scale(DPR, DPR);
+    const w = W * 1.2, sx = sunX + W * .1;
+    const gr = c.createLinearGradient(0, 0, 0, hy);
+    TM.sky.forEach(([o, col]) => gr.addColorStop(o, col));
+    c.fillStyle = gr; c.fillRect(0, 0, w, hy + 1);
+    c.fillStyle = rgb(HAZE); c.fillRect(0, hy, w, H - hy);
+    const rg = c.createRadialGradient(sx, sunY, 0, sx, sunY, W * .85);
+    const gl = TM.glow, k = TH_ID === 'noon' ? .35 : TH_ID === 'night' ? .3 : 1;
+    rg.addColorStop(0, rgba(gl, .8 * k)); rg.addColorStop(.22, rgba(gl, .4 * k)); rg.addColorStop(1, rgba(gl, 0));
+    c.fillStyle = rg; c.fillRect(0, 0, w, hy + 1);
+    stars = [];
+    if (TM.stars) for (let i = 0; i < 180; i++) stars.push({ x: rand(0, w), y: rand(0, hy * .93), r: rand(.4, 1.4), ph: rand(0, TAU) });
+  }
+
+  /* ---------- mây ---------- */
+  function makeCloud(w, warm) {
+    const h = w * .54, c0 = document.createElement('canvas'); c0.width = Math.ceil(w); c0.height = Math.ceil(h);
+    const x = c0.getContext('2d'), n = Math.floor(rand(12, 18)), C = TM.cloud;
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1), cx = w * (.14 + .72 * u) + rand(-.04, .04) * w;
+      const rr = h * rand(.15, .29) * (1 - Math.abs(u - .5) * .88) + h * .08, cy = Math.max(rr + 3, h * .73 - rr * rand(.15, .92));
+      const gr = x.createRadialGradient(cx - rr * .22, cy - rr * .32, rr * .08, cx, cy, rr);
+      gr.addColorStop(0, rgba(C.hi, .96)); gr.addColorStop(.68, rgba(C.mid, .84)); gr.addColorStop(1, rgba(C.mid, 0));
+      x.fillStyle = gr; x.beginPath(); x.arc(cx, cy, rr, 0, TAU); x.fill();
+    }
+    x.globalCompositeOperation = 'source-atop';
+    const gt = x.createLinearGradient(0, 0, 0, h), la = C.la * (TH_ID === 'evening' ? (.3 + .7 * warm) : 1);
+    gt.addColorStop(0, rgba(C.low, 0)); gt.addColorStop(.52, rgba(C.low, la * .35)); gt.addColorStop(1, rgba(C.low, la));
+    x.fillStyle = gt; x.fillRect(0, 0, w, h);
+    return c0;
+  }
+  function buildClouds() {
+    const cnt = TH_ID === 'rain' ? 12 : TH_ID === 'night' ? 5 : 8;
+    clouds = Array.from({ length: cnt }, () => {
+      const y = rand(H * .01, hy * .8), warm = clamp(y / (hy * .85), 0, 1), w = rand(W * .32, W * .74) * (1 - warm * .2);
+      return {
+        img: makeCloud(w, warm), w, h: w * .54, x: rand(-w, W), y,
+        v: rand(2.5, 8.5) * (1.2 - warm * .45) * (TH_ID === 'rain' ? 1.8 : TH_ID === 'snow' ? .85 : 1),
+        a: TH_ID === 'night' ? rand(.48, .68) : TH_ID === 'rain' ? rand(.84, .98) : rand(.78, .96)
+      };
+    });
+  }
+
+  /* ---------- mặt trời / trăng, tia nắng, sao, mây ---------- */
+  function drawSky(t, dt) {
+    g.drawImage(skyImg, -W * .1 - lookX * .12, 0, W * 1.2, H);
+    const sx = sunX - lookX * .14;
+    if (TM.stars) {
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (const s of stars) {
+        const a = (.45 + .55 * Math.sin(t * 1.6 + s.ph)) * (1 - s.y / hy * .55);
+        g.fillStyle = `rgba(220,232,255,${a})`; g.beginPath(); g.arc(s.x - W * .1 - lookX * .1, s.y, s.r, 0, TAU); g.fill();
+      }
+      g.restore();
+    }
+    g.save(); g.globalCompositeOperation = 'lighter';
+    if (TM.rays > 0) for (let k = 0; k < 13; k++) {
+      const a = -Math.PI * .98 + k / 12 * Math.PI * .96 + Math.sin(t * .12 + k) * .015, len = W * 1.2, w = .032 + .028 * hash(k + 3);
+      const al = (.045 + .045 * Math.sin(t * .35 + k * 1.7)) * (.5 + .5 * hash(k)) * TM.rays * (fogOn ? 1 : .65);
+      const gr = g.createLinearGradient(sx, sunY, sx + Math.cos(a) * len, sunY + Math.sin(a) * len);
+      gr.addColorStop(0, rgba(TM.glow, al * 1.6)); gr.addColorStop(1, rgba(TM.glow, 0));
+      g.fillStyle = gr; g.beginPath(); g.moveTo(sx, sunY); g.lineTo(sx + Math.cos(a - w) * len, sunY + Math.sin(a - w) * len); g.lineTo(sx + Math.cos(a + w) * len, sunY + Math.sin(a + w) * len); g.closePath(); g.fill();
+    }
+    if (!TM.noSun) {
+      const R = TM.moon ? 5 : 4.5, sg = g.createRadialGradient(sx, sunY, sunR * .3, sx, sunY, sunR * R);
+      sg.addColorStop(0, rgba(TM.moon ? [200, 220, 255] : [255, 240, 205], TM.moon ? .5 : TH_ID === 'snow' ? .62 : .95));
+      sg.addColorStop(.25, rgba(TM.glow, TM.moon ? .2 : .42)); sg.addColorStop(1, rgba(TM.glow, 0));
+      g.fillStyle = sg; g.beginPath(); g.arc(sx, sunY, sunR * R, 0, TAU); g.fill();
+    }
+    g.restore();
+    if (TM.moon) {
+      g.save(); g.beginPath(); g.arc(sx, sunY, sunR, 0, TAU); g.clip();
+      const dg = g.createRadialGradient(sx - sunR * .3, sunY - sunR * .3, sunR * .1, sx, sunY, sunR);
+      dg.addColorStop(0, '#fbfdff'); dg.addColorStop(1, '#c9d4ee'); g.fillStyle = dg; g.fillRect(sx - sunR, sunY - sunR, sunR * 2, sunR * 2);
+      [[.3, -.2, .3], [-.35, .15, .4], [.1, .4, .22], [-.1, -.45, .2], [.5, .25, .15]].forEach(([a, b, c]) => { g.fillStyle = 'rgba(120,135,175,.28)'; g.beginPath(); g.arc(sx + a * sunR, sunY + b * sunR, c * sunR, 0, TAU); g.fill(); });
+      g.restore();
+    } else if (!TM.noSun) {
+      const dg = g.createRadialGradient(sx, sunY, 0, sx, sunY, sunR);
+      dg.addColorStop(0, '#fffdf0'); dg.addColorStop(.7, TH_ID === 'snow' ? '#f4f8ff' : '#fff0b8'); dg.addColorStop(1, TH_ID === 'snow' ? '#dceaff' : TH_ID === 'noon' ? '#ffeaa0' : '#ffc866');
+      g.fillStyle = dg; g.beginPath(); g.arc(sx, sunY, sunR, 0, TAU); g.fill();
+    }
+    for (const c of clouds) {
+      c.x += c.v * dt; if (c.x > W + 20) c.x = -c.w - 20;
+      g.globalAlpha = c.a; g.drawImage(c.img, c.x - lookX * .2, c.y, c.w, c.h);
+    }
+    g.globalAlpha = 1;
+  }
+  /* =====================================================
+     ĐỊA HÌNH 3D VOXEL SẮC NÉT: ridged mountain + vân đá + tùy chọn sương
+  ===================================================== */
+  const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const PT = new Float32Array(65536); for (let i = 0; i < 65536; i++) PT[i] = Math.random();
+  function vn(x, y) {
+    const xi = Math.floor(x), yi = Math.floor(y), fx0 = x - xi, fy0 = y - yi, u = fx0 * fx0 * (3 - 2 * fx0), v = fy0 * fy0 * (3 - 2 * fy0);
+    const x0 = xi & 255, x1 = (xi + 1) & 255, y0 = (yi & 255) << 8, y1 = ((yi + 1) & 255) << 8;
+    const a = PT[x0 | y0], b = PT[x1 | y0], c = PT[x0 | y1], d = PT[x1 | y1];
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function fbm(x, y, o) { let s = 0, a = .5, f = 1, n = 0; for (let i = 0; i < o; i++) { s += a * vn(x * f, y * f); n += a; f *= 2.03; a *= .5; } return s / n; }
+  function rfbm(x, y, o) {
+    let s = 0, a = .5, f = 1, n = 0;
+    for (let i = 0; i < o; i++) {
+      const r = 1 - Math.abs(vn(x * f, y * f) * 2 - 1);
+      s += a * r * r; n += a; f *= 2.05; a *= .5;
+    }
+    return s / n;
+  }
+  const h2 = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+  const GX0 = -2800, GX1 = 2800, GY0 = -40, GY1 = 3960, CELL = 5;
+  const NX = Math.floor((GX1 - GX0) / CELL) + 1, NY = Math.floor((GY1 - GY0) / CELL) + 1;
+  let HG = null, AR = null, AG = null, AB = null, CA = null, CR = null, CGc = null, CB = null, litFor = '';
+  const CAMH = 62;
+  const riverX = y => 150 * Math.sin(y * .0034 + 1) + 95 * Math.sin(y * .0089) + 40;
+  const pathX = y => -70 + 120 * Math.sin(y * .0042 + .4) + 40 * Math.sin(y * .011);
+  const floorH = y => -232 * sstep(60, 840, y);
+  const waterL = y => floorH(y) - 3;
+  const brookX = y => lerp(26 * Math.sin(y * .011 + .8) - 8 + 14 * Math.sin(y * .031), riverX(y), sstep(560, 960, y));
+  const brookW = y => 6.5 + y * .011;
+  const brookM = y => sstep(380, 470, y) * (1 - sstep(900, 1100, y));
+  const brookCarve = (x, y) => { const bm = brookM(y); if (bm <= 0) return 0; const w = brookW(y); return 3.4 * (1 - sstep(w * .5, w * 2.6, Math.abs(x - brookX(y)))) * bm; };
+
+  function heightF(x, y) {
+    const ay = Math.abs(x);
+    let h = floorH(y);
+    const farM = sstep(1800, 3650, y);
+    if (farM > 0) {
+      const ridge = rfbm(x * .0013 + 7, y * .0014 + 11, 4);
+      const baseM = fbm(x * .0016 + 5, y * .0016 + 9, 3);
+      h += 690 * farM * (.35 + .55 * baseM + .55 * ridge);
+    }
+    const sideM = sstep(660, 2300, ay) * sstep(150, 1300, y);
+    if (sideM > 0) {
+      h += 350 * sideM * (.48 + .55 * fbm(x * .002, y * .002 + 4, 3) + .32 * rfbm(x * .0024 + 2, y * .0022 + 8, 3));
+    }
+    h += (fbm(x * .0042, y * .0042, 4) - .5) * (72 + 95 * sstep(1200, 3000, y)) * sstep(-40, 360, y);
+    h += (fbm(x * .02 + 9, y * .02, 3) - .5) * 9.5;
+    h += 26 * Math.exp(-Math.pow((y - 30) / 150, 2));
+    const m = sstep(650, 950, y) * (1 - sstep(2000, 2700, y));
+    if (m > 0) {
+      const d = Math.abs(x - riverX(y)), w = 24 + y * .022, t = sstep(w * .85, w * 3.2, d);
+      const chan = waterL(y) - 5 + 9 * sstep(0, w * 1.5, d), hr = chan + (h - chan) * t;
+      h = h + (hr - h) * m;
+    }
+    return h - brookCarve(x, y);
+  }
+
+  function buildTerrain() {
+    if (HG) return;
+    HG = new Float32Array(NX * NY); AR = new Uint8Array(NX * NY); AG = new Uint8Array(NX * NY); AB = new Uint8Array(NX * NY); CA = new Uint8Array(NX * NY);
+    CR = new Uint8Array(NX * NY); CGc = new Uint8Array(NX * NY); CB = new Uint8Array(NX * NY);
+    for (let j = 0; j < NY; j++) { const y = GY0 + j * CELL; for (let i = 0; i < NX; i++) HG[j * NX + i] = heightF(GX0 + i * CELL, y); }
+    const cGrass = [62, 134, 44], cSunGrass = [142, 166, 56], cLush = [38, 108, 42];
+    const cMtnForest = [34, 96, 46], cMtnMeadow = [74, 142, 52], cRockMoss = [96, 114, 86];
+    const cPath = [152, 124, 86], cWet = [44, 98, 44];
+    for (let j = 1; j < NY - 1; j++) {
+      const y = GY0 + j * CELL;
+      for (let i = 1; i < NX - 1; i++) {
+        const k = j * NX + i, x = GX0 + i * CELL, hh = HG[k];
+        const hx = (HG[k + 1] - HG[k - 1]) / (2 * CELL), hy_ = (HG[k + NX] - HG[k - NX]) / (2 * CELL), nz = 1 / Math.sqrt(hx * hx + hy_ * hy_ + 1);
+        const patch = fbm(x * .0055 + 3, y * .0055, 3);
+        const gold = clamp((patch - .48) * 1.9, 0, 1) * (1 - sstep(100, 320, hh) * .65);
+        const lush = clamp((fbm(x * .011 + 40, y * .011, 3) - .46) * 2.5, 0, 1);
+
+        let r = lerp(cGrass[0], cSunGrass[0], gold);
+        let gg = lerp(cGrass[1], cSunGrass[1], gold);
+        let b = lerp(cGrass[2], cSunGrass[2], gold);
+        r = lerp(r, cLush[0], lush * .58);
+        gg = lerp(gg, cLush[1], lush * .58);
+        b = lerp(b, cLush[2], lush * .58);
+
+        const altMtn = sstep(40, 340, hh);
+        if (altMtn > 0) {
+          const canopy = fbm(x * .018 + 15, y * .018 + 7, 3);
+          const mCol = canopy > .52 ? cMtnMeadow : cMtnForest;
+          const mixM = altMtn * (.45 + .4 * Math.abs(canopy - .5));
+          r = lerp(r, mCol[0], mixM);
+          gg = lerp(gg, mCol[1], mixM);
+          b = lerp(b, mCol[2], mixM);
+        }
+
+        const dr = Math.abs(x - riverX(y)), rw = 24 + y * .022;
+        const wet = (y > 700 && y < 2700) ? (1 - sstep(rw * 1.1, rw * 2.4, dr)) : 0;
+        r = lerp(r, cWet[0], wet * .48); gg = lerp(gg, cWet[1], wet * .48); b = lerp(b, cWet[2], wet * .48);
+        const bm = brookM(y), bd = Math.abs(x - brookX(y)), bw = brookW(y), bwet = bm * (1 - sstep(bw * 1.2, bw * 3.4, bd));
+        r = lerp(r, 38, bwet * .5); gg = lerp(gg, 88, bwet * .5); b = lerp(b, 38, bwet * .5);
+
+        const rock = sstep(.44, .74, 1 - nz) * .52;
+        if (rock > .01) {
+          const rTex = .88 + .24 * fbm(x * .035, y * .035, 2);
+          r = lerp(r, cRockMoss[0] * rTex, rock);
+          gg = lerp(gg, cRockMoss[1] * rTex, rock);
+          b = lerp(b, cRockMoss[2] * rTex, rock);
+        }
+
+        let ga = 255 * (1 - clamp(rock * 1.2, 0, 1));
+        if (y > 15 && y < 2300) {
+          const pd = Math.abs(x - pathX(y)), pw = 3.2 + y * .0018, pt = 1 - sstep(pw * .6, pw * 1.5, pd);
+          r = lerp(r, cPath[0], pt * .82); gg = lerp(gg, cPath[1], pt * .82); b = lerp(b, cPath[2], pt * .82); ga *= (1 - pt);
+        }
+        ga *= (1 - bwet * .7);
+        const tn = .92 + .16 * h2(i, j);
+        AR[k] = clamp(r * tn, 0, 255); AG[k] = clamp(gg * tn, 0, 255); AB[k] = clamp(b * tn, 0, 255); CA[k] = ga;
+      }
+    }
+  }
+
+  function lightTerrain() {
+    if (litFor === TH_ID) return; litFor = TH_ID;
+    const Lr = TM.L, il0 = 1 / Math.hypot(Lr[0], Lr[1], Lr[2]), L = [Lr[0] * il0, Lr[1] * il0, Lr[2] * il0], A = TM.A, S = TM.S;
+    const hLen = Math.max(.08, Math.hypot(L[0], L[1]));
+    const stepX = L[0] / hLen, stepY = L[1] / hLen, tanE = L[2] / hLen;
+    for (let j = 1; j < NY - 1; j++) {
+      for (let i = 1; i < NX - 1; i++) {
+        const k = j * NX + i, hh = HG[k];
+        const hx = (HG[k + 1] - HG[k - 1]) / (2 * CELL), hy_ = (HG[k + NX] - HG[k - NX]) / (2 * CELL), il = 1 / Math.sqrt(hx * hx + hy_ * hy_ + 1);
+        const ndl = -hx * il * L[0] - hy_ * il * L[1] + il * L[2];
+        const d = Math.max(0, (ndl + .22) / 1.22);
+        let shadow = 0, dist = 1.8;
+        for (let s = 0; s < 12; s++) {
+          const sx = i + stepX * dist, sy = j + stepY * dist;
+          if (sx < 1 || sx >= NX - 2 || sy < 1 || sy >= NY - 2) break;
+          const ix = sx | 0, iy = sy | 0, fx = sx - ix, fy = sy - iy, idx = iy * NX + ix;
+          const hSamp = (HG[idx] * (1 - fx) + HG[idx + 1] * fx) * (1 - fy) + (HG[idx + NX] * (1 - fx) + HG[idx + NX + 1] * fx) * fy;
+          const sh = hSamp - dist * CELL * tanE;
+          if (sh > hh) { shadow = Math.max(shadow, clamp((sh - hh) / 28, 0, 1)); if (shadow >= .95) break; }
+          dist *= 1.36;
+        }
+        const ao = .80 + .20 * clamp(il * 1.25 - .15, 0, 1);
+        const sf = 1 - shadow * .48;
+        CR[k] = clamp(AR[k] * (A[0] * ao * 1.08 + S[0] * d * sf * .92), 0, 255);
+        CGc[k] = clamp(AG[k] * (A[1] * ao * 1.12 + S[1] * d * sf * .92), 0, 255);
+        CB[k] = clamp(AB[k] * (A[2] * ao * 1.10 + S[2] * d * sf * .90), 0, 255);
+      }
+    }
+  }
+
+  let tCan = null, zbuf = null, TW = 0, TH = 0, SC = 1, FOCs = 1, hyS = 0, glints = [], brook = [], FOC = 1, terrCache = {}, geoKey = '';
+  let sx_ = 0, sy_ = 0;
+  function samp(wx, wy) {
+    let fi = (wx - GX0) / CELL, fj = (wy - GY0) / CELL;
+    fi = clamp(fi, 0, NX - 1.001); fj = clamp(fj, 0, NY - 1.001);
+    const i = fi | 0, j = fj | 0; sx_ = fi - i; sy_ = fj - j; return j * NX + i;
+  }
+  function bil(A, k) { const a = A[k], b = A[k + 1], c = A[k + NX], d = A[k + NX + 1]; return (a + (b - a) * sx_) * (1 - sy_) + (c + (d - c) * sx_) * sy_; }
+
+  function renderTerrain() {
+    buildTerrain(); lightTerrain();
+    SC = Math.min(DPR, 1.85); TW = Math.ceil(W * 1.2 * SC); TH = Math.ceil(H * SC);
+    FOC = Math.max(H * 1.05, W * .85); FOCs = FOC * SC; hyS = hy * SC;
+    const key = `${W}x${H}x${SC}`;
+    if (key !== geoKey) { terrCache = {}; geoKey = key; zbuf = null; }
+    const cacheKey = `${TH_ID}_${fogOn ? 1 : 0}`;
+    const cached = terrCache[cacheKey];
+    if (cached && zbuf) { tCan = cached.can; glints = cached.glints; return; }
+    const first = !zbuf;
+    const img = new ImageData(TW, TH), px = new Uint32Array(img.data.buffer);
+    if (first) { zbuf = new Float32Array(TW * TH); brook = []; }
+    glints = [];
+    const sunCol = (sunX + W * .1) * SC, hz = HAZE, ZF = 3750, WC = TM.water, FAR = TM.far, MIST = TM.mist, shadeK = TM.A[0] + TM.S[0] * .4;
+
+    for (let col = 0; col < TW; col++) {
+      const dxs = (col - TW / 2) / FOCs; let yb = TH, z = 44;
+      const sdx = (col - sunCol) / (TW * .03), sunGl = Math.exp(-sdx * sdx);
+      while (z < ZF && yb > 0) {
+        const wx = dxs * z, k = samp(wx, z), hh0 = bil(HG, k), wl = waterL(z);
+        let hh = hh0, water = 0;
+        if (z > 600 && z < 2800 && hh0 < wl && Math.abs(wx - riverX(z)) < 24 + z * .022 + 30) { hh = wl; water = 1; }
+        else if (z > 385 && z < 1000 && Math.abs(wx - brookX(z)) < brookW(z)) { hh = hh0 + brookCarve(wx, z) - 1.1; water = 2; }
+        const sy = hyS + (CAMH - hh) * FOCs / z, y0 = Math.max(0, Math.ceil(sy));
+        if (y0 < yb) {
+          let r, gg, b;
+          if (water === 1) {
+            const rp = Math.sin(z * .31 + wx * .5) * .5 + Math.sin(z * .9 - wx * .2) * .5;
+            const refl = clamp(.5 + .35 * (1 - Math.exp(-z / 900)) + sunGl * .4 + rp * .05, 0, 1);
+            r = lerp(WC.deep[0], WC.sky[0], refl * refl * .9 + .06); gg = lerp(WC.deep[1], WC.sky[1], refl); b = lerp(WC.deep[2], WC.sky[2], refl);
+            const sp = sunGl * (.35 + .65 * h2(y0, col * .3)) * clamp(z / 500, .3, 1);
+            r += WC.sp[0] * sp * 1.25; gg += WC.sp[1] * sp * 1.25; b += WC.sp[2] * sp * 1.25;
+            if (sunGl > .28 && h2(col, y0) > .93 && glints.length < 3600) glints.push(col / SC - W * .1, y0 / SC, z);
+          } else if (water === 2) {
+            const along = z, flow = Math.sin(along * .8 + wx * .45 + Math.sin(along * .27) * 2.2) * .5 + .5;
+            const foam = sstep(.66, .86, vn(wx * 1.15 + 3, along * .42) * (.6 + .6 * vn(wx * .5, along * .09 + 9)));
+            const fres = clamp(.28 + .5 * Math.min(1, z / 500) + sunGl * .2, 0, .85);
+            const bed = [lerp(38, 68, flow), lerp(56, 80, flow), lerp(38, 50, flow)];
+            r = lerp(bed[0] * shadeK, WC.sky[0], fres * .8); gg = lerp(bed[1] * shadeK, WC.sky[1] * .95, fres * .8); b = lerp(bed[2] * shadeK, WC.sky[2] * .95, fres * .85);
+            if (h2(Math.floor(wx * 2.4), Math.floor(z * 2.4)) > .9 && z < 500) { r = r * .5 + 70; gg = gg * .5 + 66; b = b * .5 + 60; }
+            const fo = foam * .85; r = lerp(r, 252, fo); gg = lerp(gg, 250, fo); b = lerp(b, 244, fo);
+            if (first && brook.length < 5200 && Math.random() < .12) brook.push(col / SC - W * .1, y0 / SC, z, Math.random() * 6.28);
+          } else {
+            r = bil(CR, k); gg = bil(CGc, k); b = bil(CB, k);
+            const treeDet = (vn(wx * .11 + 4, z * .11 + 9) - .5) * .22 + (vn(wx * .27 + 19, z * .27 + 3) - .5) * .16;
+            const farSharp = .55 + .45 * (1 - clamp(z / 3700, 0, 1));
+            let m = 1 + treeDet * farSharp;
+            if (z < 1750) {
+              const kk = 1 - z / 1750, ca = bil(CA, k) / 255;
+              const n1 = vn(wx * .48, z * .48), nFine = h2(Math.floor(wx * 1.35), Math.floor(z * 1.35));
+              m *= 1 + (n1 - .5) * .20 * kk + (nFine - .5) * .15 * kk;
+              if (z < 300) {
+                const nearK = 1 - z / 300;
+                const bladeTex = (vn(wx * 2.3, z * .9) - .5) * .24 + (h2(Math.floor(wx * 3.4) + 5, Math.floor(z * 3.4)) - .5) * .18;
+                m *= 1 + bladeTex * nearK;
+              }
+              r *= m; gg *= m; b *= m;
+              const fp = vn(wx * .012 + 30, z * .012 + 8), thr = .952 - .28 * sstep(.48, .72, fp);
+              const cx0 = Math.floor(wx / 1.45), cy0 = Math.floor(z / 1.45), fch = h2(cx0 + 77, cy0);
+              if (fch > thr && ca > .6 && z < 1050) {
+                const fxr = wx / 1.45 - cx0 - .5, fyr = z / 1.45 - cy0 - .5;
+                if (fxr * fxr + fyr * fyr < .075) {
+                  const q = h2(cx0, cy0 + 5);
+                  const fc = q < .3 ? [252, 248, 238] : q < .55 ? [255, 214, 52] : q < .8 ? [204, 126, 234] : [255, 114, 152];
+                  const sh = (r + gg + b) / (3 * 150) + .34;
+                  r = fc[0] * Math.min(1.12, sh); gg = fc[1] * Math.min(1.12, sh); b = fc[2] * Math.min(1.12, sh);
+                }
+              }
+              if (z < 520) {
+                const bd = Math.abs(wx - brookX(z)), bw = brookW(z);
+                if (brookM(z) > .5 && bd < bw * 3.2 && bd > bw * .9 && h2(Math.floor(wx * 2.1) + 11, Math.floor(z * 2.1)) > .74) {
+                  const sh = (bil(CR, k) + 40) / 190; r = 140 * sh; gg = 132 * sh; b = 120 * sh;
+                }
+              }
+            } else {
+              r *= m; gg *= m; b *= m;
+            }
+            if (TH_ID === 'snow') {
+              const sNoise = vn(wx * .014 + 7, z * .014 + 3) * .55 + vn(wx * .05, z * .05) * .45;
+              const altSnow = sstep(-180, 140, hh);
+              const snowCov = clamp((.48 + altSnow * .42) * (.68 + .55 * sNoise), 0, .94);
+              const shade = clamp((r + gg + b) / (3 * 135), .52, 1.18);
+              const sr = lerp(196, 246, clamp(shade - .35, 0, 1));
+              const sg = lerp(212, 250, clamp(shade - .35, 0, 1));
+              const sb = lerp(234, 255, clamp(shade - .35, 0, 1));
+              r = lerp(r, sr, snowCov); gg = lerp(gg, sg, snowCov); b = lerp(b, sb, snowCov);
+            } else if (TH_ID === 'rain') {
+              r *= .88; gg *= .94; b *= .98;
+            }
+          }
+          if (fogOn) {
+            const valleyMist = sstep(650, 1750, z) * (1 - sstep(-225, -95, hh)) * .34 * (water === 1 ? .6 : 1);
+            if (valleyMist > .005) {
+              r = lerp(r, MIST[0], valleyMist); gg = lerp(gg, MIST[1], valleyMist); b = lerp(b, MIST[2], valleyMist);
+            }
+          }
+          const f = fogFactor(z) * (water === 1 ? .74 : water === 2 ? .3 : 1);
+          if (f > .002) {
+            const zt = clamp((z - 1100) / 2400, 0, 1);
+            const fr_ = lerp(hz[0], FAR[0], zt * .55), fg_ = lerp(hz[1], FAR[1], zt * .55), fb_ = lerp(hz[2], FAR[2], zt * .55);
+            r = lerp(r, fr_, f); gg = lerp(gg, fg_, f); b = lerp(b, fb_, f);
+          }
+          const c32 = (255 << 24) | ((b > 255 ? 255 : b < 0 ? 0 : b) << 16) | ((gg > 255 ? 255 : gg < 0 ? 0 : gg) << 8) | (r > 255 ? 255 : r < 0 ? 0 : r);
+          for (let y = y0; y < yb; y++) { const id = y * TW + col; px[id] = c32; if (first) zbuf[id] = water === 1 ? -z : z; }
+          yb = y0;
+        }
+        z += .42 + z * .0016;
+      }
+    }
+    const can = document.createElement('canvas'); can.width = TW; can.height = TH; can.getContext('2d').putImageData(img, 0, 0);
+    tCan = can; terrCache[cacheKey] = { can, glints };
+  }
+
+  function projectW(wx, wy, wh) {
+    const hgt = wh === undefined ? heightF(wx, wy) : wh;
+    const pxx = TW / 2 + wx / wy * FOCs, pyy = hyS + (CAMH - hgt) * FOCs / wy;
+    const ix = Math.round(pxx), iy = Math.min(TH - 1, Math.max(0, Math.round(pyy) - 1));
+    let vis = ix >= 0 && ix < TW && pyy < TH + 2;
+    if (vis) { const zz = Math.abs(zbuf[iy * TW + ix]); vis = zz > wy - (1.6 + wy * .007) - 3; }
+    return { x: pxx / SC - W * .1, y: pyy / SC, z: wy, wx, hgt, vis, s: FOC / wy };
+  }
+
+  /* =====================================================
+     CÂY CỐI SẮC NÉT: cây lá rộng thảo nguyên + cây thông núi
+  ===================================================== */
+  function makeBroadTree(seed) {
+    const w = 380, h = 460, c0 = document.createElement('canvas'); c0.width = w; c0.height = h; const c = c0.getContext('2d');
+    const bx = w / 2, by = h - 8, cx0 = bx, cy0 = by - 252, rx = 148, ry = 104;
+    c.strokeStyle = '#2d1e14'; c.lineCap = 'round';
+    c.lineWidth = 24; c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx + rand(-10, 10), by - 88, bx + rand(-6, 6), by - 166); c.stroke();
+    c.lineWidth = 10; c.beginPath(); c.moveTo(bx - 4, by - 14); c.quadraticCurveTo(bx - 18, by - 4, bx - 28, by + 2); c.stroke();
+    c.beginPath(); c.moveTo(bx + 4, by - 14); c.quadraticCurveTo(bx + 18, by - 4, bx + 28, by + 2); c.stroke();
+    const tips = [];
+    for (let i = 0; i < 7; i++) {
+      const a = -Math.PI * .92 + i / 6 * Math.PI * .84 + rand(-.1, .1);
+      const tx = cx0 + Math.cos(a) * rx * rand(.45, .82), ty = cy0 + Math.sin(a) * ry * rand(.35, .85) + 18;
+      tips.push({ x: tx, y: ty });
+      c.strokeStyle = '#312117'; c.lineWidth = rand(6, 11);
+      c.beginPath(); c.moveTo(bx + rand(-5, 5), by - rand(118, 162));
+      c.quadraticCurveTo((bx + tx) * .5 + rand(-22, 22), (by - 150 + ty) * .5, tx, ty); c.stroke();
+      c.lineWidth = rand(2.5, 4.5);
+      for (let j = 0; j < 2; j++) {
+        c.beginPath(); c.moveTo(lerp(bx, tx, .65), lerp(by - 145, ty, .65));
+        c.lineTo(tx + rand(-36, 36), ty - rand(16, 44)); c.stroke();
+      }
+    }
+    c.strokeStyle = 'rgba(184,126,74,.48)'; c.lineWidth = 3.5;
+    c.beginPath(); c.moveTo(bx + 8, by - 4); c.quadraticCurveTo(bx + 11, by - 88, bx + 5, by - 152); c.stroke();
+
+    const clusters = [];
+    for (let i = 0; i < 34; i++) {
+      const a = rand(0, TAU), rr = Math.pow(Math.random(), .62);
+      const px = cx0 + Math.cos(a) * rx * rr * .92, py = cy0 + Math.sin(a) * ry * rr * (a > Math.PI ? .88 : 1.02);
+      clusters.push({ x: px, y: py, r: rand(26, 48) });
+    }
+    tips.forEach(tp => clusters.push({ x: tp.x, y: tp.y - 12, r: rand(30, 44) }));
+    clusters.sort((p, q) => q.y - p.y);
+
+    for (const cl of clusters) {
+      const lit = clamp(.5 + ((cl.x - cx0) / rx) * .42 - ((cl.y - cy0) / ry) * .46, 0, 1);
+      c.fillStyle = `rgb(${lerp(18, 42, lit) | 0},${lerp(42, 76, lit) | 0},${lerp(24, 34, lit) | 0})`;
+      for (let k = 0; k < 10; k++) {
+        const ang = rand(0, TAU), d = rand(0, cl.r * .65);
+        c.beginPath(); c.ellipse(cl.x + Math.cos(ang) * d, cl.y + Math.sin(ang) * d * .8 + 5, rand(5, 11), rand(3.5, 7), rand(0, TAU), 0, TAU); c.fill();
+      }
+      for (let k = 0; k < 22; k++) {
+        const ang = rand(0, TAU), d = Math.pow(Math.random(), .55) * cl.r;
+        const lx = cl.x + Math.cos(ang) * d, ly = cl.y + Math.sin(ang) * d * .82;
+        const lLit = clamp(lit + (lx - cl.x) / cl.r * .25 - (ly - cl.y) / cl.r * .3, 0, 1);
+        const rC = lerp(34, 148, lLit) | 0, gC = lerp(74, 174, lLit) | 0, bC = lerp(32, 62, lLit) | 0;
+        c.fillStyle = `rgb(${rC},${gC},${bC})`;
+        c.beginPath(); c.ellipse(lx, ly, rand(4.5, 9.5), rand(2.5, 5.2), rand(0, TAU), 0, TAU); c.fill();
+      }
+      if (lit > .42) {
+        for (let k = 0; k < 8; k++) {
+          const ang = rand(-Math.PI * .9, .2), d = rand(cl.r * .35, cl.r * .95);
+          c.fillStyle = `rgba(226,222,118,${rand(.45, .82)})`;
+          c.beginPath(); c.ellipse(cl.x + Math.cos(ang) * d, cl.y + Math.sin(ang) * d * .78, rand(3, 6.5), rand(1.8, 3.6), rand(0, TAU), 0, TAU); c.fill();
+        }
+      }
+    }
+    return c0;
+  }
+
+  function makePineTree(seed) {
+    const w = 220, h = 440, c0 = document.createElement('canvas'); c0.width = w; c0.height = h; const c = c0.getContext('2d');
+    const bx = w / 2, by = h - 6;
+    c.strokeStyle = '#2a1c14'; c.lineWidth = 14; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(bx, by); c.lineTo(bx, by - 360); c.stroke();
+    const tiers = 16;
+    for (let i = 0; i < tiers; i++) {
+      const u = i / (tiers - 1), y = by - 55 - u * 345;
+      const spread = lerp(78, 12, Math.pow(u, .85)) * rand(.9, 1.1);
+      const droop = lerp(24, 4, u);
+      const lit = clamp(.25 + u * .55, 0, 1);
+      for (const side of [-1, 1]) {
+        const sLit = clamp(lit + (side > 0 ? .22 : -.15), 0, 1);
+        for (let k = 0; k < 14; k++) {
+          const f = k / 13, lx = bx + side * f * spread, ly = y + f * droop + rand(-5, 5);
+          c.fillStyle = `rgb(${lerp(18, 66, sLit) | 0},${lerp(46, 114, sLit) | 0},${lerp(32, 46, sLit) | 0})`;
+          c.beginPath(); c.ellipse(lx, ly, rand(5, 11) * (1 - u * .4), rand(2.5, 5.5) * (1 - u * .35), side * (.35 + f * .25), 0, TAU); c.fill();
+        }
+      }
+      c.fillStyle = `rgb(${lerp(24, 78, lit) | 0},${lerp(58, 128, lit) | 0},${lerp(34, 50, lit) | 0})`;
+      c.beginPath(); c.ellipse(bx, y - 4, spread * .28, 9, 0, 0, TAU); c.fill();
+    }
+    return c0;
+  }
+
+  /* =====================================================
+     VẬT THỂ TRÊN ĐỒI
+  ===================================================== */
+  let treeSp = [], treeBands = [], objs = [], sheenC = null, sheenX = null, sheenImg = null, sheen32 = null, sheenZ = null, sw = 0, sh = 0;
+  const SDc = 4;
+  let fgLayers = [], fgFlowers = [];
+  const wxAt = (fr, z) => (fr * W - W / 2) / FOC * z;
+  const FOG_LEVELS = [0, .28, .55, .78];
+
+  function retint() {
+    treeBands = treeSp.map((sp, idx) => {
+      const base = document.createElement('canvas'); base.width = sp.width; base.height = sp.height;
+      const bx = base.getContext('2d');
+      bx.drawImage(sp, 0, 0);
+      bx.globalCompositeOperation = 'multiply'; bx.fillStyle = rgb(TM.tint); bx.fillRect(0, 0, base.width, base.height);
+      bx.globalCompositeOperation = 'destination-in'; bx.drawImage(sp, 0, 0);
+      if (TH_ID === 'snow') {
+        bx.save();
+        bx.globalCompositeOperation = 'source-atop';
+        const sg = bx.createLinearGradient(0, 0, 0, base.height * .82);
+        sg.addColorStop(0, 'rgba(244,250,255,.88)');
+        sg.addColorStop(.42, 'rgba(228,240,255,.58)');
+        sg.addColorStop(.78, 'rgba(210,228,248,.12)');
+        sg.addColorStop(1, 'rgba(210,228,248,0)');
+        bx.fillStyle = sg;
+        bx.fillRect(0, 0, base.width, base.height * .82);
+        bx.restore();
+      }
+
+      return FOG_LEVELS.map(fa => {
+        if (fa === 0) return base;
+        const c = document.createElement('canvas'); c.width = sp.width; c.height = sp.height;
+        const x = c.getContext('2d');
+        x.drawImage(base, 0, 0);
+        x.globalCompositeOperation = 'source-atop';
+        const fc = [lerp(HAZE[0], TM.far[0], fa * .5), lerp(HAZE[1], TM.far[1], fa * .5), lerp(HAZE[2], TM.far[2], fa * .5)];
+        x.fillStyle = rgba(fc, fa);
+        x.fillRect(0, 0, c.width, c.height);
+        return c;
+      });
+    });
+  }
+
+  function buildWorld() {
+    if (!treeSp.length) treeSp = [makeBroadTree(1), makeBroadTree(2), makeBroadTree(3), makePineTree(4), makePineTree(5)];
+    retint(); objs = [];
+    const okGround = (wx, wy, hh) => !(wy > 600 && wy < 2800 && hh < waterL(wy) + 1.8) && !(wy > 100 && wy < 1000 && Math.abs(wx - brookX(wy)) < brookW(wy) * 1.5);
+    const addTree = (wx, wy, hgt, si) => {
+      const hh = heightF(wx, wy); if (!okGround(wx, wy, hh)) return;
+      const p = projectW(wx, wy, hh); if (!p.vis) return;
+      const ph = rand(0, 6), isPine = si >= 3;
+      const fFull = clamp(1 - Math.exp(-Math.max(0, wy - 85) / 3100), 0, .92);
+      const baseBand = fFull < .16 ? 0 : fFull < .42 ? 1 : fFull < .67 ? 2 : 3;
+      objs.push({ z: wy, draw: t => drawTreeAt(p, hgt, si, baseBand, ph, isPine, t) });
+    };
+    addTree(wxAt(.19, 215), 215, 39, 0);
+    addTree(wxAt(.88, 330), 330, 43, 1);
+    for (let c = 0; c < 28; c++) {
+      const z = Math.exp(rand(Math.log(440), Math.log(2750))), cx = wxAt(rand(-.06, 1.06), z), n = Math.floor(rand(3, 9));
+      for (let i = 0; i < n; i++) {
+        const wx = cx + rand(-46, 46) * (1 + z / 1500), wy = z + rand(-40, 40), hh = heightF(wx, wy);
+        const si = (hh > -95 || z > 1800) ? (Math.random() < .65 ? (Math.random() < .5 ? 3 : 4) : Math.floor(rand(0, 3))) : Math.floor(rand(0, 3));
+        addTree(wx, wy, rand(24, 38) * (.9 + z / 6000), si);
+      }
+    }
+    for (let y = 880; y < 2350; y += 68) {
+      const rw = 24 + y * .022;
+      if (Math.random() < .68) addTree(riverX(y) + (Math.random() < .5 ? -1 : 1) * (rw * 1.9 + rand(0, 40)), y + rand(-20, 20), rand(24, 35), Math.floor(rand(0, 3)));
+    }
+    for (let y = 392; y < 880; y += rand(9, 17)) {
+      const bw = brookW(y), bx = brookX(y);
+      for (let n = 0; n < 3; n++) {
+        const side = Math.random() < .5 ? -1 : 1, off = bw * rand(1.05, 2.9) * side, wx = bx + off, hh = heightF(wx, y);
+        const p = projectW(wx, y, hh); if (!p.vis) continue;
+        const kind = Math.random(), sz = rand(.9, 2.5) * (y > 400 ? 1.35 : 1);
+        if (kind < .5) objs.push({ z: y, draw: () => drawStone(p, sz, y) });
+        else if (kind < .85) { const ph = rand(0, 6), nb = Math.floor(rand(5, 10)); objs.push({ z: y, draw: t => drawReeds(p, nb, ph, t, y) }); }
+        else { const c = pick([[255, 210, 31], [255, 244, 230], [198, 120, 232]]); objs.push({ z: y, draw: () => drawWild(p, c, y) }); }
+      }
+      if (Math.random() < .35) {
+        const wx = bx + rand(-.5, .5) * bw, hh = heightF(wx, y) + brookCarve(wx, y) - .6, p = projectW(wx, y, hh);
+        if (p.vis) { const sz = rand(.7, 1.3); objs.push({ z: y, draw: t => { drawStone(p, sz, y); drawRipple(p, sz, t); } }); }
+      }
+    }
+    for (let f = 0; f < 8; f++) {
+      const z = rand(430, 1500), cx = wxAt(rand(.08, .92), z), n = Math.floor(rand(6, 13));
+      for (let i = 0; i < n; i++) {
+        const wx = cx + rand(-26, 26), wy = z + rand(-26, 26), hh = heightF(wx, wy);
+        if (!okGround(wx, wy, hh)) continue;
+        const p = projectW(wx, wy, hh); if (p.vis) { const ph = rand(0, 6), sz = rand(2.4, 3.3); objs.push({ z: wy, draw: t => drawSheepOne(p, ph, sz, wy, t) }); }
+      }
+    }
+    const vy = 2080, vx = riverX(vy) + 130;
+    for (let i = 0; i < 10; i++) {
+      const wx = vx + rand(-90, 90), wy = vy + rand(-60, 60), hh = heightF(wx, wy);
+      if (hh < waterL(wy) + 2) continue;
+      const p = projectW(wx, wy, hh); if (p.vis) { const hs = { p, w: rand(13, 19), ph: rand(0, 6), smoke: Math.random() < .5, tone: Math.random(), lit: Math.random(), z: wy }; objs.push({ z: wy, draw: t => drawHouse(hs, t) }); }
+    }
+    const mz = 1050, mx = wxAt(.82, mz), mp = projectW(mx, mz, heightF(mx, mz));
+    if (mp.vis) objs.push({ z: mz, draw: t => drawMill(mp, mz, t) });
+    objs.sort((a, b) => b.z - a.z);
+
+    fgLayers = [
+      { n: Math.floor(W / 3.8), hMin: .028, hMax: .075, wMin: 1.1, wMax: 2.2, base: .042, c: [70, 118, 38], seed: .03, stiff: .75 },
+      { n: Math.floor(W / 4.2), hMin: .045, hMax: .115, wMin: 1.5, wMax: 3.0, base: .018, c: [50, 94, 32], seed: .06, stiff: 1.0 },
+      { n: Math.floor(W / 6.0), hMin: .078, hMax: .185, wMin: 2.0, wMax: 4.1, base: -.004, c: [32, 68, 25], seed: .12, stiff: 1.25 }
+    ].map(L => ({ ...L, bl: Array.from({ length: L.n }, () => {
+      const x = rand(-.05, 1.05) * W, edge = Math.pow(Math.abs(x / W - .5) * 2, 2);
+      return {
+        x, h: H * rand(L.hMin, L.hMax) * (1 + edge * (L.base <= 0 ? 1.0 : .45)),
+        lean: rand(-1, 1) * H * .026, w: rand(L.wMin, L.wMax) * U, ph: rand(0, TAU),
+        freq: rand(1.3, 2.2), seed: Math.random() < L.seed, tone: rand(.82, 1.18), flex: rand(.75, 1.3)
+      };
+    }) }));
+
+    fgFlowers = Array.from({ length: Math.max(10, Math.floor(W / 38)) }, () => ({
+      x: rand(.02, .98) * W, h: H * rand(.06, .20), sz: rand(7.5, 19.5) * U, ph: rand(0, TAU),
+      kind: Math.floor(rand(0, 6)), tilt: rand(-.35, .35), flex: rand(.85, 1.25)
+    })).sort((a, b) => a.h - b.h);
+
+    sw = Math.ceil(W / SDc); sh = Math.ceil((H - hy) / SDc);
+    sheenC = document.createElement('canvas'); sheenC.width = sw; sheenC.height = sh;
+    sheenImg = sheenC.getContext('2d').createImageData(sw, sh); sheen32 = new Uint32Array(sheenImg.data.buffer);
+    sheenZ = new Float32Array(sw * sh); sheenX = new Float32Array(sw * sh);
+    for (let cy = 0; cy < sh; cy++) for (let cx = 0; cx < sw; cx++) {
+      const x = cx * SDc + SDc / 2, y = hy + cy * SDc + SDc / 2, ix = Math.round((x + W * .1) * SC), iy = Math.round(y * SC);
+      if (ix < 0 || ix >= TW || iy < 0 || iy >= TH) continue;
+      const z = zbuf[iy * TW + ix]; if (z <= 0 || z > 2400) continue;
+      sheenZ[cy * sw + cx] = z; sheenX[cy * sw + cx] = (ix - TW / 2) / FOCs * z;
+    }
+  }
+
+  function drawSheen(t) {
+    const w = windAt(t), hi = TM.glow, lo = TM.tint, hiK = TH_ID === 'night' ? .32 : TH_ID === 'noon' ? .65 : .95;
+    const hv = (255 << 24) | (hi[2] << 16) | (hi[1] << 8) | hi[0];
+    const lv = (0 << 24) | ((lo[2] * 22 / 255 | 0) << 16) | ((lo[1] * 48 / 255 | 0) << 8) | (lo[0] * 22 / 255 | 0);
+    for (let k = 0; k < sheenZ.length; k++) {
+      const z = sheenZ[k]; if (!z) { sheen32[k] = 0; continue; }
+      const x = sheenX[k];
+      const v = Math.sin(x * .014 - t * (1.2 + w * 1.4) + z * .018) * Math.sin(z * .0058 + x * .008 - t * .38);
+      const a = Math.min(255, v * v * (.45 + .55 * w) * 255 * .48 * Math.exp(-z / 1750));
+      sheen32[k] = v > 0 ? ((a * hiK | 0) << 24) | (hv & 0xffffff) : ((a * .75 | 0) << 24) | (lv & 0xffffff);
+    }
+    sheenC.getContext('2d').putImageData(sheenImg, 0, 0);
+    g.imageSmoothingEnabled = true; g.drawImage(sheenC, 0, hy, sw * SDc, sh * SDc);
+  }
+
+  function drawTreeAt(p, hgt, si, baseBand, ph, isPine, t) {
+    const hpx = hgt * p.s; if (hpx < 2.8) return;
+    g.save(); g.translate(p.x, p.y);
+    const sd = TM.shadow * (1 - fogFactor(p.z) * .75), L = TM.L, dirx = -L[0] / Math.max(.22, L[1] + .3);
+    g.fillStyle = `rgba(18,16,42,${.32 * sd})`;
+    g.beginPath(); g.ellipse(dirx * hpx * .44, hpx * (.08 + .1 * Math.min(1.4, 1 / Math.max(.35, L[2]))), hpx * (isPine ? .13 : .22), hpx * .11, dirx * .45, 0, TAU); g.fill();
+    if (waveOn) {
+      const wf = windField(p.wx, p.z, t);
+      const freq = TH_ID === 'rain' ? (rainLevel === 'heavy' ? 2.8 : 2.0) : TH_ID === 'snow' ? 1.1 : 1.65;
+      const rainJit = TH_ID === 'rain' ? Math.sin(t * 9.5 + ph * 3) * (rainLevel === 'heavy' ? .008 : .003) : 0;
+      const sway = (wf * .032 + Math.sin(t * freq + ph) * .009 * Math.abs(wf) + rainJit) * (isPine ? 1.15 : .88);
+      g.transform(1, 0, -sway, 1, 0, 0);
+    }
+    const band = fogOn ? baseBand : 0;
+    const img = treeBands[si][band];
+    const sc2 = hpx / img.height;
+    g.scale(sc2, sc2);
+    g.drawImage(img, -img.width / 2, -img.height + 7);
+    g.restore();
+  }
+
+  function drawSheepOne(p, ph, sz, z, t) {
+    const r = sz * p.s, bob = Math.sin(t * 1.4 + ph) * r * .1; if (r < .75) return;
+    const f = 1 - fogFactor(z) * .75;
+    g.fillStyle = `rgba(36,24,48,${.28 * f})`; g.beginPath(); g.ellipse(p.x - r * .28, p.y + r * .14, r * .88, r * .26, 0, 0, TAU); g.fill();
+    g.fillStyle = tintC(246, 236, 216, z); g.beginPath(); g.ellipse(p.x, p.y - r * .5 + bob, r * .7, r * .45, 0, 0, TAU); g.fill();
+    g.fillStyle = tintC(58, 43, 43, z); g.beginPath(); g.arc(p.x - r * .65, p.y - r * .4 + bob + Math.max(0, Math.sin(t * .5 + ph * 3)) * r * .2, r * .22, 0, TAU); g.fill();
+  }
+
+  function drawHouse(hs, t) {
+    const p = hs.p, z = hs.z, s = hs.w * p.s * .1; if (s < .45) return;
+    const w = 10 * s, hh = 6 * s, win = TM.win, f = 1 - fogFactor(z) * .75;
+    g.fillStyle = `rgba(30,20,50,${.26 * f})`; g.beginPath(); g.ellipse(p.x - w * .3, p.y + s * .5, w * .8, s * .9, 0, 0, TAU); g.fill();
+    g.fillStyle = hs.tone > .5 ? tintC(243, 220, 180, z) : tintC(232, 199, 160, z); g.fillRect(p.x - w / 2, p.y - hh, w, hh);
+    g.fillStyle = `rgba(70,50,100,${.28 * f})`; g.fillRect(p.x - w / 2, p.y - hh, w * .4, hh);
+    g.fillStyle = hs.tone > .5 ? tintC(168, 66, 44, z) : tintC(141, 58, 46, z); g.beginPath(); g.moveTo(p.x - w * .62, p.y - hh); g.lineTo(p.x, p.y - hh - 4.4 * s); g.lineTo(p.x + w * .62, p.y - hh); g.closePath(); g.fill();
+    if (TH_ID === 'snow') {
+      g.fillStyle = tintC(242, 248, 255, z);
+      g.beginPath(); g.moveTo(p.x - w * .62, p.y - hh); g.lineTo(p.x, p.y - hh - 4.7 * s); g.lineTo(p.x + w * .62, p.y - hh); g.lineTo(p.x + w * .45, p.y - hh - .9 * s); g.lineTo(p.x, p.y - hh - 3.6 * s); g.lineTo(p.x - w * .45, p.y - hh - .9 * s); g.closePath(); g.fill();
+    }
+    const lit = hs.lit < win;
+    g.fillStyle = lit ? 'rgba(255,196,90,.95)' : tintC(70, 86, 110, z); g.fillRect(p.x + w * .1, p.y - hh * .7, w * .22, hh * .35); g.fillRect(p.x - w * .3, p.y - hh * .7, w * .18, hh * .35);
+    if (lit && TH_ID === 'night') { g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(p.x, p.y - hh * .5, 0, p.x, p.y - hh * .5, w * 1.6); gr.addColorStop(0, 'rgba(255,190,90,.42)'); gr.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = gr; g.fillRect(p.x - w * 2, p.y - hh * 2, w * 4, hh * 3); g.restore(); }
+    if (hs.smoke) {
+      const wf = waveOn ? windAt(t) : .25;
+      for (let k = 0; k < 5; k++) {
+        const ph = ((t * .12 + k * .2 + hs.ph) % 1), a = .28 * (1 - ph) * f;
+        g.fillStyle = TH_ID === 'night' ? `rgba(150,160,200,${a * .7})` : `rgba(255,236,224,${a})`;
+        g.beginPath(); g.arc(p.x + w * .28 + ph * w * (1.2 + wf * 1.4) + Math.sin(ph * 6 + hs.ph) * s, p.y - hh - 3.5 * s - ph * s * 13, s * (.55 + ph * 1.8), 0, TAU); g.fill();
+      }
+    }
+  }
+
+  function drawMill(p, z, t) {
+    const s = 58 * p.s * .1; if (s < 1) return;
+    const f = 1 - fogFactor(z) * .75;
+    g.fillStyle = `rgba(30,20,50,${.28 * f})`; g.beginPath(); g.ellipse(p.x - s * 2, p.y + s * .5, s * 3, s * .8, 0, 0, TAU); g.fill();
+    g.fillStyle = tintC(233, 211, 173, z); g.beginPath(); g.moveTo(p.x - 2.6 * s, p.y); g.lineTo(p.x - 1.7 * s, p.y - 8 * s); g.lineTo(p.x + 1.7 * s, p.y - 8 * s); g.lineTo(p.x + 2.6 * s, p.y); g.closePath(); g.fill();
+    g.fillStyle = `rgba(70,50,100,${.32 * f})`; g.beginPath(); g.moveTo(p.x - 2.6 * s, p.y); g.lineTo(p.x - 1.7 * s, p.y - 8 * s); g.lineTo(p.x - .3 * s, p.y - 8 * s); g.lineTo(p.x - .6 * s, p.y); g.closePath(); g.fill();
+    g.fillStyle = tintC(126, 58, 44, z); g.beginPath(); g.moveTo(p.x - 2 * s, p.y - 8 * s); g.lineTo(p.x, p.y - 10.4 * s); g.lineTo(p.x + 2 * s, p.y - 8 * s); g.closePath(); g.fill();
+    const cx = p.x, cy = p.y - 8.6 * s, a0 = waveOn ? t * (.35 + windAt(t) * .45) : .4;
+    g.strokeStyle = tintC(74, 50, 38, z); g.lineWidth = Math.max(1, .22 * s); g.lineCap = 'round';
+    for (let k = 0; k < 4; k++) {
+      const a = a0 + k * Math.PI / 2, ex = cx + Math.cos(a) * 7 * s, ey = cy + Math.sin(a) * 7 * s;
+      g.beginPath(); g.moveTo(cx, cy); g.lineTo(ex, ey); g.stroke();
+      g.fillStyle = tintC(250, 236, 200, z); g.beginPath(); g.moveTo(cx + Math.cos(a) * 1.5 * s, cy + Math.sin(a) * 1.5 * s); g.lineTo(ex, ey);
+      g.lineTo(ex - Math.sin(a) * 1.7 * s, ey + Math.cos(a) * 1.7 * s); g.lineTo(cx + Math.cos(a) * 1.5 * s - Math.sin(a) * 1.7 * s, cy + Math.sin(a) * 1.5 * s + Math.cos(a) * 1.7 * s); g.closePath(); g.fill();
+    }
+  }
+
+  function drawStone(p, sz, z) {
+    const r = sz * p.s; if (r < .9) return;
+    g.fillStyle = 'rgba(20,24,30,.28)'; g.beginPath(); g.ellipse(p.x - r * .25, p.y + r * .15, r * 1.05, r * .3, 0, 0, TAU); g.fill();
+    const gr = g.createLinearGradient(p.x - r, p.y - r * .9, p.x + r * .8, p.y);
+    gr.addColorStop(0, tintC(176, 170, 158, z)); gr.addColorStop(.6, tintC(122, 116, 108, z)); gr.addColorStop(1, tintC(70, 66, 66, z));
+    g.fillStyle = gr; g.beginPath(); g.ellipse(p.x, p.y - r * .34, r * .95, r * .62, 0, 0, TAU); g.fill();
+    g.fillStyle = `rgba(${TM.glow[0]},${TM.glow[1]},${TM.glow[2]},.3)`; g.beginPath(); g.ellipse(p.x + r * .18, p.y - r * .58, r * .5, r * .2, .2, 0, TAU); g.fill();
+    g.fillStyle = tintC(70, 120, 50, z); g.beginPath(); g.ellipse(p.x - r * .45, p.y - r * .12, r * .4, r * .14, 0, 0, TAU); g.fill();
+  }
+
+  function drawRipple(p, sz, t) {
+    const r = sz * p.s; if (r < 1.2) return;
+    g.save(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = Math.max(.8, r * .08);
+    for (let k = 0; k < 2; k++) { const ph = (waveOn ? t * .9 : 0) + k * .5, q = ph % 1; g.globalAlpha = (1 - q) * .68; g.beginPath(); g.ellipse(p.x, p.y + r * .12, r * (1 + q * .8), r * (.3 + q * .2), 0, 0, TAU); g.stroke(); }
+    g.restore();
+  }
+
+  function drawReeds(p, nb, ph, t, z) {
+    const hpx = 6 * p.s; if (hpx < 3.5) return;
+    g.save(); g.lineCap = 'round';
+    const wf = windField(p.wx, z, t);
+    for (let i = 0; i < nb; i++) {
+      const a = (i / (nb - 1) - .5) * 1.25, hh = hpx * (.6 + .5 * h2(i, ph));
+      const dx = a * hpx * .45 + (wf * .26 + Math.sin(t * 2.1 + ph + i) * .06) * hh;
+      const dy = hh - Math.min(hh * .35, (dx * dx) / (2.4 * hh));
+      g.strokeStyle = i % 2 ? tintC(60, 110, 36, z) : tintC(88, 138, 46, z); g.lineWidth = Math.max(.9, hpx * .055);
+      g.beginPath(); g.moveTo(p.x + a * hpx * .14, p.y); g.quadraticCurveTo(p.x + a * hpx * .25 + dx * .25, p.y - dy * .6, p.x + dx, p.y - dy); g.stroke();
+    }
+    g.restore();
+  }
+
+  function drawWild(p, c, z) {
+    const r = Math.max(.9, p.s * .48);
+    g.strokeStyle = tintC(70, 120, 44, z); g.lineWidth = Math.max(.8, r * .35);
+    g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x, p.y - r * 3); g.stroke();
+    g.fillStyle = tintC(c[0], c[1], c[2], z); g.beginPath(); g.arc(p.x, p.y - r * 3.2, r * 1.05, 0, TAU); g.fill();
+  }
+
+  function drawBrookShimmer(t) {
+    const w = waveOn ? 1 : 0; g.save(); g.globalCompositeOperation = 'lighter';
+    const col = TH_ID === 'night' ? '170,200,255' : '255,250,232';
+    for (let i = 0; i < brook.length; i += 4) {
+      const x = brook[i], y = brook[i + 1], z = brook[i + 2], ph = brook[i + 3];
+      const v = Math.sin(t * 4.4 * w - y * .35 + ph * .6 + x * .05); if (v < .55) continue;
+      const a = (v - .55) * 1.6 * (TH_ID === 'night' ? .55 : 1), L = clamp(520 / z, 1.4, 9);
+      g.fillStyle = `rgba(${col},${a * .75})`; g.fillRect(x - L * .5, y, L, Math.max(1, L * .18));
+    }
+    g.restore();
+  }
+
+  function drawGlints(t) {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < glints.length; i += 3) {
+      const tw = Math.sin(t * 2.6 * (waveOn ? 1 : 0) + i * 1.7); if (tw < .72) continue;
+      const a = (tw - .72) * 3, L = 2 + glints[i + 2] * .003 * 3;
+      g.fillStyle = TH_ID === 'night' ? `rgba(190,210,255,${a * .7})` : `rgba(255,236,180,${a * .8})`; g.fillRect(glints[i] - L, glints[i + 1], L * 2, 1.2);
+    }
+    g.restore();
+  }
+
+  /* =====================================================
+     CHIM & HẠC TRỜI TRONG KHÔNG GIAN 3D ĐÚNG PHỐI CẢNH
+  ===================================================== */
+  function newFlock(init, forceCrane) {
+    const isCrane = forceCrane !== undefined ? forceCrane : (Math.random() < .36);
+    const z = isCrane ? rand(380, 1250) : rand(320, 1750);
+    const dir = Math.random() < .5 ? 1 : -1;
+    const spanX = (W * .75 / FOC) * z;
+    const alt = isCrane ? rand(95, 290) : rand(80, 340);
+    const n = isCrane ? Math.floor(rand(2, 5)) : Math.floor(rand(4, 9));
+    const speed = isCrane ? rand(24, 36) : rand(38, 60);
+    return {
+      isCrane, dir, z, alt, speed,
+      wx: init ? rand(-spanX * .9, spanX * .9) : -dir * (spanX + rand(90, 260)),
+      glidePh: rand(0, TAU),
+      b: Array.from({ length: n }, (_, k) => {
+        const rank = Math.ceil(k / 2), side = k % 2 ? 1 : -1;
+        return {
+          ox: -dir * rank * rand(isCrane ? 16 : 10, isCrane ? 26 : 16),
+          oy: side * rank * rand(isCrane ? 6 : 4, isCrane ? 12 : 9),
+          oz: side * rank * rand(10, 22),
+          ph: rand(0, TAU),
+          fs: isCrane ? rand(3.4, 4.4) : rand(7.2, 9.8)
+        };
+      })
+    };
+  }
+
+  function drawSkyBird(x, y, pxSize, dir, isCrane, flap, glide, col, bodyCol, wingHi) {
+    if (pxSize < 1.2) return;
+    g.save(); g.translate(x, y); g.scale(dir, 1);
+    const f = flap * (1 - glide * .85);
+    if (isCrane) {
+      const ws = pxSize;
+      g.strokeStyle = bodyCol; g.lineWidth = Math.max(1, ws * .11); g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(-ws * .08, -ws * .03);
+      g.quadraticCurveTo(-ws * .25, -ws * (.36 * f + .18), -ws * .78, -ws * (.62 * f + .06));
+      g.stroke();
+      g.fillStyle = bodyCol;
+      g.beginPath(); g.ellipse(0, 0, ws * .26, ws * .09, -.05, 0, TAU); g.fill();
+      g.strokeStyle = bodyCol; g.lineWidth = Math.max(.9, ws * .07);
+      g.beginPath(); g.moveTo(ws * .2, -ws * .03); g.quadraticCurveTo(ws * .42, -ws * .09, ws * .62, -ws * .04); g.stroke();
+      g.lineWidth = Math.max(.7, ws * .045);
+      g.beginPath(); g.moveTo(-ws * .22, ws * .02); g.lineTo(-ws * .62, ws * .08); g.stroke();
+      g.strokeStyle = wingHi; g.lineWidth = Math.max(1.1, ws * .14);
+      g.beginPath();
+      g.moveTo(ws * .02, 0);
+      g.quadraticCurveTo(-ws * .1, -ws * (.45 * f + .12), -ws * .72, -ws * (.78 * f - .06));
+      g.stroke();
+    } else {
+      const ws = pxSize;
+      g.strokeStyle = col; g.fillStyle = col; g.lineWidth = Math.max(.9, ws * .14); g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(0, 0); g.quadraticCurveTo(-ws * .42, -ws * (.55 * f + .22), -ws, -ws * (.65 * f - .1));
+      g.moveTo(0, 0); g.quadraticCurveTo(ws * .36, -ws * (.48 * f + .18), ws * .85, -ws * (.58 * f - .08));
+      g.stroke();
+      g.beginPath(); g.ellipse(0, ws * .04, ws * .2, ws * .1, 0, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+
+  function drawBirds(t, dt) {
+    if (TH_ID === 'night' || (TH_ID === 'rain' && rainLevel === 'heavy')) return;
+    g.save();
+    for (let i = flocks.length - 1; i >= 0; i--) {
+      const F = flocks[i];
+      F.wx += F.dir * F.speed * dt;
+      const limitX = (W * .8 / FOC) * F.z + 280;
+      if ((F.dir > 0 && F.wx > limitX) || (F.dir < 0 && F.wx < -limitX)) {
+        flocks[i] = newFlock(false, F.isCrane); continue;
+      }
+      const glide = F.isCrane ? sstep(.35, .75, Math.sin(t * .45 + F.glidePh)) : sstep(.68, .92, Math.sin(t * .7 + F.glidePh));
+      const f = fogFactor(F.z), fc = fogColorAt(F.z);
+      const col = `rgb(${lerp(36, fc[0], f * .82) | 0},${lerp(28, fc[1], f * .82) | 0},${lerp(44, fc[2], f * .82) | 0})`;
+      const bodyCol = F.isCrane
+        ? `rgb(${lerp(238, fc[0], f * .72) | 0},${lerp(232, fc[1], f * .72) | 0},${lerp(226, fc[2], f * .72) | 0})`
+        : col;
+      const wingHi = F.isCrane
+        ? `rgb(${lerp(255, fc[0], f * .65) | 0},${lerp(246, fc[1], f * .65) | 0},${lerp(236, fc[2], f * .65) | 0})`
+        : col;
+
+      for (const b of F.b) {
+        const bz = Math.max(120, F.z + b.oz);
+        const bx = F.wx + b.ox;
+        const by = F.alt + b.oy + Math.sin(t * 1.1 + b.ph) * 2.8;
+        const sc = FOC / bz;
+        const par = clamp(320 / bz, .16, .62);
+        const sx = W / 2 + bx * sc - lookX * par;
+        const sy = hy + (CAMH - by) * sc;
+        if (sx < -40 || sx > W + 40 || sy < -30 || sy > H * .75) continue;
+        const pxSize = clamp((F.isCrane ? 7.2 : 3.2) * sc, 1.4, F.isCrane ? 18 * U : 8.5 * U);
+        const flap = Math.sin(t * b.fs + b.ph);
+        drawSkyBird(sx, sy, pxSize, F.dir, F.isCrane, flap, glide, col, bodyCol, wingHi);
+      }
+    }
+    g.restore();
+  }
+
+  function drawWorld(t, dt) {
+    g.save(); g.translate(-lookX * .55, 0);
+    g.drawImage(tCan, -W * .1, 0, W * 1.2, H);
+    if (waveOn) drawSheen(t);
+    drawGlints(t); drawBrookShimmer(t);
+    for (const o of objs) o.draw(t);
+    g.restore();
+  }
+
+  /* =====================================================
+     CỎ & HOA TIỀN CẢNH
+  ===================================================== */
+  function blade(x, by, tx, ty, w, ctrlK) {
+    g.beginPath(); g.moveTo(x - w * .5, by);
+    g.quadraticCurveTo(x + (tx - x) * ctrlK - w * .34, by - (by - ty) * .62, tx, ty);
+    g.quadraticCurveTo(x + (tx - x) * ctrlK + w * .34, by - (by - ty) * .62, x + w * .5, by);
+    g.closePath(); g.fill();
+  }
+
+  function petals(n, x, y, rx, ry, rot, col, shade, len, wid) {
+    for (let i = 0; i < n; i++) {
+      const a = rot + i / n * TAU; g.save(); g.translate(x, y); g.rotate(a); g.scale(1, ry / rx);
+      g.fillStyle = col; g.beginPath(); g.ellipse(rx * .55, 0, rx * len, rx * wid, 0, 0, TAU); g.fill();
+      g.fillStyle = shade; g.beginPath(); g.ellipse(rx * .45, rx * wid * .3, rx * len * .7, rx * wid * .45, 0, 0, TAU); g.fill(); g.restore();
+    }
+  }
+
+  function drawFlowerFG(f, t) {
+    const base = H + 6;
+    const wf = windField(f.x * 1.15, 25, t);
+    const isRain = TH_ID === 'rain', isSnow = TH_ID === 'snow', heavy = isRain && rainLevel === 'heavy';
+    const fSpd = heavy ? 3.2 : isRain ? 2.5 : isSnow ? 1.35 : 2.1;
+    const localOsc = Math.sin(t * fSpd + f.ph) * (heavy ? .16 : isSnow ? .08 : .12) * (waveOn ? (.4 + Math.abs(wf)) : .15);
+    const rainTap = (isRain && waveOn) ? Math.pow(Math.max(0, Math.sin(t * (heavy ? 11.5 : 7.2) + f.ph * 5)), 8) * (heavy ? .09 : .045) : 0;
+    const bend = (wf * (isSnow ? .18 : .24) + localOsc + rainTap) * f.flex + f.tilt * .24;
+    const dx = bend * f.h;
+    const weightDrop = (heavy ? .08 : isRain ? .035 : isSnow ? .05 : 0) * f.h + rainTap * f.h * .45;
+    const dy = Math.max(f.h * .48, f.h - Math.min(f.h * .36, (dx * dx) / (2.15 * f.h)) - weightDrop);
+    const tx = f.x + dx, ty = base - dy, sz = f.sz, ry = .62;
+    const headAngle = Math.atan2(dx * 1.15, dy) * .68 + Math.sin(t * (fSpd * 1.45) + f.ph) * .045 * (waveOn ? Math.abs(wf) : 0) + rainTap * 1.2;
+
+    g.strokeStyle = tintC(62, 118, 38); g.lineCap = 'round'; g.lineWidth = Math.max(1.4, sz * .15);
+    g.beginPath(); g.moveTo(f.x, base); g.quadraticCurveTo(f.x + dx * .22, base - dy * .58, tx, ty); g.stroke();
+    g.fillStyle = tintC(66, 126, 42);
+    for (const k of [.32, .56]) {
+      const lx = f.x + dx * k * k * .85, ly = base - dy * k, d = k < .42 ? -1 : 1;
+      g.beginPath(); g.ellipse(lx + d * sz * .52, ly - sz * .08, sz * .58, sz * .15, d * -.48 + headAngle * .4, 0, TAU); g.fill();
+    }
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const hg = g.createRadialGradient(tx, ty, 0, tx, ty, sz * 1.45);
+    hg.addColorStop(0, `rgba(${TM.pol},.17)`); hg.addColorStop(1, `rgba(${TM.pol},0)`);
+    g.fillStyle = hg; g.beginPath(); g.arc(tx, ty, sz * 1.45, 0, TAU); g.fill(); g.restore();
+
+    g.save(); g.translate(tx, ty); g.rotate(headAngle);
+    const k = f.kind;
+    if (k === 0) {
+      petals(14, 0, 0, sz, sz * ry, f.ph, tintC(255, 252, 244), 'rgba(160,150,190,.28)', .62, .15);
+      g.fillStyle = tintC(246, 184, 24); g.beginPath(); g.ellipse(0, 0, sz * .27, sz * .27 * ry, 0, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(160,90,10,.5)'; g.beginPath(); g.ellipse(sz * .05, sz * .04, sz * .17, sz * .12, 0, 0, TAU); g.fill();
+    } else if (k === 1) {
+      petals(4, 0, 0, sz, sz * ry * 1.1, f.ph, tintC(232, 52, 40), 'rgba(110,10,30,.3)', .62, .55);
+      g.fillStyle = tintC(36, 22, 24); g.beginPath(); g.ellipse(0, 0, sz * .2, sz * .2 * ry, 0, 0, TAU); g.fill();
+      g.strokeStyle = tintC(30, 20, 20); g.lineWidth = 1;
+      for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * sz * .34, Math.sin(a) * sz * .34 * ry); g.stroke(); }
+    } else if (k === 2) {
+      petals(5, 0, 0, sz * .9, sz * .9 * ry, f.ph, tintC(255, 214, 36), 'rgba(190,120,0,.3)', .55, .42);
+      g.fillStyle = tintC(232, 160, 20); g.beginPath(); g.ellipse(0, 0, sz * .22, sz * .22 * ry, 0, 0, TAU); g.fill();
+    } else if (k === 3) {
+      petals(8, 0, 0, sz, sz * ry, f.ph, tintC(250, 130, 176), 'rgba(160,30,90,.28)', .6, .28);
+      g.fillStyle = tintC(255, 210, 50); g.beginPath(); g.ellipse(0, 0, sz * .2, sz * .2 * ry, 0, 0, TAU); g.fill();
+    } else if (k === 4) {
+      g.fillStyle = tintC(146, 100, 214);
+      for (let i = 0; i < 9; i++) {
+        const yy = i * sz * .38, xx = (i % 2 ? sz * .22 : -sz * .22), r = sz * (.3 - i * .018);
+        g.beginPath(); g.ellipse(xx, yy, r, r * 1.3, 0, 0, TAU); g.fill();
+        g.fillStyle = i % 2 ? tintC(120, 80, 190) : tintC(166, 124, 232);
+      }
+    } else {
+      g.fillStyle = tintC(246, 150, 190); g.beginPath(); g.arc(0, 0, sz * .5, 0, TAU); g.fill();
+      for (let i = 0; i < 14; i++) {
+        const a = i / 14 * TAU, r = sz * .5;
+        g.fillStyle = i % 2 ? tintC(255, 200, 224) : tintC(236, 120, 170);
+        g.beginPath(); g.arc(Math.cos(a) * r * .62, Math.sin(a) * r * .5, sz * .17, 0, TAU); g.fill();
+      }
+    }
+    if (TH_ID === 'snow') {
+      g.fillStyle = 'rgba(245,250,255,.72)';
+      g.beginPath(); g.ellipse(0, -sz * .22, sz * .48, sz * .16, 0, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+
+  function drawFG(t) {
+    const ox = -lookX * 1.28;
+    g.save(); g.translate(ox, 0);
+    let gr = g.createLinearGradient(0, H * .85, 0, H); gr.addColorStop(0, 'rgba(20,34,12,0)'); gr.addColorStop(1, 'rgba(18,30,10,.52)');
+    g.fillStyle = gr; g.fillRect(-W * .12, H * .85, W * 1.24, H * .15);
+    g.lineCap = 'round';
+    fgLayers.forEach((L, li) => {
+      const col = L.c, by0 = H + 5 - L.base * H, zLayer = 38 - li * 12;
+      const isRain = TH_ID === 'rain', isSnow = TH_ID === 'snow', heavy = isRain && rainLevel === 'heavy';
+      const fMul = heavy ? 2.7 : isRain ? 2.1 : isSnow ? 1.15 : 1.8;
+      for (const b of L.bl) {
+        const wf = windField(b.x * 1.2, zLayer, t);
+        const flutter = waveOn ? Math.sin(t * b.freq * fMul + b.ph) * (heavy ? .13 : isSnow ? .06 : .09) * (.35 + Math.abs(wf)) : 0;
+        const rainHit = (isRain && waveOn) ? Math.pow(Math.max(0, Math.sin(t * (heavy ? 12 : 7.5) + b.ph * 7)), 10) * (heavy ? .09 : .045) : 0;
+        const dx = b.lean + (wf * (isSnow ? .26 : .34) + flutter + rainHit) * b.h * b.flex * L.stiff;
+        const dy = Math.max(b.h * .42, b.h - Math.min(b.h * .44, (dx * dx) / (2.1 * b.h)) - rainHit * b.h * .35 - (isSnow ? b.h * .04 : 0));
+        const tx = b.x + dx, ty = by0 - dy;
+        g.fillStyle = tintC(col[0] * b.tone, col[1] * b.tone, col[2] * b.tone);
+        blade(b.x, by0, tx, ty, b.w, .18);
+        g.fillStyle = `rgba(${TM.fgTip},${isSnow ? (.58 + .12 * li) : (.34 + .12 * li)})`;
+        blade(b.x + b.w * .14, by0, tx + .4, ty + dy * .04, b.w * (isSnow ? .55 : .42), .18);
+        if (b.seed) {
+          g.fillStyle = `rgba(${TM.fgTip},.82)`;
+          const ang = Math.atan2(dx, dy);
+          for (let k = 0; k < 6; k++) {
+            const q = k / 6;
+            g.beginPath();
+            g.ellipse(tx - dx * q * .14 + (k % 2 ? 1.4 : -1.4) * b.w * .48, ty + q * dy * .18, b.w * .52, b.w * 1.35, ang * .6 + .28 * (k % 2 ? 1 : -1), 0, TAU);
+            g.fill();
+          }
+        }
+      }
+      if (li === 1) for (const f of fgFlowers) if (f.h < H * .135) drawFlowerFG(f, t);
+    });
+    for (const f of fgFlowers) if (f.h >= H * .135) drawFlowerFG(f, t);
+    g.restore();
+    const G = TM.grade, gg_ = g.createLinearGradient(0, H * .75, 0, H); gg_.addColorStop(0, 'rgb(255,255,255)'); gg_.addColorStop(1, rgb(G));
+    g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = gg_; g.fillRect(0, H * .75, W, H * .25); g.restore();
+  }
+
+  /* =====================================================
+     HIỆU ỨNG THỜI TIẾT: MƯA (NHỎ / TO), SẤM CHỚP, TUYẾT RƠI
+  ===================================================== */
+  let rainDrops = [], rainSplashes = [], snowFlakes = [], bolts = [], nextBoltAt = 0;
+
+  function initWeatherParticles() {
+    rainDrops = Array.from({ length: 460 }, () => ({
+      x: rand(-W * .2, W * 1.2), y: rand(-H, H),
+      z: rand(.28, 1), len: rand(14, 30), sp: rand(560, 960)
+    }));
+    rainSplashes = [];
+    snowFlakes = Array.from({ length: 240 }, () => ({
+      x: rand(-W * .1, W * 1.1), y: rand(0, H),
+      z: rand(.22, 1), r: rand(1.1, 4.2), ph: rand(0, TAU), sp: rand(26, 78)
+    }));
+    bolts = [];
+    nextBoltAt = performance.now() + rand(2500, 5500);
+  }
+
+  function spawnLightning(now, immediate = false, xRatioOverride = null) {
+    const heavy = rainLevel === 'heavy';
+    const x0 = typeof xRatioOverride === 'number' ? W * xRatioOverride : rand(W * .14, W * .86);
+    const y0 = 0, targetY = hy * rand(.92, 1.12);
+    const segs = [];
+    let cx = x0, cy = y0;
+    const steps = 12;
+    for (let i = 1; i <= steps; i++) {
+      const ny = lerp(y0, targetY, i / steps);
+      const nx = cx + rand(-34, 34) * (1 - i / steps * .35);
+      segs.push([cx, cy, nx, ny, 1]);
+      if (i > 2 && i < steps - 2 && Math.random() < (heavy ? .55 : .32)) {
+        let bx = nx, by = ny;
+        const dir = Math.random() < .5 ? -1 : 1;
+        for (let b = 0; b < 4; b++) {
+          const nbx = bx + dir * rand(12, 30), nby = by + rand(14, 28);
+          segs.push([bx, by, nbx, nby, .45]);
+          bx = nbx; by = nby;
+        }
+      }
+      cx = nx; cy = ny;
+    }
+    bolts.push({ segs, life: 1, x: x0 });
+    lightningFlash = heavy ? 1.0 : .72;
+    Snd.thunder(heavy ? 1.0 : .78, immediate);
+    nextBoltAt = now + (heavy ? rand(4200, 9500) : rand(8500, 16500));
+  }
+
+  function drawWeather(t, dt, now) {
+    if (TH_ID === 'rain') {
+      const heavy = rainLevel === 'heavy';
+      const w = waveOn ? windAt(t) : .35;
+      const windVx = (heavy ? 170 : 75) * w;
+      const count = heavy ? rainDrops.length : 175;
+
+      if (thunderOn && now >= nextBoltAt && !(hilltopSocket && hilltopSocket.connected)) {
+        spawnLightning(now);
+      }
+      if (lightningFlash > .005) {
+        lightningFlash = Math.max(0, lightningFlash - dt * 2.6);
+        const flick = lightningFlash * (.75 + .25 * Math.sin(now * .07));
+        fx.save();
+        fx.fillStyle = `rgba(218,236,255,${flick * (heavy ? .34 : .22)})`;
+        fx.fillRect(0, 0, W, H);
+        fx.restore();
+      }
+      if (bolts.length) {
+        fx.save();
+        fx.globalCompositeOperation = 'lighter';
+        fx.lineCap = 'round';
+        for (let i = bolts.length - 1; i >= 0; i--) {
+          const B = bolts[i];
+          B.life -= dt * 3.8;
+          if (B.life <= 0) { bolts.splice(i, 1); continue; }
+          const a = clamp(B.life, 0, 1);
+          const gr = fx.createRadialGradient(B.x, hy * .45, 0, B.x, hy * .45, W * .45);
+          gr.addColorStop(0, `rgba(195,222,255,${a * .45})`);
+          gr.addColorStop(1, 'rgba(195,222,255,0)');
+          fx.fillStyle = gr; fx.fillRect(0, 0, W, hy * 1.4);
+          for (const [x1, y1, x2, y2, k] of B.segs) {
+            fx.strokeStyle = `rgba(165,205,255,${a * .55 * k})`;
+            fx.lineWidth = (heavy ? 7 : 5) * k;
+            fx.beginPath(); fx.moveTo(x1, y1); fx.lineTo(x2, y2); fx.stroke();
+            fx.strokeStyle = `rgba(248,252,255,${a * .98 * k})`;
+            fx.lineWidth = (heavy ? 2.2 : 1.6) * k;
+            fx.beginPath(); fx.moveTo(x1, y1); fx.lineTo(x2, y2); fx.stroke();
+          }
+        }
+        fx.restore();
+      }
+
+      fx.save();
+      fx.lineCap = 'round';
+      for (let i = 0; i < count; i++) {
+        const d = rainDrops[i];
+        const spdMul = heavy ? 1.28 : .88;
+        const vy = d.sp * d.z * spdMul;
+        const vx = windVx * (.45 + .55 * d.z);
+        d.x += vx * dt;
+        d.y += vy * dt;
+        if (d.y > H + 20 || d.x > W + 120) {
+          if (d.z > .65 && rainSplashes.length < (heavy ? 90 : 35) && Math.random() < (heavy ? .32 : .14)) {
+            rainSplashes.push({ x: clamp(d.x, 0, W), y: rand(H * .82, H * .99), life: 1, r: rand(2, 4.5) * d.z });
+          }
+          d.y = rand(-H * .25, -10);
+          d.x = rand(-W * .25, W * 1.1);
+        }
+        const len = d.len * d.z * (heavy ? 1.25 : .85);
+        const dx = (vx / vy) * len;
+        const alpha = (.16 + .32 * d.z) * (heavy ? 1.15 : .85) + lightningFlash * .25;
+        fx.strokeStyle = `rgba(208,228,244,${clamp(alpha, 0, .72)})`;
+        fx.lineWidth = (.6 + .95 * d.z) * (heavy ? 1.15 : .9);
+        fx.beginPath();
+        fx.moveTo(d.x, d.y);
+        fx.lineTo(d.x - dx, d.y - len);
+        fx.stroke();
+      }
+      for (let i = rainSplashes.length - 1; i >= 0; i--) {
+        const sp = rainSplashes[i];
+        sp.life -= dt * 4.5;
+        if (sp.life <= 0) { rainSplashes.splice(i, 1); continue; }
+        const q = 1 - sp.life;
+        fx.strokeStyle = `rgba(214,234,248,${sp.life * .55})`;
+        fx.lineWidth = .9;
+        fx.beginPath();
+        fx.moveTo(sp.x, sp.y); fx.lineTo(sp.x - sp.r * q * 1.4, sp.y - sp.r * (1 - q) * 1.5);
+        fx.moveTo(sp.x, sp.y); fx.lineTo(sp.x + sp.r * q * 1.4, sp.y - sp.r * (1 - q) * 1.5);
+        fx.stroke();
+      }
+      fx.restore();
+      return;
+    }
+
+    if (TH_ID === 'snow') {
+      const w = waveOn ? windAt(t) : .22;
+      fx.save();
+      for (const f of snowFlakes) {
+        const sway = Math.sin(t * (1.2 + f.z) + f.ph) * 28 * f.z;
+        const vx = (16 + 52 * w) * (.35 + .65 * f.z) + sway;
+        const vy = f.sp * (.4 + .75 * f.z);
+        f.x += vx * dt;
+        f.y += vy * dt;
+        if (f.y > H + 12) { f.y = -12; f.x = rand(-W * .15, W * 1.05); }
+        if (f.x > W + 16) f.x = -16;
+        if (f.x < -20) f.x = W + 12;
+        const r = f.r * (.55 + .65 * f.z);
+        const a = .32 + .58 * f.z;
+        const gr = fx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r * 1.6);
+        gr.addColorStop(0, `rgba(255,255,255,${a})`);
+        gr.addColorStop(.65, `rgba(232,244,255,${a * .75})`);
+        gr.addColorStop(1, 'rgba(232,244,255,0)');
+        fx.fillStyle = gr;
+        fx.beginPath(); fx.arc(f.x, f.y, r * 1.6, 0, TAU); fx.fill();
+      }
+      fx.restore();
+      return;
+    }
+
+    fx.save(); fx.globalCompositeOperation = 'lighter';
+    const night = TH_ID === 'night';
+    for (const p of pollen) {
+      const wf = windField(p.x, 40, t);
+      p.x += (12 + 44 * Math.max(.1, wf)) * p.z * dt * (night ? .38 : 1) + Math.sin(t * .8 + p.ph) * 6 * dt;
+      p.y += Math.sin(t * .7 + p.ph * 2) * (night ? 16 : 9) * dt * p.z - 2 * dt * (night ? .3 : 1);
+      if (p.x > W + 20) { p.x = -20; p.y = rand(H * .3, H * .95); }
+      if (p.y < H * .2) p.y = H * .95;
+      const tw = night ? Math.max(0, Math.sin(t * 1.7 + p.ph * 5)) : .5 + .5 * Math.sin(t * 2 + p.ph * 3), r = p.r * (.7 + p.z) * (night ? 1.5 : 1);
+      const gr = fx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 4);
+      gr.addColorStop(0, `rgba(${TM.pol},${.7 * tw * p.z})`); gr.addColorStop(1, `rgba(${TM.pol},0)`);
+      fx.fillStyle = gr; fx.beginPath(); fx.arc(p.x, p.y, r * 4, 0, TAU); fx.fill();
+    }
+    fx.restore();
+  }
+
+  function drawOverlay() {
+    const sx = sunX - lookX * .14, night = TH_ID === 'night', noon = TH_ID === 'noon';
+    const hazeMul = fogOn ? 1 : .32;
+    let gr = g.createRadialGradient(sx, sunY, 0, sx, sunY, W * .95);
+    gr.addColorStop(0, rgba(TM.glow, (noon ? .08 : night ? .06 : .22) * hazeMul));
+    gr.addColorStop(.5, rgba(TM.glow, (noon ? .03 : .05) * hazeMul));
+    gr.addColorStop(1, rgba(TM.glow, 0));
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    gr = g.createRadialGradient(W / 2, H * .5, Math.min(W, H) * .42, W / 2, H * .5, Math.max(W, H) * .88);
+    gr.addColorStop(0, 'rgba(24,8,30,0)');
+    gr.addColorStop(1, night ? 'rgba(4,6,22,.52)' : noon ? 'rgba(20,30,60,.16)' : 'rgba(24,8,30,.32)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  }
+
+  /* =====================================================
+     HẠT LẤP LÁNH
+  ===================================================== */
+  const sparks = [];
+  function spark(x, y, o) { sparks.push(Object.assign({ x, y, vx: 0, vy: 0, g: .03, life: 1, decay: .02, hue: rand(0, 360), size: 1.5, star: Math.random() < .4 }, o)); }
+  function burst(x, y, spread) {
+    for (let i = 0; i < 44; i++) {
+      const a = i / 44 * TAU, sp = rand(2, 5);
+      spark(x + Math.cos(a) * spread * .15, y + Math.sin(a) * 8, { vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .7, hue: i / 44 * 360, decay: .014, size: rand(1.4, 2.6), star: true });
+    }
+    for (let i = 0; i < 28; i++) spark(x + rand(-spread / 2, spread / 2), y + rand(-14, 14), { vx: rand(-1.2, 1.2), vy: rand(-1.5, .5), hue: rand(30, 60), decay: .012, size: rand(1, 2.2) });
+  }
+  function drawSparks(dt) {
+    const f = dt * 60;
+    fx.save(); fx.globalCompositeOperation = 'lighter';
+    for (const c of carriers) {
+      const m = c.m; if (!m || m.phase !== 'fly' || m.x < -5000) continue;
+      fx.strokeStyle = 'rgba(255,236,180,.8)'; fx.lineWidth = 1.2; fx.shadowColor = 'rgba(255,210,120,.9)'; fx.shadowBlur = 6;
+      fx.beginPath(); fx.moveTo(c.x, c.y + 2 * c.sc); fx.quadraticCurveTo((c.x + m.x) / 2 + 3, (c.y + m.y) / 2, m.x, m.y - m.h * m.s * .5); fx.stroke();
+    }
+    fx.shadowBlur = 0;
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.vx *= .985; p.vy += p.g * f; p.x += p.vx * f; p.y += p.vy * f; p.life -= p.decay * f;
+      if (p.life <= 0) { sparks.splice(i, 1); continue; }
+      const a = clamp(p.life, 0, 1) * (Math.random() < .2 ? .5 : 1);
+      fx.fillStyle = `hsla(${p.hue},100%,72%,${a})`; fx.beginPath(); fx.arc(p.x, p.y, p.size * (.4 + .6 * a), 0, TAU); fx.fill();
+      if (p.star) {
+        fx.strokeStyle = `hsla(${p.hue},100%,88%,${a * .8})`; fx.lineWidth = .7; const L = p.size * 3 * a;
+        fx.beginPath(); fx.moveTo(p.x - L, p.y); fx.lineTo(p.x + L, p.y); fx.moveTo(p.x, p.y - L); fx.lineTo(p.x, p.y + L); fx.stroke();
+      }
+    }
+    fx.restore();
+  }
+
+  /* =====================================================
+     MÁY BAY GIẤY & HẠC GIẤY BAY 3D
+  ===================================================== */
+  const carriers = [];
+  let sendCount = 0;
+  const PLANE_COL = ['#fff7ea', '#ffe0e6', '#dcedff', '#fff0bd'], CRANE_COL = ['#ff7070', '#ffd166', '#8ecae6', '#f7a8d8', '#fffaf0', '#b9e3a0'];
+
+  function poly(ctx, pts, col) { ctx.fillStyle = col; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); }
+  function drawPlane(c, ang, sz) {
+    const roll = Math.max(.28, Math.abs(Math.cos(c.roll))), col = c.col;
+    fx.save(); fx.translate(c.x, c.y); fx.rotate(ang); fx.scale(sz * roll, sz);
+    poly(fx, [[0, -1], [-.66, .72], [0, .42]], col); poly(fx, [[0, -1], [-.66, .72], [0, .42]], 'rgba(255,220,160,.26)');
+    poly(fx, [[0, -1], [.66, .72], [0, .42]], col); poly(fx, [[0, -1], [.66, .72], [0, .42]], 'rgba(60,36,104,.24)');
+    poly(fx, [[0, -.2], [-.12, .5], [0, .42], [.12, .5]], 'rgba(110,75,135,.3)');
+    fx.strokeStyle = 'rgba(255,230,180,.82)'; fx.lineWidth = .035; fx.beginPath(); fx.moveTo(-.66, .72); fx.lineTo(0, -1); fx.lineTo(.66, .72); fx.stroke();
+    fx.restore();
+  }
+  function drawCrane(c, ang, sz) {
+    const fl = c.landed ? -.18 : Math.sin(c.fp), col = c.col;
+    fx.save(); fx.translate(c.x, c.y); fx.rotate(ang); fx.scale(sz, sz);
+    for (const sd of [-1, 1]) {
+      const sh = sd < 0 ? 'rgba(255,220,160,.2)' : 'rgba(60,36,104,.24)';
+      const pts = [[sd * .1, -.05], [sd * (.98 - .14 * fl), -.42 + .56 * fl], [sd * (.76 - .1 * fl), .3 + .24 * fl], [sd * .1, .26]];
+      poly(fx, pts, col); poly(fx, pts, sh);
+    }
+    poly(fx, [[0, -.4], [.2, 0], [0, .5], [-.2, 0]], col); poly(fx, [[0, -.4], [.2, 0], [0, .5]], 'rgba(60,36,104,.22)');
+    poly(fx, [[-.05, -.35], [.05, -.35], [.02, -.84], [-.02, -.84]], col); poly(fx, [[-.02, -.84], [.02, -.84], [0, -.98]], '#e6574a');
+    poly(fx, [[-.06, .45], [.06, .45], [0, .94]], col); poly(fx, [[0, .45], [.06, .45], [0, .94]], 'rgba(60,36,104,.24)');
+    fx.restore();
+  }
+
+  function spawnCarrier(m, type) {
+    const sz = 85, sx = rand(-22, 22), sy = CAMH - 44;
+    const tz = rand(820, 1280), tx = rand(-260, 260), ty = heightF(tx, tz) + 2;
+    const cz = lerp(sz, tz, .28), cx = (sx + tx) * .35 + rand(-140, 140), cy = CAMH + rand(48, 88);
+    const c = {
+      m, type, S: [sx, sy, sz], C: [cx, cy, cz], T: [tx, ty, tz],
+      t0: performance.now(), dur: type === 'plane' ? 5400 : 6800,
+      x: W / 2, y: H * 1.05, gx: W / 2, gy: H * 1.1, alt: 50, z: sz, sc: 1, ang: 0, roll: 0, fp: 0,
+      landed: false, drop: false, op: 1, rest: 0,
+      worldSize: type === 'plane' ? 5.6 : 6.4,
+      col: pick(type === 'plane' ? PLANE_COL : CRANE_COL)
+    };
+    carriers.push(c); m.carrier = c; return c;
+  }
+
+  function bez3(c, p) {
+    const q = 1 - p;
+    return [
+      q * q * c.S[0] + 2 * q * p * c.C[0] + p * p * c.T[0],
+      q * q * c.S[1] + 2 * q * p * c.C[1] + p * p * c.T[1],
+      q * q * c.S[2] + 2 * q * p * c.C[2] + p * p * c.T[2]
+    ];
+  }
+
+  function projCarrier(wx, wy, wz) {
+    const s = FOC / wz, par = clamp(320 / wz, .35, .95);
+    return [W / 2 + wx * s - lookX * par, hy + (CAMH - wy) * s, s];
+  }
+
+  function updateCarriers(now, dt) {
+    for (let i = carriers.length - 1; i >= 0; i--) {
+      const c = carriers[i];
+      const p = Math.max(0, (now - c.t0) / c.dur);
+      if (p < 1) {
+        const e = p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p), pe = lerp(p, e, .35);
+        const [wx, wy, wz] = bez3(c, pe);
+        const [wx2, wy2, wz2] = bez3(c, Math.min(1, pe + .012));
+        const [x, y, s] = projCarrier(wx, wy, wz);
+        const [x2, y2] = projCarrier(wx2, wy2, wz2);
+        const gh = heightF(wx, wz);
+        const [gx, gy] = projCarrier(wx, gh, wz);
+        c.x = x; c.y = y; c.gx = gx; c.gy = gy; c.alt = Math.max(0, wy - gh); c.z = wz;
+        c.sc = clamp((c.worldSize * s) / 48, .12, 1.45);
+        const a = Math.atan2(y2 - y, x2 - x) + Math.PI / 2;
+        c.ang += (a - c.ang) * .22;
+        const turn = clamp((x2 - x) * .08, -.7, .7);
+        c.roll += ((c.type === 'plane' ? turn + Math.sin(now * .0025) * .25 : turn * .3) - c.roll) * .12;
+        c.fp += dt * 7.2;
+        if (!c.drop && p >= .38) {
+          c.drop = true; const m = c.m;
+          if (m && m.phase === 'fly') { m.phase = 'center'; m.carrier = null; burst(m.x, m.y, m.w); Snd.ting(); }
+          c.m = null;
+        }
+        if (c.m && Math.random() < .35) spark(c.m.x + rand(-.5, .5) * c.m.w * c.m.s, c.m.y + rand(-.3, .6) * c.m.h * c.m.s, { vx: rand(-.3, .3), vy: rand(.2, 1), hue: rand(30, 70), decay: .03, size: rand(1, 2.2), star: true });
+      } else {
+        if (!c.landed) { c.landed = true; c.rest = now; if (c.m) c.m = null; }
+        const [x, y, s] = projCarrier(c.T[0], c.T[1], c.T[2]);
+        c.x = x; c.y = y; c.gx = x; c.gy = y + 2; c.alt = 0; c.z = c.T[2];
+        c.sc = clamp((c.worldSize * s) / 48, .12, 1.45);
+        if (c.type === 'plane') c.roll *= .9;
+        const rt = now - c.rest; if (rt > 2200) c.op = 1 - (rt - 2200) / 900;
+        if (c.op <= 0) carriers.splice(i, 1);
+      }
+    }
+  }
+
+  function drawCarriers() {
+    for (const c of carriers) {
+      const sz = 44 * c.sc;
+      const f = fogFactor(c.z);
+      fx.save();
+      fx.globalAlpha = Math.max(0, c.op * (1 - f * .45));
+      const shA = clamp(1 - c.alt / 55, 0, 1) * .28 * (1 - f * .6);
+      if (shA > .02 && c.gy < H + 30) {
+        const shScale = 1 + c.alt * .012;
+        fx.fillStyle = `rgba(24,16,38,${shA})`;
+        fx.beginPath(); fx.ellipse(c.gx, c.gy, sz * .62 * shScale, sz * .18 * shScale, 0, 0, TAU); fx.fill();
+      }
+      if (c.type === 'plane') drawPlane(c, c.ang, sz * .62); else drawCrane(c, c.ang, sz * .62);
+      fx.restore();
+    }
+  }
+
+  /* =====================================================
+     LỜI NHẮN
+  ===================================================== */
+  const msgs = [];
+  function makeMsg(text) {
+    const el = document.createElement('div'); el.className = 'msg'; el.style.transform = 'translate3d(-9999px,0,0)';
+    let idx = 0;
+    text.split(/\s+/).filter(Boolean).forEach((w, wi, arr) => {
+      (w.match(/[\s\S]{1,12}/gu) || [w]).forEach(chunk => {
+        const ws = document.createElement('span'); ws.className = 'word';
+        for (const c of chunk) { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; s.style.setProperty('--i', idx++); ws.appendChild(s); }
+        el.appendChild(ws);
+      });
+      if (wi < arr.length - 1) el.appendChild(document.createTextNode(' '));
+    });
+    document.body.appendChild(el);
+    return { el, w: el.offsetWidth, h: el.offsetHeight, fs: parseFloat(getComputedStyle(el).fontSize),
+             phase: 'fly', op: 1, x: -9999, y: 0, s: .5, r: 0, gx: 0, gy: 0, gs: .4, carrier: null };
+  }
+  function applyMsg(m) {
+    m.el.style.transform = `translate3d(${m.x - m.w / 2}px,${m.y - m.h / 2}px,0) rotate(${m.r}rad) scale(${m.s})`;
+    m.el.style.opacity = m.op;
+  }
+  function sendMsg(text) {
+    msgs.forEach(m => {
+      if (m.phase === 'fly' || m.phase === 'center') {
+        m.phase = 'stack'; m.el.classList.add('small');
+        if (m.carrier) { m.carrier.m = null; m.carrier = null; }
+      }
+    });
+    const m = makeMsg(text); msgs.unshift(m);
+    const type = sendCount++ % 2 === 0 ? 'plane' : 'crane';
+    const c = spawnCarrier(m, type); m.x = c.x; m.y = c.y + 40;
+    msgs.filter(x => x.phase === 'stack').slice(MAX_CORNER).forEach(x => { x.phase = 'dying'; });
+    Snd.whoosh();
+  }
+  function addQuietToStack(text) {
+    const m = makeMsg(text);
+    m.phase = 'stack'; m.x = W - 120; m.y = 40;
+    m.el.classList.add('small');
+    msgs.unshift(m);
+    msgs.filter(x => x.phase === 'stack').slice(MAX_CORNER).forEach(x => { x.phase = 'dying'; });
+  }
+  function layoutStack() {
+    const st = msgs.filter(m => m.phase === 'stack'); if (!st.length) return;
+    const targetPx = clamp(W * .028, 13, 19), maxW = W * .44, gap = 7, right = 12;
+    const sc_ = st.map(m => Math.min(targetPx / m.fs, maxW / m.w));
+    const total = st.reduce((a, m, i) => a + m.h * sc_[i], 0) + gap * (st.length - 1);
+    const k = total > H * .34 ? H * .34 / total : 1; let y = 14;
+    st.forEach((m, i) => { const s = sc_[i] * k, hh = m.h * s; m.gs = s; m.gx = W - right - m.w * s / 2; m.gy = y + hh / 2; y += hh + gap * k; });
+  }
+  function updateMsgs(now, dt) {
+    layoutStack(); const kk = 1 - Math.exp(-dt * 5), kf = 1 - Math.exp(-dt * 12);
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      const m = msgs[i];
+      if (m.phase === 'fly') {
+        const c = m.carrier;
+        if (c) {
+          m.s = .48 + .14 * c.sc;
+          const tx = c.x, ty = c.y + 24 * c.sc + m.h * m.s * .5 + 8;
+          if (m.x < -5000) { m.x = tx; m.y = ty; } else { m.x += (tx - m.x) * kf; m.y += (ty - m.y) * kf; }
+          m.r = Math.sin(now / 260) * .05;
+        }
+      } else if (m.phase === 'center') {
+        const ty = Math.max(H * .2, 58 + m.h * .5);
+        m.x += (W / 2 - m.x) * kk; m.y += (ty + Math.sin(now / 900) * 4 - m.y) * kk; m.s += (1 - m.s) * kk; m.r += (0 - m.r) * kk;
+      } else if (m.phase === 'stack') {
+        m.x += (m.gx - m.x) * kk; m.y += (m.gy - m.y) * kk; m.s += (m.gs - m.s) * kk; m.r += (0 - m.r) * kk;
+      } else if (m.phase === 'dying') {
+        m.op -= dt * 1.1; m.y += dt * 18;
+        if (m.op <= 0) { m.el.remove(); msgs.splice(i, 1); continue; }
+      }
+      applyMsg(m);
+      if (m.x > -5000 && m.phase !== 'dying' && m.phase !== 'fly' && Math.random() < (m.phase === 'center' ? .4 : .08))
+        spark(m.x + rand(-.5, .5) * m.w * m.s, m.y + rand(-.5, .5) * m.h * m.s, { vx: rand(-.2, .2), vy: rand(-.3, .1), g: 0, hue: rand(0, 360), decay: .03, size: rand(.8, 1.8), star: true });
+    }
+  }
+
+  /* =====================================================
+     GIAO DIỆN + ĐỒNG BỘ THỜI GIAN THỰC + VÒNG LẶP CHÍNH
+  ===================================================== */
+  const opts = $('opts'), optBtns = {};
+  const LIST = Object.entries(Snd.TRACKS).map(([id, t]) => [id, t.name]).concat([['none', '🔇 Tắt nhạc']]);
+  function setActive(id, fileLabel) {
+    Object.entries(optBtns).forEach(([k, b]) => b.classList.toggle('on', k === id));
+    $('fileLabel').classList.toggle('on', id === 'file');
+    $('fileName').textContent = id === 'file' ? (fileLabel || '') : '';
+  }
+  LIST.forEach(([id, name]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = name;
+    b.addEventListener('click', () => { Snd.play(id); setActive(id); });
+    opts.appendChild(b); optBtns[id] = b;
+  });
+  $('file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) { Snd.playFile(f); setActive('file', f.name); } });
+  $('vol').addEventListener('input', e => Snd.setVol(parseFloat(e.target.value)));
+
+  function syncNatBtn() {
+    const on = Snd.isNatOn() && parseFloat($('nvol').value) > 0.001;
+    $('natBtn').classList.toggle('on', on);
+    $('natBtn').textContent = '🍃 Âm thanh thiên nhiên & thời tiết: ' + (on ? 'Bật' : 'Tắt');
+  }
+  $('nvol').addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    if (v > 0.001 && !Snd.isNatOn()) Snd.setNatEnabled(true);
+    Snd.setNatVol(v);
+    syncNatBtn();
+  });
+  $('natBtn').addEventListener('click', () => {
+    const next = !Snd.isNatOn();
+    if (next && parseFloat($('nvol').value) <= 0.001) {
+      $('nvol').value = '0.7';
+      Snd.setNatVol(0.7);
+    }
+    Snd.setNatEnabled(next);
+    syncNatBtn();
+  });
+
+  function syncBirdBtn() {
+    const on = Snd.isBirdsOn();
+    $('birdBtn').classList.toggle('on', on);
+    $('birdBtn').textContent = '🐦 Tiếng chim hót & gà gáy: ' + (on ? 'Bật' : 'Tắt');
+  }
+  $('birdBtn').addEventListener('click', () => {
+    const next = !Snd.isBirdsOn();
+    Snd.setBirdsEnabled(next);
+    syncBirdBtn();
+    if (next) { Snd.init(); Snd.chirp(true); }
+  });
+
+  $('lookBtn').addEventListener('click', e => {
+    mouseLookOn = !mouseLookOn;
+    e.currentTarget.classList.toggle('on', mouseLookOn);
+    e.currentTarget.textContent = '🖱️ Hiệu ứng di chuột: ' + (mouseLookOn ? 'Bật' : 'Tắt');
+    if (!mouseLookOn) { drag = null; lookT = 0; }
+  });
+
+  $('musicBtn').addEventListener('click', () => $('panel').classList.toggle('hide'));
+  $('enter').addEventListener('click', () => {
+    Snd.init(); Snd.play('sunset'); setActive('sunset');
+    $('intro').classList.add('gone'); document.body.classList.add('ready');
+  });
+
+  const THEME_LIST = [
+    ['auto', '🕒 Tự động'], ['morning', THEMES.morning.name],
+    ['noon', THEMES.noon.name], ['evening', THEMES.evening.name],
+    ['night', THEMES.night.name], ['rain', THEMES.rain.name],
+    ['snow', THEMES.snow.name]
+  ];
+  let themeMode = 'auto';
+  const autoId = () => {
+    const d = new Date();
+    const h = ((d.getUTCHours() + 7) % 24) + d.getUTCMinutes() / 60;
+    return h >= 5 && h < 9 ? 'morning' : h >= 9 && h < 15 ? 'noon' : h >= 15 && h < 18.5 ? 'evening' : 'night';
+  };
+  const tBtns = {};
+  function syncRainUI() {
+    $('rainOpts').classList.toggle('hide', TH_ID !== 'rain');
+    $('rainLightBtn').classList.toggle('on', rainLevel === 'light');
+    $('rainHeavyBtn').classList.toggle('on', rainLevel === 'heavy');
+    $('thunderBtn').classList.toggle('on', thunderOn);
+    $('thunderBtn').textContent = '⚡ Sấm: ' + (thunderOn ? 'Bật' : 'Tắt');
+  }
+
+  THEME_LIST.forEach(([id, name]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'opt' + (id === 'auto' ? ' on' : ''); b.textContent = name;
+    b.addEventListener('click', () => {
+      if (hilltopSocket && hilltopSocket.connected) {
+        hilltopSocket.emit('hilltop action', { action: 'theme', themeMode: id });
+      } else {
+        themeMode = id;
+        Object.entries(tBtns).forEach(([k, x]) => x.classList.toggle('on', k === id));
+        setTheme(id === 'auto' ? autoId() : id);
+      }
+    });
+    $('themes').appendChild(b); tBtns[id] = b;
+  });
+
+  const fadeOv = document.createElement('div');
+  fadeOv.style.cssText = 'position:fixed;inset:0;z-index:20;background:#05060f;opacity:0;pointer-events:none;transition:opacity .35s ease';
+  document.body.appendChild(fadeOv);
+
+  function applyThemeGeometry() {
+    sunX = W * TM.sx; sunY = hy - H * TM.sy; sunR = clamp(Math.min(W, H) * .045, 18, 46) * TM.sr;
+  }
+  function setTheme(id) {
+    if (id === TH_ID) { syncRainUI(); return; }
+    fadeOv.style.opacity = 1;
+    setTimeout(() => {
+      applyTheme(id); applyThemeGeometry(); buildSky(); buildClouds(); renderTerrain(); retint();
+      syncRainUI();
+      lightningFlash = 0; bolts = [];
+      if (id === 'rain') nextBoltAt = performance.now() + rand(1800, 4200);
+      pollen = Array.from({ length: id === 'night' ? 80 : 50 }, () => ({ x: rand(0, W), y: rand(H * .3, H * .95), z: rand(.3, 1), ph: rand(0, TAU), r: rand(.8, 1.8) }));
+      fadeOv.style.opacity = 0;
+    }, 380);
+  }
+  setInterval(() => { if (themeMode === 'auto') setTheme(autoId()); }, 60000);
+
+  // ===== SOCKET.IO ĐỒNG BỘ THỜI GIAN THỰC =====
+  hilltopSocket = io({ auth: { token } });
+  hilltopSocket.on('connect', () => hilltopSocket.emit('join chill', 'dinh-doi-thao-nguyen'));
+
+  function applyFogState(nextFog) {
+    fogOn = !!nextFog;
+    $('fogBtn').classList.toggle('on', fogOn);
+    $('fogBtn').textContent = '🌫️ Hiệu ứng làm mờ (sương): ' + (fogOn ? 'Bật' : 'Tắt');
+    renderTerrain();
+  }
+
+  function applyWaveState(nextWave) {
+    waveOn = !!nextWave;
+    $('waveBtn').classList.toggle('on', waveOn);
+    $('waveBtn').innerHTML = '🌾 Sóng cỏ &amp; gió: ' + (waveOn ? 'Bật' : 'Tắt');
+  }
+
+  hilltopSocket.on('hilltop init', (state) => {
+    if (!state) return;
+    if (typeof state.fogOn === 'boolean' && state.fogOn !== fogOn) {
+      applyFogState(state.fogOn);
+    }
+    if (typeof state.waveOn === 'boolean') {
+      applyWaveState(state.waveOn);
+    }
+    if (state.rainLevel === 'light' || state.rainLevel === 'heavy') {
+      rainLevel = state.rainLevel;
+    }
+    if (typeof state.thunderOn === 'boolean') {
+      thunderOn = state.thunderOn;
+    }
+    if (state.themeMode) {
+      themeMode = state.themeMode;
+      Object.entries(tBtns).forEach(([k, x]) => x.classList.toggle('on', k === themeMode));
+      setTheme(themeMode === 'auto' ? autoId() : themeMode);
+    } else {
+      syncRainUI();
+    }
+    if (Array.isArray(state.wishes) && msgs.length === 0) {
+      state.wishes.slice(-MAX_CORNER).forEach(addQuietToStack);
+    }
+  });
+
+  hilltopSocket.on('hilltop action', (data) => {
+    if (!data) return;
+    if (data.action === 'chat' && data.text) {
+      if (!document.body.classList.contains('ready')) addQuietToStack(data.text);
+      else sendMsg(data.text);
+    } else if (data.action === 'theme' && data.themeMode) {
+      themeMode = data.themeMode;
+      Object.entries(tBtns).forEach(([k, x]) => x.classList.toggle('on', k === themeMode));
+      setTheme(themeMode === 'auto' ? autoId() : themeMode);
+    } else if (data.action === 'rain-level') {
+      rainLevel = data.rainLevel === 'heavy' ? 'heavy' : 'light';
+      syncRainUI();
+    } else if (data.action === 'thunder-toggle') {
+      thunderOn = !!data.thunderOn;
+      if (thunderOn) nextBoltAt = performance.now() + rand(1200, 3200);
+      syncRainUI();
+    } else if (data.action === 'thunder-strike') {
+      if (thunderOn || data.immediate) {
+        spawnLightning(performance.now(), false, data.xRatio);
+      }
+    } else if (data.action === 'fog-toggle') {
+      applyFogState(!!data.fogOn);
+    } else if (data.action === 'wave-toggle') {
+      applyWaveState(!!data.waveOn);
+    } else if (data.action === 'bird-chirp') {
+      if (Snd.isNatOn() && Snd.isBirdsOn()) {
+        Snd.chirp(true, data.sp, data.pan);
+      }
+    } else if (data.action === 'rooster-crow') {
+      if (Snd.isNatOn() && Snd.isBirdsOn()) {
+        Snd.rooster(true, data.base, data.pan);
+      }
+    }
+  });
+
+  $('bar').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('txt').value.trim(); if (!v) return;
+    if (hilltopSocket && hilltopSocket.connected) {
+      hilltopSocket.emit('hilltop action', { action: 'chat', text: v });
+    } else {
+      sendMsg(v);
+    }
+    $('txt').value = ''; $('hint').classList.add('off');
+  });
+
+  $('rainLightBtn').addEventListener('click', () => {
+    if (hilltopSocket && hilltopSocket.connected) hilltopSocket.emit('hilltop action', { action: 'rain-level', rainLevel: 'light' });
+    else { rainLevel = 'light'; syncRainUI(); }
+  });
+  $('rainHeavyBtn').addEventListener('click', () => {
+    if (hilltopSocket && hilltopSocket.connected) hilltopSocket.emit('hilltop action', { action: 'rain-level', rainLevel: 'heavy' });
+    else { rainLevel = 'heavy'; nextBoltAt = Math.min(nextBoltAt, performance.now() + 2200); syncRainUI(); }
+  });
+  $('thunderBtn').addEventListener('click', () => {
+    const next = !thunderOn;
+    if (hilltopSocket && hilltopSocket.connected) hilltopSocket.emit('hilltop action', { action: 'thunder-toggle', thunderOn: next });
+    else { thunderOn = next; if (thunderOn) nextBoltAt = performance.now() + rand(1200, 3200); syncRainUI(); }
+  });
+  $('testThunderBtn').addEventListener('click', () => {
+    Snd.init();
+    if (!Snd.isNatOn()) { Snd.setNatEnabled(true); syncNatBtn(); }
+    if (hilltopSocket && hilltopSocket.connected) {
+      hilltopSocket.emit('hilltop action', { action: 'thunder-strike', xRatio: rand(0.14, 0.86), immediate: true });
+    } else {
+      spawnLightning(performance.now(), true);
+    }
+  });
+
+  $('fogBtn').addEventListener('click', () => {
+    const next = !fogOn;
+    if (hilltopSocket && hilltopSocket.connected) hilltopSocket.emit('hilltop action', { action: 'fog-toggle', fogOn: next });
+    else applyFogState(next);
+  });
+
+  $('waveBtn').addEventListener('click', () => {
+    const next = !waveOn;
+    if (hilltopSocket && hilltopSocket.connected) hilltopSocket.emit('hilltop action', { action: 'wave-toggle', waveOn: next });
+    else applyWaveState(next);
+  });
+
+  $('testBirdBtn').addEventListener('click', () => {
+    Snd.init();
+    if (!Snd.isNatOn()) { Snd.setNatEnabled(true); syncNatBtn(); }
+    if (!Snd.isBirdsOn()) { Snd.setBirdsEnabled(true); syncBirdBtn(); }
+    if (hilltopSocket && hilltopSocket.connected) hilltopSocket.emit('hilltop action', { action: 'bird-chirp' });
+    else Snd.chirp(true);
+  });
+  $('testRoosterBtn').addEventListener('click', () => {
+    Snd.init();
+    if (!Snd.isNatOn()) { Snd.setNatEnabled(true); syncNatBtn(); }
+    if (!Snd.isBirdsOn()) { Snd.setBirdsEnabled(true); syncBirdBtn(); }
+    if (hilltopSocket && hilltopSocket.connected) hilltopSocket.emit('hilltop action', { action: 'rooster-crow' });
+    else Snd.rooster(true);
+  });
+
+  let drag = null;
+  fxc.addEventListener('pointerdown', e => {
+    if (!mouseLookOn) return;
+    drag = { x: e.clientX, l: lookT };
+  });
+  window.addEventListener('pointermove', e => {
+    if (!mouseLookOn) return;
+    if (drag) lookT = clamp(drag.l - (e.clientX - drag.x) * .35, -W * .07, W * .07);
+    else if (e.pointerType === 'mouse') lookT = (e.clientX / W - .5) * W * .12;
+  });
+  window.addEventListener('pointerup', () => { drag = null; });
+  window.addEventListener('pointerdown', () => { Snd.init(); }, { passive: true });
+
+  function resize() {
+    const nw = window.innerWidth, nh = window.innerHeight;
+    if (W && nw === W && (document.activeElement === $('txt') || Math.abs(nh - H) < 120)) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2); W = nw; H = nh;
+    [cv, fxc].forEach(c => { c.width = Math.ceil(W * DPR); c.height = Math.ceil(H * DPR); c.style.width = W + 'px'; c.style.height = H + 'px'; });
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); fx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    hy = H * .36; U = clamp(Math.min(W * .0021, H * .0017), .55, 1.6);
+    applyThemeGeometry();
+    buildSky(); buildClouds(); renderTerrain(); buildWorld();
+    flocks = [newFlock(true, true), newFlock(true, true), newFlock(true, false), newFlock(true, false), newFlock(true, false)];
+    pollen = Array.from({ length: TH_ID === 'night' ? 80 : 50 }, () => ({ x: rand(0, W), y: rand(H * .3, H * .95), z: rand(.3, 1), ph: rand(0, TAU), r: rand(.8, 1.8) }));
+    initWeatherParticles();
+    syncRainUI();
+    msgs.forEach(m => { m.w = m.el.offsetWidth; m.h = m.el.offsetHeight; m.fs = parseFloat(getComputedStyle(m.el).fontSize); });
+  }
+
+  let rzT = null;
+  window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(resize, 250); });
+  applyTheme(autoId());
+  resize();
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const t = (now - T0) / 1000;
+    lookX += (lookT - lookX) * (1 - Math.exp(-dt * 4));
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    drawSky(t, dt); drawWorld(t, dt); drawBirds(t, dt); drawFG(t); drawOverlay();
+    updateCarriers(now, dt); updateMsgs(now, dt);
+    fx.clearRect(0, 0, W, H); drawWeather(t, dt, now); drawCarriers(); drawSparks(dt);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -3,19 +3,86 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PRINCESS.CHAT - Trang Quản Trị Admin</title>
+  <title>PRINCESS - Trang Quản Trị Admin</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffe680'/%3E%3Cstop offset='50%25' stop-color='%23ffb830'/%3E%3Cstop offset='100%25' stop-color='%23ff6b9d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' stroke='%23fff6cc' stroke-width='2' stroke-linejoin='round' d='M10 46L6 20l15 11 11-17 11 17 15-11-4 26z'/%3E%3Crect x='10' y='48' width='44' height='7' rx='3.5' fill='%23ffb830' stroke='%23fff6cc' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='11' r='3.5' fill='%23ff7eb6'/%3E%3Ccircle cx='6' cy='18' r='2.8' fill='%23ffe680'/%3E%3Ccircle cx='58' cy='18' r='2.8' fill='%23ffe680'/%3E%3Ccircle cx='32' cy='38' r='3.5' fill='%23ff5c93'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    :root, body.theme-aurora {
+      --bg-body: radial-gradient(ellipse at 18% 12%, rgba(28, 198, 175, 0.22), transparent 46%),
+                 radial-gradient(ellipse at 82% 16%, rgba(137, 78, 255, 0.28), transparent 48%),
+                 linear-gradient(160deg, #070b18 0%, #0e1430 55%, #090d1c 100%);
+      --panel: rgba(15, 22, 46, 0.84);
+      --card: rgba(22, 31, 64, 0.8);
+      --input: rgba(11, 16, 36, 0.92);
+      --header: linear-gradient(90deg, rgba(28, 40, 82, 0.94), rgba(46, 26, 78, 0.88));
+      --border: rgba(142, 162, 255, 0.28);
+      --text: #eef3ff;
+      --sub: #a0add1;
+      --gold: #facc15;
+      --green: #4ade80;
+    }
+    body.theme-noel {
+      --bg-body: radial-gradient(ellipse at 50% 0%, rgba(44, 130, 84, 0.3), transparent 55%),
+                 linear-gradient(170deg, #071e14 0%, #0c2b1c 55%, #06170f 100%);
+      --panel: rgba(11, 40, 27, 0.88);
+      --card: rgba(98, 22, 26, 0.78);
+      --input: rgba(8, 28, 19, 0.92);
+      --header: linear-gradient(90deg, rgba(16, 56, 37, 0.96), rgba(88, 22, 26, 0.88));
+      --border: rgba(227, 184, 92, 0.44);
+      --text: #f7f4ea;
+      --sub: #c2d4c2;
+      --gold: #fde047;
+      --green: #4ade80;
+    }
+    body.theme-tet {
+      --bg-body: radial-gradient(ellipse at 20% 10%, rgba(255, 195, 77, 0.18), transparent 46%),
+                 linear-gradient(165deg, #5e0810 0%, #800d17 48%, #47050a 100%);
+      --panel: rgba(74, 9, 15, 0.86);
+      --card: rgba(98, 14, 22, 0.82);
+      --input: rgba(54, 6, 11, 0.92);
+      --header: linear-gradient(90deg, rgba(112, 14, 22, 0.96), rgba(145, 28, 22, 0.9));
+      --border: rgba(246, 196, 86, 0.46);
+      --text: #fff5ea;
+      --sub: #f0c7be;
+      --gold: #ffd369;
+      --green: #fde047;
+    }
+    body.theme-dark {
+      --bg-body: #000000;
+      --panel: #060709;
+      --card: #0d1015;
+      --input: #14171d;
+      --header: linear-gradient(180deg, #23272e 0%, #12151a 100%);
+      --border: #2c313a;
+      --text: #eef2f7;
+      --sub: #9ca3af;
+      --gold: #facc15;
+      --green: #22c55e;
+    }
+    body.light {
+      --bg-body: #ffffff;
+      --panel: #ffffff;
+      --card: #f8fafc;
+      --input: #f1f5f9;
+      --header: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      --border: #d8e0ea;
+      --text: #0f172a;
+      --sub: #475569;
+      --gold: #d97706;
+      --green: #15803d;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body, input, button, select {
       font-family: "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif;
     }
 
     body {
-      background: #000000;
-      color: #e5e7eb;
+      background: var(--bg-body);
+      background-attachment: fixed;
+      color: var(--text);
       min-height: 100vh;
       display: flex;
       justify-content: center;
@@ -24,47 +91,51 @@
 
     .container {
       width: 100%;
-      max-width: 960px;
+      max-width: 980px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
     .box {
-      background: #06080a;
-      border: 1px solid #2c313a;
-      border-radius: 8px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       overflow: hidden;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.25);
+    }
+    body.light .box, body.light .stat-card {
+      box-shadow: 0 3px 14px rgba(15, 23, 42, 0.06);
     }
 
-    /* Banner Admin */
     .admin-header {
-      background: linear-gradient(135deg, #1f242c 0%, #0d1014 100%);
+      background: var(--header);
       padding: 14px 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      border-bottom: 1px solid #2c313a;
+      border-bottom: 1px solid var(--border);
     }
     .admin-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #facc15;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--gold);
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .admin-sub { font-size: 0.84rem; color: #9ca3af; margin-top: 2px; }
-    .header-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .admin-sub { font-size: 0.84rem; color: var(--sub); margin-top: 3px; }
+    .header-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     .btn {
       padding: 8px 14px;
-      border-radius: 6px;
-      border: 1px solid #374151;
-      background: #141820;
-      color: #e5e7eb;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
       font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
@@ -73,227 +144,159 @@
       align-items: center;
       gap: 5px;
     }
-    .btn:hover { border-color: #60a5fa; color: #fff; }
+    .btn:hover { border-color: #60a5fa; }
     .btn-blue { background: #1d6bf3; border-color: #1d6bf3; color: #fff; }
     .btn-blue:hover { background: #1557cc; }
     .btn-green { background: #15803d; border-color: #15803d; color: #fff; }
-    .btn-green:hover { background: #166534; }
     .btn-orange { background: #b45309; border-color: #b45309; color: #fff; }
-    .btn-orange:hover { background: #92400e; }
     .btn-red { background: #991b1b; border-color: #991b1b; color: #fff; }
-    .btn-red:hover { background: #7f1d1d; }
     .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
 
-    /* Màn hình báo lỗi quyền */
-    .denied-box {
-      padding: 36px 20px;
-      text-align: center;
-      line-height: 1.7;
-    }
+    .denied-box { padding: 36px 20px; text-align: center; line-height: 1.7; }
     .denied-box h2 { color: #f87171; margin-bottom: 10px; }
-    .denied-box code {
-      background: #1c2026;
-      padding: 2px 7px;
-      border-radius: 4px;
-      color: #facc15;
-    }
+    .denied-box code { background: var(--input); padding: 2px 7px; border-radius: 4px; color: var(--gold); }
 
-    /* 4 Thẻ thống kê */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .stat-card {
-      background: #0b0e13;
-      border: 1px solid #2c313a;
-      border-radius: 8px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       padding: 14px;
     }
-    .stat-label { font-size: 0.82rem; color: #9ca3af; }
-    .stat-value { font-size: 1.45rem; font-weight: 700; margin-top: 6px; }
-    .v-green { color: #22c55e; }
-    .v-blue { color: #60a5fa; }
-    .v-orange { color: #f59e0b; }
-    .v-gold { color: #facc15; }
+    .stat-label { font-size: 0.82rem; color: var(--sub); }
+    .stat-value { font-size: 1.45rem; font-weight: 800; margin-top: 6px; }
+    .v-green { color: var(--green); }
+    .v-blue { color: #3b82f6; }
+    .v-orange { color: #d97706; }
+    .v-gold { color: var(--gold); }
 
-    /* Tabs */
-    .tabs {
-      display: flex;
-      background: #11151b;
-      border-bottom: 1px solid #2c313a;
-    }
+    .tabs { display: flex; background: var(--input); border-bottom: 1px solid var(--border); }
     .tab-btn {
-      flex: 1;
-      padding: 12px;
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      color: #9ca3af;
-      font-size: 0.94rem;
-      font-weight: 700;
-      cursor: pointer;
+      flex: 1; padding: 12px; background: transparent; border: none;
+      border-bottom: 2px solid transparent; color: var(--sub);
+      font-size: 0.94rem; font-weight: 700; cursor: pointer;
     }
     .tab-btn.active {
-      color: #f59e0b;
-      border-bottom-color: #f59e0b;
-      background: rgba(245, 158, 11, 0.08);
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+      background: rgba(245, 158, 11, 0.1);
     }
 
     .panel-body { padding: 14px; }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-      align-items: center;
-    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
     .input-dark {
-      flex: 1;
-      min-width: 190px;
-      padding: 9px 12px;
-      background: #141820;
-      border: 1px solid #374151;
-      border-radius: 6px;
-      color: #f8fafc;
-      font-size: 0.9rem;
-      outline: none;
+      flex: 1; min-width: 190px; padding: 9px 12px;
+      background: var(--input); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 0.92rem; outline: none;
     }
-    .input-dark:focus { border-color: #3b82f6; }
+    .input-dark:focus { border-color: #60a5fa; }
 
-    /* Danh sách thành viên */
     .user-list { display: flex; flex-direction: column; gap: 8px; }
     .user-row {
-      background: #0d1016;
-      border: 1px solid #252b34;
-      border-radius: 8px;
-      padding: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .user-row.banned { border-color: #7f1d1d; background: #1a0b0d; }
+    .user-row.banned { border-color: #ef4444; background: rgba(127, 29, 29, 0.25); }
+    body.light .user-row.banned { background: #fef2f2; }
 
     .u-info { display: flex; flex-direction: column; gap: 4px; }
     .u-top { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-weight: 700; }
-    .badge {
-      font-size: 0.72rem;
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-weight: 700;
-    }
-    .b-id { background: #1e293b; color: #f59e0b; }
-    .b-admin { background: #7c2d12; color: #fdba74; }
-    .b-vip { background: #4c1d95; color: #ddd6fe; }
-    .b-mod { background: #064e3b; color: #6ee7b7; }
-    .b-member { background: #1f2937; color: #9ca3af; }
+    .badge { font-size: 0.72rem; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
+    .b-id { background: rgba(30, 41, 59, 0.8); color: #fbbf24; }
+    body.light .b-id { background: #fef3c7; color: #b45309; }
+    .b-admin { background: #9a3412; color: #ffedd5; }
+    .b-vip { background: #5b21b6; color: #ede9fe; }
+    .b-mod { background: #065f46; color: #d1fae5; }
+    .b-member { background: rgba(55, 65, 81, 0.65); color: #e5e7eb; }
+    body.light .b-member { background: #e2e8f0; color: #334155; }
     .b-banned { background: #991b1b; color: #fecaca; }
 
-    .u-sub { font-size: 0.83rem; color: #9ca3af; }
+    .u-sub { font-size: 0.83rem; color: var(--sub); }
     .u-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
-    /* Danh sách tin nhắn */
     .msg-row {
-      background: #0d1016;
-      border: 1px solid #252b34;
-      border-radius: 8px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;
     }
-    .m-meta { font-size: 0.82rem; color: #9ca3af; margin-bottom: 4px; }
-    .m-meta strong { color: #f59e0b; }
-    .m-room { color: #38bdf8; font-weight: 600; }
-    .m-text { font-size: 0.92rem; color: #22c55e; word-break: break-word; }
+    .m-meta { font-size: 0.82rem; color: var(--sub); margin-bottom: 4px; }
+    .m-meta strong { color: var(--gold); }
+    .m-room { color: #0284c7; font-weight: 600; }
+    .m-text { font-size: 0.92rem; color: var(--green); word-break: break-word; }
 
-    /* Thông báo nổi (Toast) */
     .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #15803d;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-      display: none;
-      z-index: 200;
+      position: fixed; bottom: 20px; right: 20px; background: #15803d; color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 0.9rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5); display: none; z-index: 200;
     }
     .toast.err { background: #b91c1c; }
     .toast.show { display: block; }
 
-    /* Modal */
     .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 150;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 150;
     }
     .modal-overlay.open { display: flex; }
     .modal-box {
-      width: 100%;
-      max-width: 440px;
-      background: #0c0f14;
-      border: 1px solid #374151;
-      border-radius: 10px;
-      overflow: hidden;
+      width: 100%; max-width: 440px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
     }
     .modal-head {
-      background: #181c24;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      color: #facc15;
-      border-bottom: 1px solid #2c313a;
+      background: var(--header); padding: 12px 16px; display: flex;
+      justify-content: space-between; align-items: center; font-weight: 700;
+      color: var(--gold); border-bottom: 1px solid var(--border);
     }
     .modal-body { padding: 16px; }
     .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 0.85rem; color: #22c55e; font-weight: 600; margin-bottom: 5px; }
+    .field label { display: block; font-size: 0.85rem; color: var(--green); font-weight: 600; margin-bottom: 5px; }
     .field .input-dark { width: 100%; }
 
     .hidden { display: none !important; }
 
     @media (max-width: 680px) {
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      input, select { font-size: 16px !important; }
     }
   </style>
 </head>
-<body>
+<body class="theme-aurora">
   <div class="container">
-    <!-- HEADER -->
     <div class="box">
       <div class="admin-header">
         <div>
-          <div class="admin-title">🛡️ PRINCESS.CHAT · QUẢN TRỊ ADMIN</div>
+          <div class="admin-title">
+            <svg width="26" height="26" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="crownAdm" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fff0a6"/><stop offset="50%" stop-color="#ffbe3b"/><stop offset="100%" stop-color="#ff6ca3"/>
+                </linearGradient>
+              </defs>
+              <path fill="url(#crownAdm)" stroke="#fff7d6" stroke-width="2" stroke-linejoin="round" d="M10 46L6 21l15 11 11-18 11 18 15-11-4 25z"/>
+              <rect x="10" y="48" width="44" height="7" rx="3.5" fill="#ffbe3b" stroke="#fff7d6" stroke-width="1.5"/>
+            </svg>
+            <span>PRINCESS · QUẢN TRỊ ADMIN</span>
+          </div>
           <div class="admin-sub" id="admin-welcome">Đang kiểm tra quyền truy cập...</div>
         </div>
         <div class="header-btns">
+          <select class="btn" id="admin-theme-select" style="padding:7px 10px;">
+            <option value="aurora">🌌 Cực quang</option>
+            <option value="noel">🎄 Noel</option>
+            <option value="tet">🧧 Tết</option>
+            <option value="dark">🌑 Dark</option>
+            <option value="light">☀️ Light</option>
+          </select>
           <a class="btn btn-blue" href="/home">🏠 Về Trang chủ</a>
           <button class="btn btn-red" id="btn-logout">Đăng xuất</button>
         </div>
       </div>
     </div>
 
-    <!-- MÀN HÌNH CHẶN NẾU CHƯA PHẢI ADMIN -->
     <div class="box hidden" id="denied-view">
       <div class="denied-box">
         <h2>🚫 Không có quyền truy cập Admin</h2>
         <p id="denied-msg">Tài khoản hiện tại của bạn chưa được cấp quyền Quản trị viên.</p>
-        <p style="margin-top:10px; color:#9ca3af; font-size:0.88rem;">
+        <p style="margin-top:10px; color:var(--sub); font-size:0.88rem;">
           Nếu bạn là chủ Web: Vào <strong>MongoDB Atlas → Data Explorer → princess_chat → users</strong>,<br>
           bấm sửa tài khoản của bạn đổi <code>role</code> thành <code>Admin</code> rồi bấm F5 lại trang này!
         </p>
@@ -303,9 +306,7 @@
       </div>
     </div>
 
-    <!-- NỘI DUNG CHÍNH ADMIN -->
     <div id="admin-main" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
-      <!-- 4 Ô THỐNG KÊ -->
       <div class="stats-grid">
         <div class="stat-card">
           <div class="stat-label">👥 Tổng thành viên</div>
@@ -325,14 +326,12 @@
         </div>
       </div>
 
-      <!-- BẢNG ĐIỀU KHIỂN 2 TAB -->
       <div class="box">
         <div class="tabs">
           <button class="tab-btn active" data-tab="users">👥 Quản lý Thành viên</button>
           <button class="tab-btn" data-tab="messages">💬 Quản lý Tin nhắn</button>
         </div>
 
-        <!-- TAB 1: THÀNH VIÊN -->
         <div class="panel-body" id="tab-users">
           <div class="toolbar">
             <input class="input-dark" id="search-user" placeholder="Tìm theo ID (1001), Tên tài khoản hoặc Gmail..." />
@@ -342,7 +341,6 @@
           <div class="user-list" id="user-list">Đang tải...</div>
         </div>
 
-        <!-- TAB 2: TIN NHẮN -->
         <div class="panel-body hidden" id="tab-messages">
           <div class="toolbar">
             <select class="input-dark" id="room-filter" style="max-width:220px;">
@@ -361,12 +359,11 @@
     </div>
   </div>
 
-  <!-- MODAL SỬA / RESET PASS -->
   <div class="modal-overlay" id="modal">
     <div class="modal-box">
       <div class="modal-head">
         <span id="modal-title">Thao tác</span>
-        <button style="background:none;border:none;color:#9ca3af;font-size:1.2rem;cursor:pointer;" id="modal-close">✕</button>
+        <button style="background:none;border:none;color:var(--sub);font-size:1.2rem;cursor:pointer;" id="modal-close">✕</button>
       </div>
       <div class="modal-body" id="modal-body"></div>
     </div>
@@ -375,6 +372,16 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    const themeSel = document.getElementById('admin-theme-select');
+    function applyAdminTheme(t) {
+      if (!['aurora', 'noel', 'tet', 'dark', 'light'].includes(t)) t = 'aurora';
+      document.body.className = (t === 'light') ? 'light' : ('theme-' + t);
+      themeSel.value = t;
+      localStorage.setItem('wap_theme', t);
+    }
+    applyAdminTheme(localStorage.getItem('wap_theme') || 'aurora');
+    themeSel.addEventListener('change', () => applyAdminTheme(themeSel.value));
+
     const token = localStorage.getItem('wap_token') || sessionStorage.getItem('wap_token');
     let myAdminId = null;
 
@@ -401,7 +408,6 @@
       return data;
     }
 
-    // Modal helpers
     const modal = document.getElementById('modal');
     function openModal(title, renderFn) {
       document.getElementById('modal-title').textContent = title;
@@ -414,7 +420,6 @@
     document.getElementById('modal-close').onclick = closeModal;
     modal.onclick = (e) => { if (e.target === modal) closeModal(); };
 
-    // Chuyển tab
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -427,7 +432,6 @@
       };
     });
 
-    // 1. Tải thống kê
     async function loadStats() {
       const s = await api('/api/admin/stats');
       myAdminId = s.admin.memberId;
@@ -438,7 +442,6 @@
       document.getElementById('st-xu').textContent = fmt(s.totalXu);
     }
 
-    // 2. Tải danh sách thành viên
     function roleBadgeClass(role) {
       if (role === 'Admin') return 'b-admin';
       if (role === 'VIP') return 'b-vip';
@@ -454,7 +457,7 @@
         const data = await api('/api/admin/users?q=' + encodeURIComponent(q));
         listEl.innerHTML = '';
         if (!data.users.length) {
-          listEl.innerHTML = '<div style="padding:18px;text-align:center;color:#9ca3af;">Không tìm thấy thành viên nào.</div>';
+          listEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--sub);">Không tìm thấy thành viên nào.</div>';
           return;
         }
         data.users.forEach(u => {
@@ -496,13 +499,11 @@
           const actions = document.createElement('div');
           actions.className = 'u-actions';
 
-          // Nút Reset mật khẩu
           const resetBtn = document.createElement('button');
           resetBtn.className = 'btn btn-sm btn-orange';
           resetBtn.textContent = '🔑 Đổi Pass';
           resetBtn.onclick = () => openResetPassModal(u);
 
-          // Nút Sửa Xu / Role
           const editBtn = document.createElement('button');
           editBtn.className = 'btn btn-sm btn-blue';
           editBtn.textContent = '✏️ Sửa';
@@ -510,7 +511,6 @@
 
           actions.append(resetBtn, editBtn);
 
-          // Không hiện nút Khóa/Xóa cho chính mình
           if (u.memberId !== myAdminId) {
             const banBtn = document.createElement('button');
             banBtn.className = 'btn btn-sm ' + (u.banned ? 'btn-green' : 'btn-red');
@@ -551,7 +551,6 @@
       }
     }
 
-    // Modal Reset Mật khẩu
     function openResetPassModal(u) {
       openModal(`🔑 Đặt lại mật khẩu cho ${u.username} (ID: ${u.memberId})`, (body) => {
         body.innerHTML = `
@@ -575,7 +574,6 @@
       });
     }
 
-    // Modal Sửa Xu / Vàng / C.top / Chức vụ
     function openEditUserModal(u) {
       openModal(`✏️ Chỉnh sửa ${u.username} (ID: ${u.memberId})`, (body) => {
         body.innerHTML = `
@@ -621,7 +619,6 @@
       });
     }
 
-    // 3. Tải & Xóa tin nhắn
     async function loadMessages() {
       const room = document.getElementById('room-filter').value;
       const listEl = document.getElementById('msg-list');
@@ -630,7 +627,7 @@
         const data = await api('/api/admin/messages?room=' + encodeURIComponent(room));
         listEl.innerHTML = '';
         if (!data.messages.length) {
-          listEl.innerHTML = '<div style="padding:18px;text-align:center;color:#9ca3af;">Chưa có tin nhắn nào.</div>';
+          listEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--sub);">Chưa có tin nhắn nào.</div>';
           return;
         }
         data.messages.forEach(m => {
@@ -694,19 +691,18 @@
     document.getElementById('btn-logout').onclick = () => {
       localStorage.removeItem('wap_token');
       sessionStorage.removeItem('wap_token');
-      window.location.href = '/';
+      window.location.replace('/');
     };
 
-    // Khởi chạy kiểm tra quyền Admin
     (async function initAdmin() {
-      if (!token) { window.location.href = '/'; return; }
+      if (!token) { window.location.replace('/'); return; }
       try {
         await loadStats();
         document.getElementById('admin-main').classList.remove('hidden');
         loadUsers();
       } catch (e) {
         if (e.status === 401) {
-          window.location.href = '/';
+          window.location.replace('/');
         } else {
           document.getElementById('admin-welcome').textContent = 'Truy cập bị từ chối';
           document.getElementById('denied-msg').textContent = e.message;

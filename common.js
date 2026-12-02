@@ -3,6 +3,100 @@ let currentUser = null;
 let totalMembers = 0;
 let socket = null;
 
+const THEME_LABELS = {
+  aurora: 'Cực quang',
+  noel: 'Noel',
+  tet: 'Tết',
+  dark: 'Dark',
+  light: 'Light'
+};
+
+const CROWN_SVG_FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffe680'/%3E%3Cstop offset='50%25' stop-color='%23ffb830'/%3E%3Cstop offset='100%25' stop-color='%23ff6b9d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' stroke='%23fff6cc' stroke-width='2' stroke-linejoin='round' d='M10 46L6 20l15 11 11-17 11 17 15-11-4 26z'/%3E%3Crect x='10' y='48' width='44' height='7' rx='3.5' fill='%23ffb830' stroke='%23fff6cc' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='11' r='3.5' fill='%23ff7eb6'/%3E%3Ccircle cx='6' cy='18' r='2.8' fill='%23ffe680'/%3E%3Ccircle cx='58' cy='18' r='2.8' fill='%23ffe680'/%3E%3Ccircle cx='32' cy='38' r='3.5' fill='%23ff5c93'/%3E%3C/svg%3E";
+
+function ensureCrownFavicon() {
+  let link = document.querySelector('link[rel="icon"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'icon';
+    link.type = 'image/svg+xml';
+    document.head.appendChild(link);
+  }
+  link.href = CROWN_SVG_FAVICON;
+}
+
+function initThemeFxLayer() {
+  if (document.getElementById('theme-fx-layer')) return;
+  const layer = document.createElement('div');
+  layer.id = 'theme-fx-layer';
+  layer.className = 'theme-fx-layer';
+  layer.setAttribute('aria-hidden', 'true');
+
+  const starWrap = document.createElement('div');
+  starWrap.className = 'theme-fx-star';
+  starWrap.innerHTML = `
+    <svg width="100%" height="100%" style="position:fixed;inset:0;">
+      <circle cx="8%" cy="14%" r="1.6" fill="#fff" opacity="0.7"/>
+      <circle cx="22%" cy="9%" r="1.3" fill="#8df7ff" opacity="0.8"/>
+      <circle cx="72%" cy="13%" r="1.8" fill="#ffd1ef" opacity="0.75"/>
+      <circle cx="91%" cy="22%" r="1.5" fill="#fff" opacity="0.65"/>
+      <circle cx="14%" cy="68%" r="1.4" fill="#8df7ff" opacity="0.55"/>
+      <circle cx="88%" cy="76%" r="1.7" fill="#fff" opacity="0.6"/>
+    </svg>
+  `;
+
+  const snowWrap = document.createElement('div');
+  snowWrap.className = 'theme-fx-snow';
+  for (let i = 0; i < 14; i++) {
+    const d = document.createElement('span');
+    d.className = 'fx-drop';
+    d.textContent = i % 2 === 0 ? '❄' : '•';
+    d.style.left = (i * 7 + Math.random() * 5) + '%';
+    d.style.color = '#ffffff';
+    d.style.fontSize = (10 + (i % 4) * 3) + 'px';
+    d.style.animationDuration = (7 + (i % 5) * 2) + 's';
+    d.style.animationDelay = (-i * 0.9) + 's';
+    snowWrap.appendChild(d);
+  }
+
+  const blossomWrap = document.createElement('div');
+  blossomWrap.className = 'theme-fx-blossom';
+  const petals = ['🌸', '🌼', '💮'];
+  for (let i = 0; i < 12; i++) {
+    const d = document.createElement('span');
+    d.className = 'fx-drop';
+    d.textContent = petals[i % petals.length];
+    d.style.left = (i * 8 + Math.random() * 5) + '%';
+    d.style.fontSize = (12 + (i % 3) * 3) + 'px';
+    d.style.animationDuration = (8 + (i % 4) * 2) + 's';
+    d.style.animationDelay = (-i * 1.1) + 's';
+    blossomWrap.appendChild(d);
+  }
+
+  layer.append(starWrap, snowWrap, blossomWrap);
+  document.body.prepend(layer);
+}
+
+function getSavedTheme() {
+  const saved = localStorage.getItem('wap_theme');
+  if (saved && THEME_LABELS[saved]) return saved;
+  return 'aurora';
+}
+
+function applyTheme(theme) {
+  if (!THEME_LABELS[theme]) theme = 'aurora';
+  document.body.classList.remove('theme-aurora', 'theme-noel', 'theme-tet', 'theme-dark', 'light');
+  if (theme === 'light') {
+    document.body.classList.add('light');
+  } else {
+    document.body.classList.add('theme-' + theme);
+  }
+  localStorage.setItem('wap_theme', theme);
+  const sel = document.getElementById('theme-select');
+  if (sel) sel.value = theme;
+  const ver = document.getElementById('theme-ver-label');
+  if (ver) ver.textContent = `Version: 3.5.0 | ${THEME_LABELS[theme]}`;
+}
+
 function fmt(n) { return Number(n || 0).toLocaleString('vi-VN'); }
 function genderIcon(g) { return g === 'Nam' ? '👨' : '👩'; }
 
@@ -76,7 +170,7 @@ function openInfoModal(title, text) {
 function openSearchNickModal() {
   openModal('🔍 Tìm kiếm thành viên', (body) => {
     body.innerHTML = `
-      <label style="color:#22c55e;font-weight:600;">Nhập ID hoặc Tên nick đang online:</label>
+      <label style="color:var(--green);font-weight:600;">Nhập ID hoặc Tên nick đang online:</label>
       <input class="m-input" id="sm-search-val" placeholder="Ví dụ: 1 hoặc tên thành viên..." />
       <div id="sm-search-res" style="margin-bottom:10px;font-size:0.86rem;"></div>
       <button class="m-btn" id="sm-search-go" style="width:100%;">Tìm kiếm</button>
@@ -129,7 +223,7 @@ function openShopModal() {
       { icon: '👑', name: 'Vương miện', price: 3000 },
       { icon: '💍', name: 'Nhẫn kim cương', price: 5000 }
     ];
-    body.innerHTML = `<div style="margin-bottom:10px;color:#9ca3af;">Số dư hiện tại: <strong style="color:#facc15;">${fmt(currentUser ? currentUser.xu : 0)} Xu</strong></div>`;
+    body.innerHTML = `<div style="margin-bottom:10px;color:var(--text-sub);">Số dư hiện tại: <strong style="color:#facc15;">${fmt(currentUser ? currentUser.xu : 0)} Xu</strong></div>`;
     items.forEach(it => {
       const row = document.createElement('div');
       row.className = 'list-row';
@@ -137,7 +231,7 @@ function openShopModal() {
       body.appendChild(row);
     });
     const note = document.createElement('div');
-    note.style.cssText = 'margin-top:12px;font-size:0.83rem;color:#22c55e;';
+    note.style.cssText = 'margin-top:12px;font-size:0.83rem;color:var(--green);';
     note.textContent = '💡 Vào Trang cá nhân của bạn bè bấm nút "🎁 Tặng quà" để mua và gửi tặng ngay!';
     body.appendChild(note);
   });
@@ -196,9 +290,9 @@ function openImagePickerModal({ title = '📷 Tải ảnh lên', maxW = 800, max
           <input type="file" id="pick-cam" accept="image/*" capture="environment" style="display:none;" />
         </label>
       </div>
-      <label style="color:#22c55e;font-weight:600;font-size:0.84rem;">Hoặc dán link ảnh (nếu có):</label>
+      <label style="color:var(--green);font-weight:600;font-size:0.84rem;">Hoặc dán link ảnh (nếu có):</label>
       <input class="m-input" id="pick-url" placeholder="https://..." />
-      ${showCaption ? '<label style="color:#22c55e;font-weight:600;font-size:0.84rem;">Lời nhắn kèm ảnh (tùy chọn):</label><input class="m-input" id="pick-caption" placeholder="Nhập nội dung..." />' : ''}
+      ${showCaption ? '<label style="color:var(--green);font-weight:600;font-size:0.84rem;">Lời nhắn kèm ảnh (tùy chọn):</label><input class="m-input" id="pick-caption" placeholder="Nhập nội dung..." />' : ''}
       <div class="img-preview-box" id="pick-preview-box"><img id="pick-preview-img" alt="Xem trước" /></div>
       <div id="pick-err" style="color:#f87171;font-size:0.84rem;margin-bottom:8px;"></div>
       <button class="m-btn" id="pick-ok" style="width:100%;">Xác nhận</button>
@@ -261,10 +355,9 @@ function doLogout() {
   sessionStorage.removeItem('wap_token');
   sessionStorage.removeItem('wap_bubble_dismissed');
   if (socket) socket.disconnect();
-  window.location.href = '/';
+  window.location.replace('/');
 }
 
-// ===== HIỆU ỨNG THIÊN THẦN KHI CLICK NÚT / LINK =====
 let angelNavTimer = null;
 
 function spawnAngelEffect(x, y) {
@@ -282,9 +375,7 @@ function spawnAngelEffect(x, y) {
   flyer.className = 'angel-flyer';
   flyer.innerHTML = `
     <svg width="48" height="48" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-      <!-- Vòng hào quang trên đầu -->
       <ellipse cx="32" cy="11" rx="10" ry="3.2" fill="none" stroke="#fde047" stroke-width="2.6"/>
-      <!-- Đôi cánh thiên thần trái/phải -->
       <g class="angel-wing-l">
         <path d="M27 29 C14 17, 4 21, 7 32 C9 37, 17 38, 26 34 Z" fill="#ffffff" stroke="#bae6fd" stroke-width="1.2"/>
         <path d="M24 33 C14 33, 9 38, 13 42 C17 44, 22 40, 26 36 Z" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/>
@@ -293,13 +384,10 @@ function spawnAngelEffect(x, y) {
         <path d="M37 29 C50 17, 60 21, 57 32 C55 37, 47 38, 38 34 Z" fill="#ffffff" stroke="#bae6fd" stroke-width="1.2"/>
         <path d="M40 33 C50 33, 55 38, 51 42 C47 44, 42 40, 38 36 Z" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/>
       </g>
-      <!-- Áo choàng thiên thần -->
       <path d="M25 29 Q32 26 39 29 L43 49 Q32 53 21 49 Z" fill="#e0f2fe" stroke="#ffffff" stroke-width="1.3"/>
       <path d="M28 32 Q32 35 36 32" fill="none" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/>
-      <!-- Đầu & tóc -->
       <circle cx="32" cy="22" r="8.2" fill="#fde68a"/>
       <circle cx="32" cy="23.5" r="7.2" fill="#fff1e6"/>
-      <!-- Mắt & má hồng cute -->
       <circle cx="29.3" cy="23.2" r="1.2" fill="#1e293b"/>
       <circle cx="34.7" cy="23.2" r="1.2" fill="#1e293b"/>
       <ellipse cx="27.2" cy="25.5" rx="1.7" ry="1" fill="#f9a8d4"/>
@@ -371,7 +459,6 @@ function initAngelClickEffect() {
   });
 }
 
-// ===== BONG BÓNG TIN NHẮN GẤU TRÚC CUTE =====
 let bubbleState = { count: 0, partnerId: null, partnerName: '' };
 let previewTimer = null;
 
@@ -384,25 +471,19 @@ function initChatBubble() {
   bubble.title = 'Bấm để mở tin nhắn · Kéo xuống dưới để xóa';
   bubble.innerHTML = `
     <svg width="46" height="46" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-      <!-- Tai gấu trúc -->
       <circle cx="16" cy="17" r="9" fill="#1e293b"/>
       <circle cx="48" cy="17" r="9" fill="#1e293b"/>
       <circle cx="16" cy="17" r="4" fill="#fbcfe8"/>
       <circle cx="48" cy="17" r="4" fill="#fbcfe8"/>
-      <!-- Đầu trắng tròn -->
       <ellipse cx="32" cy="35" rx="22" ry="20" fill="#ffffff"/>
-      <!-- Quầng mắt đen -->
       <ellipse cx="22" cy="33" rx="6.5" ry="7.8" transform="rotate(-18 22 33)" fill="#1e293b"/>
       <ellipse cx="42" cy="33" rx="6.5" ry="7.8" transform="rotate(18 42 33)" fill="#1e293b"/>
-      <!-- Mắt long lanh -->
       <circle cx="23" cy="32" r="2.3" fill="#ffffff"/>
       <circle cx="41" cy="32" r="2.3" fill="#ffffff"/>
       <circle cx="24" cy="31" r="0.9" fill="#38bdf8"/>
       <circle cx="40" cy="31" r="0.9" fill="#38bdf8"/>
-      <!-- Má hồng cute -->
       <ellipse cx="15" cy="41" rx="4.2" ry="2.5" fill="#f9a8d4"/>
       <ellipse cx="49" cy="41" rx="4.2" ry="2.5" fill="#f9a8d4"/>
-      <!-- Mũi & miệng cười -->
       <ellipse cx="32" cy="39" rx="3.2" ry="2.2" fill="#1e293b"/>
       <path d="M27 43 Q32 47 37 43" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
     </svg>
@@ -420,7 +501,6 @@ function initChatBubble() {
 
   document.body.append(preview, trash, bubble);
 
-  // Khôi phục vị trí đã lưu
   let pos = { side: 'right', top: Math.round(window.innerHeight * 0.65) };
   try {
     const saved = JSON.parse(localStorage.getItem('wap_bubble_pos') || 'null');
@@ -546,13 +626,33 @@ function hideChatBubble() {
 }
 
 function renderSharedLayout(activeTab) {
+  ensureCrownFavicon();
+  initThemeFxLayer();
+
   const headerEl = document.getElementById('wap-header');
   if (headerEl) {
     headerEl.innerHTML = `
       <div class="menu-backdrop" id="menu-backdrop"></div>
       <div class="box">
         <div class="banner">
-          <a href="/home" class="site-logo">PRINCESS</a>
+          <a href="/home" class="site-logo">
+            <svg class="crown-logo-ico" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="crownBrandGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fff0a6"/>
+                  <stop offset="50%" stop-color="#ffbe3b"/>
+                  <stop offset="100%" stop-color="#ff6ca3"/>
+                </linearGradient>
+              </defs>
+              <path fill="url(#crownBrandGrad)" stroke="#fff7d6" stroke-width="2.2" stroke-linejoin="round" d="M10 46L6 21l15 11 11-18 11 18 15-11-4 25z"/>
+              <rect x="10" y="48" width="44" height="7" rx="3.5" fill="#ffbe3b" stroke="#fff7d6" stroke-width="1.6"/>
+              <circle cx="32" cy="10" r="3.8" fill="#ff7eb6"/>
+              <circle cx="6" cy="18" r="3" fill="#fff0a6"/>
+              <circle cx="58" cy="18" r="3" fill="#fff0a6"/>
+              <circle cx="32" cy="38" r="3.6" fill="#ff4d8d"/>
+            </svg>
+            <span class="site-logo-text">PRINCESS</span>
+          </a>
           <div class="site-slogan">
             <span class="c-pink">Wap</span> <span class="c-green">chat</span> -
             <span class="c-blue">Kết</span> <span class="c-orange">bạn</span> -
@@ -591,7 +691,7 @@ function renderSharedLayout(activeTab) {
             <div class="sm-spacer"></div>
             <div class="sm-group">
               <button type="button" class="sm-item" id="sm-shop-btn"><span class="sm-ico">🛒</span><span>Cửa hàng</span></button>
-              <a href="/diendan" class="sm-item"><span class="sm-ico">👥</span><span>Diễn đàn</span></a>
+              <a href="/diendan" class="sm-item"><span class="sm-ico">💬</span><span>Diễn đàn</span></a>
               <a href="/home#chat-section" class="sm-item" id="sm-game-btn"><span class="sm-ico">🎮</span><span>Khu giải trí</span></a>
             </div>
             <div class="sm-spacer"></div>
@@ -615,7 +715,7 @@ function renderSharedLayout(activeTab) {
               <div class="user-currency">
                 <span class="gold-val">🥇 <span id="my-gold">0</span></span>
                 <span class="xu-val">🪙 <span id="my-xu">10.000</span></span>
-                <span style="color:#94a3b8;cursor:pointer;" onclick="event.preventDefault();openInfoModal('Kiếm Xu miễn phí','Mỗi lần nhắn tin trong Phòng chat sẽ tự động được thưởng +100 Xu và +1 điểm C.top!')">+</span>
+                <span style="color:var(--text-sub);cursor:pointer;" onclick="event.preventDefault();openInfoModal('Kiếm Xu miễn phí','Mỗi lần nhắn tin trong Phòng chat sẽ tự động được thưởng +100 Xu và +1 điểm C.top!')">+</span>
               </div>
             </div>
           </a>
@@ -668,11 +768,14 @@ function renderSharedLayout(activeTab) {
             <div>Chat kết bạn, Giải trí, Hẹn hò</div>
             <div>Giao diện:
               <select class="theme-select" id="theme-select">
-                <option value="dark">Dark</option>
-                <option value="light">Light</option>
+                <option value="aurora">🌌 Cực quang</option>
+                <option value="noel">🎄 Noel</option>
+                <option value="tet">🧧 Tết</option>
+                <option value="dark">🌑 Dark</option>
+                <option value="light">☀️ Light</option>
               </select>
             </div>
-            <div style="color:var(--text-sub);font-size:0.8rem;">Version: 3.5.0</div>
+            <div id="theme-ver-label" style="color:var(--text-sub);font-size:0.8rem;">Version: 3.5.0 | Cực quang</div>
           </div>
           <button class="top-scroll-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Lên đầu trang">↑</button>
         </div>
@@ -681,7 +784,7 @@ function renderSharedLayout(activeTab) {
         <div class="modal-box">
           <div class="modal-head">
             <span id="modal-title">Thông tin</span>
-            <button style="background:none;border:none;color:#9ca3af;font-size:1.2rem;cursor:pointer;" id="modal-close">✕</button>
+            <button style="background:none;border:none;color:var(--text-sub);font-size:1.2rem;cursor:pointer;" id="modal-close">✕</button>
           </div>
           <div class="modal-body" id="modal-body"></div>
         </div>
@@ -689,18 +792,14 @@ function renderSharedLayout(activeTab) {
     `;
 
     const themeSelect = document.getElementById('theme-select');
-    if (localStorage.getItem('wap_theme') === 'light') {
-      document.body.classList.add('light');
-      themeSelect.value = 'light';
-    }
-    themeSelect.addEventListener('change', () => {
-      document.body.classList.toggle('light', themeSelect.value === 'light');
-      localStorage.setItem('wap_theme', themeSelect.value);
-    });
+    applyTheme(getSavedTheme());
+    themeSelect.addEventListener('change', () => applyTheme(themeSelect.value));
 
     document.getElementById('modal-close').onclick = closeModal;
     document.getElementById('modal-overlay').onclick = (e) => { if (e.target.id === 'modal-overlay') closeModal(); };
     document.getElementById('btn-logout').onclick = doLogout;
+  } else {
+    applyTheme(getSavedTheme());
   }
 
   initChatBubble();
@@ -734,20 +833,27 @@ async function restoreUnreadBubble(unreadMails) {
 }
 
 async function initWapPage({ activeTab = 'home', locationName = 'Trang chủ', onReady }) {
-  if (!token) { window.location.href = '/'; return; }
-  renderSharedLayout(activeTab);
+  if (!token) { window.location.replace('/'); return; }
+  if (!document.getElementById('wap-header')?.innerHTML) {
+    renderSharedLayout(activeTab);
+  }
 
   try {
     const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
-    if (!res.ok) {
+    if (res.status === 401 || res.status === 403) {
       localStorage.removeItem('wap_token');
       sessionStorage.removeItem('wap_token');
-      window.location.href = '/';
+      window.location.replace('/');
       return;
     }
+    if (!res.ok) throw new Error('Server waking up');
+
     const data = await res.json();
     currentUser = data.user;
     totalMembers = data.totalMembers || 1;
+
+    const wakeBanner = document.getElementById('wap-wake-banner');
+    if (wakeBanner) wakeBanner.remove();
 
     document.body.style.visibility = 'visible';
     updateMyBar();
@@ -792,6 +898,14 @@ async function initWapPage({ activeTab = 'home', locationName = 'Trang chủ', o
 
     if (onReady) onReady({ user: currentUser, totalMembers, socket });
   } catch {
-    window.location.href = '/';
+    document.body.style.visibility = 'visible';
+    if (!document.getElementById('wap-wake-banner')) {
+      const b = document.createElement('div');
+      b.id = 'wap-wake-banner';
+      b.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:999;background:rgba(15,23,42,0.94);color:#fde047;border:1px solid #fbbf24;padding:9px 15px;border-radius:10px;font-size:0.85rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.6);';
+      b.textContent = '⏳ Máy chủ đang thức dậy, đang tự kết nối lại...';
+      document.body.appendChild(b);
+    }
+    setTimeout(() => initWapPage({ activeTab, locationName, onReady }), 2500);
   }
 }
