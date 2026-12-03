@@ -183,6 +183,8 @@ const privateMessageSchema = new mongoose.Schema({
   toId: { type: Number, required: true },
   text: { type: String, required: true },
   read: { type: Boolean, default: false },
+  recalled: { type: Boolean, default: false },
+  deletedFor: { type: [Number], default: [] },
   createdAt: { type: Date, default: Date.now }
 });
 const PrivateMessage = mongoose.model('PrivateMessage', privateMessageSchema);
@@ -346,7 +348,7 @@ app.get('/api/me', async (req, res) => {
     const [totalMembers, unreadNotifs, unreadMails] = await Promise.all([
       User.countDocuments(),
       Notification.countDocuments({ toId: user.memberId, read: false }),
-      PrivateMessage.countDocuments({ toId: user.memberId, read: false })
+      PrivateMessage.countDocuments({ toId: user.memberId, read: false, deletedFor: { $ne: user.memberId } })
     ]);
     res.json({ user: sanitizeUser(user), totalMembers, unreadNotifs, unreadMails });
   } catch { res.status(500).json({ error: 'Lỗi tải thông tin.' }); }
@@ -833,12 +835,25 @@ app.get('/api/mail/conversations', async (req, res) => {
   if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
   const myId = payload.memberId;
   try {
-    const msgs = await PrivateMessage.find({ $or: [{ fromId: myId }, { toId: myId }] }).sort({ createdAt: -1 }).limit(300).lean();
+    const msgs = await PrivateMessage.find({
+      $or: [{ fromId: myId }, { toId: myId }],
+      deletedFor: { $ne: myId }
+    }).sort({ createdAt: -1 }).limit(300).lean();
     const partnerMap = new Map();
     for (const m of msgs) {
       const partnerId = m.fromId === myId ? m.toId : m.fromId;
-      if (!partnerMap.has(partnerId)) partnerMap.set(partnerId, { partnerId, lastText: m.text, isFromMe: m.fromId === myId, createdAt: m.createdAt, unread: (!m.read && m.toId === myId) ? 1 : 0 });
-      else if (!m.read && m.toId === myId) partnerMap.get(partnerId).unread++;
+      if (!partnerMap.has(partnerId)) {
+        partnerMap.set(partnerId, {
+          partnerId,
+          lastText: m.recalled ? '🚫 Tin nhắn đã được thu hồi' : m.text,
+          lastRecalled: !!m.recalled,
+          isFromMe: m.fromId === myId,
+          createdAt: m.createdAt,
+          unread: (!m.read && m.toId === myId) ? 1 : 0
+        });
+      } else if (!m.read && m.toId === myId) {
+        partnerMap.get(partnerId).unread++;
+      }
     }
     const partnerIds = Array.from(partnerMap.keys());
     const users = await User.find({ memberId: { $in: partnerIds } }).select('memberId username nickname avatar gender role').lean();
@@ -859,7 +874,10 @@ app.get('/api/mail/thread/:partnerId', async (req, res) => {
   try {
     const [partner, messages] = await Promise.all([
       User.findOne({ memberId: partnerId }).select('memberId username nickname avatar gender role').lean(),
-      PrivateMessage.find({ $or: [{ fromId: myId, toId: partnerId }, { fromId: partnerId, toId: myId }] }).sort({ createdAt: 1 }).limit(80).lean()
+      PrivateMessage.find({
+        $or: [{ fromId: myId, toId: partnerId }, { fromId: partnerId, toId: myId }],
+        deletedFor: { $ne: myId }
+      }).sort({ createdAt: 1 }).limit(80).lean()
     ]);
     if (!partner) return res.status(404).json({ error: 'Người dùng không tồn tại.' });
     await PrivateMessage.updateMany({ fromId: partnerId, toId: myId, read: false }, { read: true });
@@ -888,6 +906,55 @@ app.post('/api/mail/send', async (req, res) => {
     emitToMember(toId, 'new mail', { ...msg.toObject(), fromName: me.nickname || me.username });
     res.json({ message: msg });
   } catch { res.status(500).json({ error: 'Lỗi gửi tin nhắn riêng.' }); }
+});
+
+app.delete('/api/mail/conversation/:partnerId', async (req, res) => {
+  const payload = getAuthUser(req);
+  if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  const myId = payload.memberId, partnerId = Number(req.params.partnerId);
+  if (!Number.isInteger(partnerId)) return res.status(400).json({ error: 'ID không hợp lệ.' });
+  try {
+    await PrivateMessage.updateMany(
+      { $or: [{ fromId: myId, toId: partnerId }, { fromId: partnerId, toId: myId }] },
+      { $addToSet: { deletedFor: myId } }
+    );
+    await PrivateMessage.updateMany({ fromId: partnerId, toId: myId, read: false }, { read: true });
+    res.json({ message: 'Đã xóa cuộc trò chuyện.' });
+  } catch { res.status(500).json({ error: 'Lỗi xóa cuộc trò chuyện.' }); }
+});
+
+app.delete('/api/mail/message/:msgId', async (req, res) => {
+  const payload = getAuthUser(req);
+  if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  if (!mongoose.Types.ObjectId.isValid(req.params.msgId)) return res.status(400).json({ error: 'ID tin nhắn không hợp lệ.' });
+  const myId = payload.memberId;
+  try {
+    const msg = await PrivateMessage.findOne({ _id: req.params.msgId, $or: [{ fromId: myId }, { toId: myId }] });
+    if (!msg) return res.status(404).json({ error: 'Không tìm thấy tin nhắn.' });
+    await PrivateMessage.updateOne(
+      { _id: msg._id },
+      { $addToSet: { deletedFor: myId }, ...(msg.toId === myId ? { $set: { read: true } } : {}) }
+    );
+    res.json({ message: 'Đã xóa tin nhắn phía bạn.' });
+  } catch { res.status(500).json({ error: 'Lỗi xóa tin nhắn.' }); }
+});
+
+app.post('/api/mail/message/:msgId/recall', async (req, res) => {
+  const payload = getAuthUser(req);
+  if (!payload) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  if (!mongoose.Types.ObjectId.isValid(req.params.msgId)) return res.status(400).json({ error: 'ID tin nhắn không hợp lệ.' });
+  const myId = payload.memberId;
+  try {
+    const msg = await PrivateMessage.findOne({ _id: req.params.msgId, fromId: myId });
+    if (!msg) return res.status(404).json({ error: 'Không tìm thấy tin nhắn của bạn.' });
+    msg.recalled = true;
+    msg.text = 'Tin nhắn đã được thu hồi';
+    await msg.save();
+    const ev = { msgId: String(msg._id), fromId: msg.fromId, toId: msg.toId };
+    emitToMember(msg.toId, 'mail recalled', ev);
+    emitToMember(myId, 'mail recalled', ev);
+    res.json({ message: msg });
+  } catch { res.status(500).json({ error: 'Lỗi thu hồi tin nhắn.' }); }
 });
 
 // ===== BXH, SHOUTBOX & ADMIN =====
