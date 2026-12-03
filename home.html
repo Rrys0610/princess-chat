@@ -43,7 +43,7 @@
     .room-name { color: var(--orange); font-weight: 700; font-size: 0.88rem; margin-bottom: 4px; white-space: nowrap; }
     .room-count { color: var(--text-sub); font-size: 0.82rem; font-weight: 600; }
 
-    /* Menu & Đồng hồ Lịch Bàn (Mẫu 7) */
+    /* Menu & Đồng hồ Lịch Bàn */
     .menu-box { display: flex; flex-direction: column; }
     .menu-inner { display: flex; flex-direction: column; flex: 1; }
     .clock-box {
@@ -212,7 +212,7 @@
       65% { transform: scale(1.22); }
     }
 
-    /* 6 Nút phòng chill thu nhỏ gọn, chia 2 hàng, giữ nguyên màu cũ + lượn sóng */
+    /* 7 Nút phòng chill (kể cả Lưng chừng thiên hà nằm trọn hàng dưới ở giữa) */
     .xmas-room-links {
       margin: 10px auto 0;
       max-width: 440px;
@@ -315,6 +315,18 @@
       from { box-shadow: 0 0 8px rgba(245, 158, 11, 0.55), 0 0 16px rgba(236, 72, 153, 0.35); }
       to { box-shadow: 0 0 14px rgba(251, 146, 60, 0.9), 0 0 24px rgba(244, 114, 182, 0.72); }
     }
+
+    .heart-room-btn.galaxy {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #312e81, #6366f1, #ec4899, #06b6d4);
+      background-size: 260% 260%; border: 1px solid rgba(191, 219, 254, 0.95);
+      animation: galaxyGlow 1.8s infinite alternate ease-in-out, gradShift 4.5s linear infinite, roomWave 2.6s ease-in-out infinite 1.8s;
+    }
+    @keyframes galaxyGlow {
+      from { box-shadow: 0 0 9px rgba(99, 102, 241, 0.65), 0 0 18px rgba(56, 189, 248, 0.4); }
+      to { box-shadow: 0 0 16px rgba(129, 140, 248, 0.95), 0 0 26px rgba(244, 114, 182, 0.78); }
+    }
+
     @keyframes gradShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
     .btn-heart-ico { display: inline-block; flex-shrink: 0; animation: heartBeat 1.2s infinite ease-in-out; }
 
@@ -448,7 +460,7 @@
           </div>
         </div>
 
-        <!-- THÔNG BÁO: 2 CÂY THÔNG LẤP LÁNH ĐỐI XỨNG + 6 NÚT THU NHỎ LƯỢN SÓNG -->
+        <!-- THÔNG BÁO: 2 CÂY THÔNG LẤP LÁNH ĐỐI XỨNG + 7 NÚT PHÒNG CHILL LƯỢN SÓNG -->
         <div class="box notice-box">
           <div class="sec-header">
             <span>📢 Thông báo</span>
@@ -487,6 +499,9 @@
                 </a>
                 <a href="/dinh-doi-thao-nguyen" class="heart-room-btn hilltop">
                   <span class="btn-heart-ico">🌄</span><span>Đỉnh đồi thảo nguyên</span>
+                </a>
+                <a href="/lung-chung-thien-ha" class="heart-room-btn galaxy">
+                  <span class="btn-heart-ico">🪐</span><span>Lưng chừng thiên hà</span>
                 </a>
               </div>
             </div>

@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lưng Chừng Thiên Hà • Princess Chat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #030408;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+       @media (max-width: 600px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+        #universeCanvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            cursor: grab;
+        }
+        #universeCanvas:active {
+            cursor: grabbing;
+        }
+        .hud-glass {
+            background: rgba(10, 14, 28, 0.68);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(147, 197, 253, 0.28);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+        .planet-chip {
+            background: rgba(20, 26, 46, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            transition: all 0.2s ease;
+        }
+        .planet-chip:hover {
+            border-color: rgba(147, 197, 253, 0.65);
+            background: rgba(30, 41, 72, 0.88);
+        }
+        .planet-chip.active {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.82), rgba(99, 102, 241, 0.82));
+            border-color: #bfdbfe;
+            color: #fff;
+            box-shadow: 0 0 16px rgba(96, 165, 250, 0.45);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        input[type="range"] {
+            accent-color: #60a5fa;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.35);
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(96, 165, 250, 0.45);
+            border-radius: 999px;
+        }
+        @keyframes slowSpinGalaxy {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .galaxy-spin-icon {
+            animation: slowSpinGalaxy 16s linear infinite;
+        }
+        .toolbar-collapsible {
+            transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, transform 0.32s ease;
+        }
+        .bottom-wing {
+            transition: max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, padding 0.35s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="universeCanvas"></canvas>
+
+    <!-- THANH ĐIỀU KHIỂN TRÊN CÙNG -->
+    <header class="fixed top-0 left-0 right-0 z-20 p-3 sm:p-4 flex flex-col gap-2.5 pointer-events-none">
+        <div class="flex items-center gap-2.5 pointer-events-auto self-start flex-wrap">
+            <a href="/home" class="hud-glass rounded-2xl px-3.5 py-2 text-xs font-bold text-sky-100 hover:border-sky-300 transition flex items-center gap-1.5">
+                🏠 Về Trang chủ
+            </a>
+            <div class="hud-glass rounded-2xl px-3.5 py-2 flex items-center gap-3">
+                <div class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse shadow-[0_0_10px_#38bdf8]"></div>
+                <div>
+                    <h1 class="text-xs sm:text-sm font-bold text-sky-100 tracking-wide uppercase" style="font-family: 'Space Grotesk', sans-serif;">
+                        Lưng Chừng Thiên Hà • Princess Chat
+                    </h1>
+                    <p id="cameraModeLabel" class="text-[11px] text-sky-200/75">
+                        Góc nhìn: Trôi giữa dải Ngân Hà ngắm trọn Hệ Mặt Trời dịu êm
+                    </p>
+                </div>
+            </div>
+
+            <!-- NÚT HÌNH TRÁI ĐẤT MỞ / THU GỌN DẢI CÔNG CỤ PHÍA DƯỚI -->
+            <button id="toggleTopToolsBtn" type="button" title="Bấm để hiện / ẩn thanh công cụ vũ trụ"
+                class="w-11 h-11 rounded-full hud-glass border border-sky-300/50 hover:border-sky-200 hover:scale-105 active:scale-95 flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.45)] cursor-pointer transition group relative">
+                <svg viewBox="0 0 48 48" class="w-7 h-7 drop-shadow-[0_0_6px_rgba(56,189,248,0.75)]">
+                    <defs>
+                        <radialGradient id="earthOceanGrad" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="55%" stop-color="#0284c7"/>
+                            <stop offset="100%" stop-color="#0c4a6e"/>
+                        </radialGradient>
+                    </defs>
+                    <circle cx="24" cy="24" r="20" fill="url(#earthOceanGrad)" stroke="#bae6fd" stroke-width="1.5"/>
+                    <path d="M13 15 C16 12, 22 13, 23 17 C24 20, 20 22, 18 24 C16 26, 17 31, 14 33 C11 30, 10 21, 13 15 Z" fill="#4ade80" opacity="0.9"/>
+                    <path d="M27 12 C32 12, 37 16, 36 21 C35 24, 31 23, 30 26 C29 29, 33 32, 30 35 C27 36, 25 31, 26 26 C26 21, 24 15, 27 12 Z" fill="#22c55e" opacity="0.88"/>
+                    <path d="M9 21 Q22 18 38 22" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.55"/>
+                    <path d="M14 30 Q26 28 35 31" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="0.45"/>
+                </svg>
+                <span id="earthBtnDot" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-950 transition-colors"></span>
+            </button>
+        </div>
+
+        <div id="topToolsBar" class="toolbar-collapsible flex flex-wrap items-center gap-2 pointer-events-auto origin-top">
+            <button id="toggleQaBtn" class="bg-gradient-to-r from-amber-500/90 to-orange-600/90 border border-amber-300/80 text-white rounded-full px-3.5 py-2 text-xs font-bold shadow-lg hover:brightness-110 cursor-pointer transition flex items-center gap-1.5">
+                🔭 Mười Vạn Câu Hỏi Vì Sao
+            </button>
+            <div class="hud-glass rounded-full px-2.5 py-1 flex items-center gap-1.5 relative">
+                <button id="toggleMusicBtn" class="px-2 py-1 rounded-full text-xs font-semibold text-sky-100 hover:bg-white/10 cursor-pointer transition">
+                    🎵 Nhạc: Tắt
+                </button>
+                <div class="relative">
+                    <button id="musicDropdownBtn" class="px-2.5 py-1 rounded-full text-[11px] font-medium text-amber-200 bg-white/5 hover:bg-white/15 border border-sky-300/25 cursor-pointer transition flex items-center gap-1" title="Chọn bản nhạc vũ trụ">
+                        <span id="selectedTrackLabel">1. Ngân Hà Tĩnh Lặng</span>
+                        <span class="text-[9px] opacity-80">▾</span>
+                    </button>
+                    <div id="musicDropdownMenu" class="hidden absolute right-0 mt-2 w-52 hud-glass rounded-2xl p-1.5 shadow-2xl border border-sky-300/35 z-30 flex flex-col gap-0.5">
+                        <button type="button" data-track="0" class="music-option text-left px-3 py-1.5 rounded-xl text-xs text-amber-200 bg-sky-500/25 font-semibold hover:bg-sky-500/35 cursor-pointer transition">1. Ngân Hà Tĩnh Lặng</button>
+                        <button type="button" data-track="1" class="music-option text-left px-3 py-1.5 rounded-xl text-xs text-sky-100 hover:bg-white/10 cursor-pointer transition">2. Ánh Sao Đêm Sâu</button>
+                        <button type="button" data-track="2" class="music-option text-left px-3 py-1.5 rounded-xl text-xs text-sky-100 hover:bg-white/10 cursor-pointer transition">3. Tinh Vân Mơ Màng</button>
+                        <button type="button" data-track="3" class="music-option text-left px-3 py-1.5 rounded-xl text-xs text-sky-100 hover:bg-white/10 cursor-pointer transition">4. Nhịp Đập Hành Tinh</button>
+                        <button type="button" data-track="4" class="music-option text-left px-3 py-1.5 rounded-xl text-xs text-sky-100 hover:bg-white/10 cursor-pointer transition">5. Dòng Chảy Thời Gian</button>
+                    </div>
+                </div>
+                <button id="toggleSpaceSoundBtn" class="px-2 py-1 rounded-full text-xs font-semibold text-indigo-200 hover:bg-white/10 cursor-pointer transition" title="Bật/tắt tiếng sóng & gió không gian ngoài vũ trụ">
+                    🌌 Tiếng Vũ Trụ: Tắt
+                </button>
+            </div>
+            <button id="toggleInfoBtn" class="hud-glass rounded-full px-3.5 py-2 text-xs font-semibold text-sky-100 hover:border-sky-400 cursor-pointer transition">
+                ℹ️ Thông Tin: Ẩn
+            </button>
+            <button id="toggleOrbitsBtn" class="hud-glass rounded-full px-3.5 py-2 text-xs font-semibold text-sky-100 hover:border-sky-400 cursor-pointer transition">
+                🪐 Quỹ Đạo: Bật
+            </button>
+            <button id="toggleLabelsBtn" class="hud-glass rounded-full px-3.5 py-2 text-xs font-semibold text-sky-100 hover:border-sky-400 cursor-pointer transition">
+                🏷️ Tên Hành Tinh: Bật
+            </button>
+            <div class="hud-glass rounded-full px-2 py-1 flex items-center gap-1 relative">
+                <button id="fireworkBtn" class="bg-gradient-to-r from-rose-500 via-amber-500 to-yellow-500 text-white rounded-full px-3 py-1 text-xs font-bold shadow-md hover:brightness-110 active:scale-95 cursor-pointer transition">
+                    🎆 Bắn Pháo Hoa
+                </button>
+                <div class="relative">
+                    <button id="fwDropdownBtn" class="px-2 py-1 rounded-full text-[11px] font-medium text-amber-200 bg-white/5 hover:bg-white/15 border border-amber-300/25 cursor-pointer transition flex items-center gap-1" title="Chọn kiểu pháo hoa">
+                        <span id="selectedFwLabel">✨ Ngẫu Nhiên 10 Kiểu</span>
+                        <span class="text-[9px] opacity-80">▾</span>
+                    </button>
+                    <div id="fwDropdownMenu" class="hidden absolute right-0 mt-2 w-60 max-h-72 overflow-y-auto custom-scroll hud-glass rounded-2xl p-1.5 shadow-2xl border border-amber-300/35 z-30 flex flex-col gap-0.5">
+                        <button type="button" data-fw="random" class="fw-option text-left px-3 py-1.5 rounded-xl text-xs text-amber-200 bg-amber-500/25 font-semibold hover:bg-amber-500/35 cursor-pointer transition">✨ Ngẫu Nhiên 10 Kiểu</button>
+                        <button type="button" data-fw="chrysanthemum" class="fw-option text-left px-3 py-1.5 rounded-xl text-xs text-sky-100 hover:bg-white/10 cursor-pointer transition">1. Hoa Cúc (Chrysanthemum)</button>
+                        <button type="button" data-fw="peony" class="fw-option text-left px-3 py-1.5 rounded-xl text-xs text-sky-100 hover:bg-white/10 cursor-pointer transition">2. Hoa Mẫu Đơn (Peony)</button>
+                        <button type="button" data-fw="willow" class="fw-option text-left px-3 py-1.5 rounded-xl text-xs text-sky-100 hover:bg-white/10 cursor-pointer transition">3. Cây Liễu Rủ (Willow)</button>
+                        <button type="button" data-fw="palm" class="fw-option text-left px-3 py-1.5 rounded-xl text-xs text-sky-100 hover:bg-white/10 cursor-pointer transition">4. Cây Cọ (Palm)</button>
+                        <button type="button" data-fw="pistil" class="fw-option text-left px-3 py-1.5 rounded-xl text-xs text-sky-100 hover:bg-white/10 cursor-pointer transition">5. Nhụy Hoa / Nhị Trùng (Pistil)</button>
+                        <button type="button" data-fw="strobe" class="fw-option text-left px-3 py-1.5 rounded-xl text-xs text-sky-100 hover:bg-white/10 cursor-pointer transition">6. Bông Tuyết / Lấp Lánh (Strobe)</button>
+                        <button type="button" data-fw="horsetail" class="fw-option text-left px-3 py-1.5 rounded-xl text-xs text-sky-100 hover:bg-white/10 cursor-pointer transition">7. Đuôi Ngựa (Horsetail)</button>
+                        <button type="button" data-fw="comet_mine" class="fw-option text-left px-3 py-1.5 rounded-xl text-xs text-sky-100 hover:bg-white/10 cursor-pointer transition">8. Sao Chổi &amp; Mìn (Comet &amp; Mine)</button>
+                        <button type="button" data-fw="pattern" class="fw-option text-left px-3 py-1.5 rounded-xl text-xs text-sky-100 hover:bg-white/10 cursor-pointer transition">9. Pháo Tạo Hình (Trái Tim / Sao)</button>
+                        <button type="button" data-fw="crackle" class="fw-option text-left px-3 py-1.5 rounded-xl text-xs text-sky-100 hover:bg-white/10 cursor-pointer transition">10. Pháo Lách Tách (Dragon Eggs)</button>
+                    </div>
+                </div>
+                <div class="h-3.5 w-px bg-amber-300/25 mx-0.5"></div>
+                <button id="toggleFwAudioBtn" class="px-1.5 py-0.5 rounded-full text-xs text-amber-200 hover:bg-white/10 cursor-pointer transition" title="Bật/tắt tiếng pháo hoa chíu bùm">🔊</button>
+                <input id="fwVolumeSlider" type="range" min="0" max="100" step="5" value="80" class="w-14 sm:w-16 cursor-pointer" title="Điều chỉnh âm lượng pháo hoa">
+            </div>
+            <button id="skyLanternBtn" class="bg-gradient-to-r from-orange-500 to-amber-600 border border-amber-200/80 text-white rounded-full px-3.5 py-2 text-xs font-bold shadow-lg hover:brightness-110 active:scale-95 cursor-pointer transition">
+                🏮 Thả Đèn Trời
+            </button>
+            <button id="resetGalaxyViewBtn" class="bg-gradient-to-r from-sky-600 to-indigo-600 border border-sky-300 text-white rounded-full px-3.5 py-2 text-xs font-bold shadow-lg hover:brightness-110 cursor-pointer transition">
+                🌌 Về Lưng Chừng Thiên Hà
+            </button>
+        </div>
+    </header>
+
+    <!-- KHUNG HỎI & ĐÁP "MƯỜI VẠN CÂU HỎI VÌ SAO" -->
+    <section id="qaPanel" class="fixed top-20 left-3 sm:left-4 z-20 w-[92vw] sm:w-[390px] max-h-[64vh] hud-glass rounded-2xl flex flex-col overflow-hidden pointer-events-auto transition-all duration-300 hidden">
+        <div class="px-4 py-3 border-b border-sky-300/20 flex items-center justify-between bg-slate-950/45">
+            <div class="flex items-center gap-2">
+                <span class="text-base">🔭</span>
+                <div>
+                    <h2 class="text-xs sm:text-sm font-bold text-amber-200 tracking-wide">Mười Vạn Câu Hỏi Vì Sao</h2>
+                    <p class="text-[10px] text-sky-200/75">Trợ lý AI Thiên Văn Học giải đáp tỉ mỉ &amp; chuẩn xác</p>
+                </div>
+            </div>
+            <button id="closeQaBtn" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-sky-100 text-xs flex items-center justify-center cursor-pointer transition" title="Thu gọn">✕</button>
+        </div>
+
+        <div id="qaSuggestions" class="px-3.5 py-2 border-b border-sky-300/15 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-slate-900/35 shrink-0">
+            <button type="button" class="qa-suggest shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-sky-100 cursor-pointer transition">Vì sao các hành tinh quay quanh Mặt Trời mà không rơi vào?</button>
+            <button type="button" class="qa-suggest shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-sky-100 cursor-pointer transition">Vì sao Sao Thổ lại có vành đai khổng lồ?</button>
+            <button type="button" class="qa-suggest shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-sky-100 cursor-pointer transition">Tinh vân được hình thành như thế nào?</button>
+        </div>
+
+        <div id="qaMessages" class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3 text-xs leading-relaxed">
+            <div class="bg-slate-900/70 border border-sky-400/25 rounded-2xl p-3 text-slate-100">
+                <div class="flex items-center gap-1.5 text-[11px] font-semibold text-amber-300 mb-1">
+                    <span>✨ Nhà Thiên Văn AI</span>
+                </div>
+                <p class="text-slate-200/95">
+                    Chào bạn! Bạn đang đứng giữa dải Ngân Hà trên Princess Chat. Hãy đặt bất kỳ câu hỏi <strong>“Vì sao...”</strong> nào về vũ trụ, hố đen, tinh vân hay từng hành tinh trong Hệ Mặt Trời nhé!
+                </p>
+            </div>
+        </div>
+
+        <form id="qaForm" class="p-2.5 border-t border-sky-300/20 bg-slate-950/55 flex items-center gap-2 shrink-0">
+            <input id="qaInput" type="text" placeholder="Hỏi vì sao... (VD: Vì sao bầu trời vũ trụ tối đen?)" autocomplete="off"
+                class="flex-1 bg-slate-900/90 border border-sky-400/35 focus:border-amber-300 rounded-full px-3.5 py-2 text-xs text-white placeholder-slate-400 outline-none">
+            <button id="qaSubmitBtn" type="submit"
+                class="px-3.5 py-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 text-white text-xs font-bold hover:brightness-110 disabled:opacity-50 cursor-pointer transition shrink-0">
+                Hỏi AI
+            </button>
+        </form>
+    </section>
+
+    <!-- BẢNG THÔNG TIN HÀNH TINH -->
+    <aside id="infoCard" class="fixed top-20 right-3 sm:right-4 z-20 w-64 sm:w-72 hud-glass rounded-2xl p-3.5 text-sky-50 pointer-events-auto transition-all duration-300 hidden">
+        <div class="flex items-center justify-between gap-2 mb-1">
+            <span id="infoBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/25 border border-sky-400/40 text-sky-200">Toàn cảnh vũ trụ</span>
+            <span id="infoDist" class="text-[10px] text-sky-300/80 font-mono">Milky Way</span>
+        </div>
+        <h2 id="infoTitle" class="text-sm font-bold text-white mb-1" style="font-family: 'Space Grotesk', sans-serif;">Lưng Chừng Dải Ngân Hà</h2>
+        <p id="infoDesc" class="text-xs text-sky-100/80 leading-relaxed">
+            Bạn đang trôi lơ lửng giữa khoảng không tĩnh lặng của dải Ngân Hà, ngắm nhìn các cụm tinh vân phát sáng ở cự ly gần, vô vàn vì sao lấp lánh và 8 hành tinh xoay quanh Mặt Trời.
+        </p>
+    </aside>
+
+    <!-- LỚP NHÃN TÊN HÀNH TINH NỔI 3D -->
+    <div id="labelsContainer" class="fixed inset-0 z-10 pointer-events-none overflow-hidden"></div>
+
+    <!-- THANH ĐIỀU KHIỂN PHÍA DƯỚI & GỬI THƯ / CHAT REAL-TIME TỚI VŨ TRỤ -->
+    <footer class="fixed bottom-0 left-0 right-0 z-20 p-3 sm:p-4 flex flex-col items-center gap-2.5 pointer-events-none">
+        <form id="cosmicLetterForm" class="hud-glass rounded-full px-3 py-1.5 flex items-center gap-2 pointer-events-auto w-[92vw] sm:w-[480px] border border-amber-300/35 shadow-[0_0_24px_rgba(56,189,248,0.2)]">
+            <span class="text-sm pl-1">🚀</span>
+            <input id="cosmicLetterInput" type="text" maxlength="85" placeholder="Chat & gửi thư tới vũ trụ (mọi người cùng thấy)..." autocomplete="off"
+                class="flex-1 bg-transparent text-xs sm:text-[13px] text-sky-50 placeholder-sky-200/65 outline-none px-1">
+            <button type="submit"
+                class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-500 text-white text-xs font-semibold hover:brightness-110 active:scale-95 cursor-pointer transition shrink-0 shadow-md">
+                Gửi thư ✨
+            </button>
+        </form>
+
+        <div class="flex items-center justify-center max-w-[98vw] pointer-events-auto">
+            <div id="bottomLeftWing" class="bottom-wing overflow-hidden max-w-[44vw] opacity-100 pr-2">
+                <div class="hud-glass rounded-full px-3 py-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                    <button id="pausePlayBtn" class="w-6 h-6 shrink-0 rounded-full bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/40 text-white text-[11px] flex items-center justify-center cursor-pointer transition" title="Tạm dừng / Tiếp tục">⏸</button>
+                    <span class="text-[11px] text-sky-200/80 shrink-0 hidden md:inline">Nhịp:</span>
+                    <input id="speedSlider" type="range" min="0.1" max="2.5" step="0.1" value="0.6" class="w-16 sm:w-20 shrink-0 cursor-pointer">
+                    <span id="speedValue" class="text-[11px] font-mono text-sky-300 w-7 shrink-0">0.6x</span>
+                    <div class="h-3.5 w-px bg-sky-400/25 shrink-0"></div>
+                    <button data-target="galaxyOverview" class="planet-chip active shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium text-sky-100 cursor-pointer">🌌 Toàn Cảnh</button>
+                    <button data-target="nebulaClose" class="planet-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium text-sky-100 cursor-pointer">☁️ Tinh Vân</button>
+                    <button data-target="sun" class="planet-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium text-amber-200 cursor-pointer">☀️ Mặt Trời</button>
+                    <button data-target="mercury" class="planet-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium text-sky-100 cursor-pointer">Sao Thủy</button>
+                    <button data-target="venus" class="planet-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium text-sky-100 cursor-pointer">Sao Kim</button>
+                </div>
+            </div>
+
+            <button id="toggleBottomGalaxyMenuBtn" type="button" title="Bấm để dải / thu gọn menu vũ trụ sang 2 bên"
+                class="w-12 h-12 shrink-0 rounded-full hud-glass border-2 border-indigo-300/65 hover:border-amber-300 hover:scale-105 active:scale-95 flex items-center justify-center shadow-[0_0_26px_rgba(129,140,248,0.65)] cursor-pointer transition z-10 relative">
+                <svg viewBox="0 0 64 64" class="w-8 h-8 galaxy-spin-icon">
+                    <defs>
+                        <radialGradient id="galaxyCoreGrad" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="28%" stop-color="#fde047"/>
+                            <stop offset="65%" stop-color="#a855f7" stop-opacity="0.7"/>
+                            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <circle cx="32" cy="32" r="26" fill="url(#galaxyCoreGrad)"/>
+                    <path d="M32 32 C38 22, 50 24, 52 34 C54 45, 40 54, 26 50 C14 46, 10 32, 16 20" stroke="#7dd3fc" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.9"/>
+                    <path d="M32 32 C26 42, 14 40, 12 30 C10 19, 24 10, 38 14 C50 18, 54 32, 48 44" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.9"/>
+                    <circle cx="32" cy="32" r="4.5" fill="#fef9c3"/>
+                </svg>
+            </button>
+
+            <div id="bottomRightWing" class="bottom-wing overflow-hidden max-w-[44vw] opacity-100 pl-2">
+                <div class="hud-glass rounded-full px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <button data-target="earth" class="planet-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium text-sky-100 cursor-pointer">🌍 Trái Đất</button>
+                    <button data-target="mars" class="planet-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium text-sky-100 cursor-pointer">Sao Hỏa</button>
+                    <button data-target="jupiter" class="planet-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium text-sky-100 cursor-pointer">Sao Mộc</button>
+                    <button data-target="saturn" class="planet-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium text-sky-100 cursor-pointer">🪐 Sao Thổ</button>
+                    <button data-target="uranus" class="planet-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium text-sky-100 cursor-pointer">Sao Thiên Vương</button>
+                    <button data-target="neptune" class="planet-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium text-sky-100 cursor-pointer">Sao Hải Vương</button>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script>
+        (function () {
+            const token = localStorage.getItem('wap_token') || sessionStorage.getItem('wap_token');
+            if (!token) {
+                window.location.href = '/';
+                return;
+            }
+
+            const socket = typeof io === 'function' ? io({ auth: { token } }) : null;
+            if (socket) {
+                socket.on('connect', () => socket.emit('join chill', 'lung-chung-thien-ha'));
+            }
+
+            const canvas = document.getElementById('universeCanvas');
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x03050c, 0.00018);
+
+            const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 8000);
+            camera.position.set(0, 180, 460);
+
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.12;
+
+            function makeNoiseCanvas(size, drawFn, repeat = true) {
+                const c = document.createElement('canvas');
+                c.width = size;
+                c.height = size;
+                const ctx = c.getContext('2d');
+                drawFn(ctx, size);
+                const tex = new THREE.CanvasTexture(c);
+                if (repeat) {
+                    tex.wrapS = THREE.RepeatWrapping;
+                    tex.wrapT = THREE.RepeatWrapping;
+                }
+                tex.anisotropy = 8;
+                return tex;
+            }
+
+            function createGlowSpriteTexture(innerColor, midColor, outerColor = 'rgba(0, 0, 0, 0)') {
+                const c = document.createElement('canvas');
+                c.width = 512;
+                c.height = 512;
+                const ctx = c.getContext('2d');
+                const grad = ctx.createRadialGradient(256, 256, 0, 256, 256, 256);
+                grad.addColorStop(0, innerColor);
+                grad.addColorStop(0.28, midColor);
+                grad.addColorStop(0.65, 'rgba(15, 23, 42, 0.04)');
+                grad.addColorStop(1, outerColor);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 512, 512);
+                return new THREE.CanvasTexture(c);
+            }
+
+            function createStarPointTexture() {
+                const c = document.createElement('canvas');
+                c.width = 64;
+                c.height = 64;
+                const ctx = c.getContext('2d');
+                const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+                g.addColorStop(0, 'rgba(255,255,255,1)');
+                g.addColorStop(0.25, 'rgba(255,255,255,0.9)');
+                g.addColorStop(0.65, 'rgba(200,225,255,0.22)');
+                g.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, 64, 64);
+                return new THREE.CanvasTexture(c);
+            }
+            const starPointTex = createStarPointTexture();
+
+            function createSparkleStarTexture() {
+                const c = document.createElement('canvas');
+                c.width = 128;
+                c.height = 128;
+                const ctx = c.getContext('2d');
+                const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+                g.addColorStop(0, 'rgba(255,255,255,1)');
+                g.addColorStop(0.2, 'rgba(224,242,254,0.85)');
+                g.addColorStop(0.55, 'rgba(147,197,253,0.18)');
+                g.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, 128, 128);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+                ctx.beginPath();
+                ctx.ellipse(64, 64, 58, 2.2, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(64, 64, 2.2, 58, 0, 0, Math.PI * 2);
+                ctx.fill();
+                return new THREE.CanvasTexture(c);
+            }
+            const sparkleStarTex = createSparkleStarTexture();
+
+            function createNebulaCloudTexture(coreRgba, midRgba, edgeRgba) {
+                const c = document.createElement('canvas');
+                c.width = 512;
+                c.height = 512;
+                const ctx = c.getContext('2d');
+
+                const baseGrad = ctx.createRadialGradient(256, 256, 10, 256, 256, 250);
+                baseGrad.addColorStop(0, coreRgba);
+                baseGrad.addColorStop(0.45, midRgba);
+                baseGrad.addColorStop(0.8, edgeRgba);
+                baseGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = baseGrad;
+                ctx.fillRect(0, 0, 512, 512);
+
+                for (let i = 0; i < 48; i++) {
+                    const angle = (i / 48) * Math.PI * 2 + Math.random() * 0.4;
+                    const dist = 30 + Math.random() * 140;
+                    const x = 256 + Math.cos(angle) * dist;
+                    const y = 256 + Math.sin(angle) * dist * 0.75;
+                    const rx = 35 + Math.random() * 75;
+                    const ry = 14 + Math.random() * 35;
+
+                    const wisp = ctx.createRadialGradient(x, y, 2, x, y, rx);
+                    wisp.addColorStop(0, midRgba);
+                    wisp.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.save();
+                    ctx.translate(x, y);
+                    ctx.rotate(angle + 0.5);
+                    ctx.fillStyle = wisp;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                return new THREE.CanvasTexture(c);
+            }
+
+            function createAtmosphereMesh(radius, colorHex, intensity = 0.75, power = 3.2) {
+                const atmoGeo = new THREE.SphereGeometry(radius * 1.045, 48, 48);
+                const atmoMat = new THREE.ShaderMaterial({
+                    uniforms: {
+                        glowColor: { value: new THREE.Color(colorHex) },
+                        intensity: { value: intensity },
+                        power: { value: power },
+                        sunPosition: { value: new THREE.Vector3(0, 0, 0) }
+                    },
+                    vertexShader: `
+                        varying vec3 vNormal;
+                        varying vec3 vWorldPos;
+                        void main() {
+                            vNormal = normalize(normalMatrix * normal);
+                            vec4 worldPos = modelMatrix * vec4(position, 1.0);
+                            vWorldPos = worldPos.xyz;
+                            gl_Position = projectionMatrix * viewMatrix * worldPos;
+                        }
+                    `,
+                    fragmentShader: `
+                        uniform vec3 glowColor;
+                        uniform float intensity;
+                        uniform float power;
+                        uniform vec3 sunPosition;
+                        varying vec3 vNormal;
+                        varying vec3 vWorldPos;
+                        void main() {
+                            vec3 viewDir = normalize(cameraPosition - vWorldPos);
+                            vec3 worldNormal = normalize(vWorldPos);
+                            vec3 sunDir = normalize(sunPosition - vWorldPos);
+                            float sunFacing = smoothstep(-0.35, 0.75, dot(worldNormal, sunDir));
+                            float rim = pow(1.0 - max(dot(vNormal, viewDir), 0.0), power);
+                            gl_FragColor = vec4(glowColor, rim * intensity * (0.22 + 0.78 * sunFacing));
+                        }
+                    `,
+                    side: THREE.FrontSide,
+                    blending: THREE.AdditiveBlending,
+                    transparent: true,
+                    depthWrite: false
+                });
+                return new THREE.Mesh(atmoGeo, atmoMat);
+            }
+
+            const galaxyGroup = new THREE.Group();
+            scene.add(galaxyGroup);
+
+            let twinklingStarsMatA = null;
+            let twinklingStarsMatB = null;
+            let nearNebulaSprites = [];
+
+            function createMilkyWayAndStars() {
+                const bgCount = 14000;
+                const bgPos = new Float32Array(bgCount * 3);
+                const bgColors = new Float32Array(bgCount * 3);
+                const starSpectra = [
+                    new THREE.Color(0x9bb0ff),
+                    new THREE.Color(0xcad7ff),
+                    new THREE.Color(0xf8f7ff),
+                    new THREE.Color(0xfff4ea),
+                    new THREE.Color(0xffd2a1),
+                    new THREE.Color(0xffcc6f)
+                ];
+
+                for (let i = 0; i < bgCount; i++) {
+                    const r = 900 + Math.random() * 3400;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(2 * Math.random() - 1);
+                    bgPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                    bgPos[i * 3 + 1] = r * Math.cos(phi);
+                    bgPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+                    const col = starSpectra[Math.floor(Math.random() * starSpectra.length)];
+                    const bright = Math.pow(Math.random(), 1.35) * 0.88 + 0.12;
+                    bgColors[i * 3] = col.r * bright;
+                    bgColors[i * 3 + 1] = col.g * bright;
+                    bgColors[i * 3 + 2] = col.b * bright;
+                }
+
+                const bgGeo = new THREE.BufferGeometry();
+                bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
+                bgGeo.setAttribute('color', new THREE.BufferAttribute(bgColors, 3));
+                const bgMat = new THREE.PointsMaterial({
+                    size: 7.2,
+                    map: starPointTex,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.94,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending
+                });
+                galaxyGroup.add(new THREE.Points(bgGeo, bgMat));
+
+                function createTwinklingStarCluster(count, minR, maxR, size) {
+                    const pos = new Float32Array(count * 3);
+                    const cols = new Float32Array(count * 3);
+                    for (let i = 0; i < count; i++) {
+                        const r = minR + Math.random() * (maxR - minR);
+                        const theta = Math.random() * Math.PI * 2;
+                        const phi = Math.acos(2 * Math.random() - 1);
+                        pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                        pos[i * 3 + 1] = r * Math.cos(phi) * 0.72;
+                        pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+                        const col = starSpectra[Math.floor(Math.random() * starSpectra.length)];
+                        cols[i * 3] = col.r;
+                        cols[i * 3 + 1] = col.g;
+                        cols[i * 3 + 2] = col.b;
+                    }
+                    const geo = new THREE.BufferGeometry();
+                    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+                    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+                    const mat = new THREE.PointsMaterial({
+                        size: size,
+                        map: sparkleStarTex,
+                        vertexColors: true,
+                        transparent: true,
+                        opacity: 0.9,
+                        depthWrite: false,
+                        blending: THREE.AdditiveBlending
+                    });
+                    galaxyGroup.add(new THREE.Points(geo, mat));
+                    return mat;
+                }
+
+                twinklingStarsMatA = createTwinklingStarCluster(1600, 380, 1250, 11.5);
+                twinklingStarsMatB = createTwinklingStarCluster(1400, 420, 1350, 13.5);
+
+                const bandCount = 15000;
+                const bandPos = new Float32Array(bandCount * 3);
+                const bandColors = new Float32Array(bandCount * 3);
+
+                for (let i = 0; i < bandCount; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const dist = 750 + Math.random() * 1950;
+                    const gaussianY = ((Math.random() + Math.random() + Math.random()) / 3 - 0.5) * 440;
+                    const x = Math.cos(angle) * dist;
+                    const z = Math.sin(angle) * dist;
+                    const y = gaussianY + Math.sin(angle * 2 + 0.5) * 145;
+
+                    bandPos[i * 3] = x;
+                    bandPos[i * 3 + 1] = y;
+                    bandPos[i * 3 + 2] = z;
+
+                    const isCore = Math.abs(gaussianY) < 75;
+                    const mixCol = isCore
+                        ? new THREE.Color().setHSL(0.11 + (Math.random() - 0.5) * 0.06, 0.58, 0.74 + Math.random() * 0.2)
+                        : new THREE.Color().setHSL(0.61 + (Math.random() - 0.5) * 0.16, 0.58, 0.68 + Math.random() * 0.25);
+                    bandColors[i * 3] = mixCol.r;
+                    bandColors[i * 3 + 1] = mixCol.g;
+                    bandColors[i * 3 + 2] = mixCol.b;
+                }
+
+                const bandGeo = new THREE.BufferGeometry();
+                bandGeo.setAttribute('position', new THREE.BufferAttribute(bandPos, 3));
+                bandGeo.setAttribute('color', new THREE.BufferAttribute(bandColors, 3));
+                const bandMat = new THREE.PointsMaterial({
+                    size: 8.2,
+                    map: starPointTex,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.68,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending
+                });
+                const bandPoints = new THREE.Points(bandGeo, bandMat);
+                bandPoints.rotation.z = 0.44;
+                bandPoints.rotation.x = 0.24;
+                galaxyGroup.add(bandPoints);
+
+                const nearNebulaClusters = [
+                    { pos: [460, 135, -520], scale: 620, core: 'rgba(244, 114, 182, 0.36)', mid: 'rgba(168, 85, 247, 0.20)', edge: 'rgba(56, 189, 248, 0.08)' },
+                    { pos: [540, 95, -450], scale: 520, core: 'rgba(56, 189, 248, 0.34)', mid: 'rgba(99, 102, 241, 0.18)', edge: 'rgba(14, 165, 233, 0.06)' },
+                    { pos: [390, 185, -590], scale: 480, core: 'rgba(251, 191, 36, 0.28)', mid: 'rgba(244, 63, 94, 0.15)', edge: 'rgba(139, 92, 246, 0.05)' },
+                    { pos: [-560, -110, 480], scale: 680, core: 'rgba(34, 211, 238, 0.30)', mid: 'rgba(59, 130, 246, 0.16)', edge: 'rgba(99, 102, 241, 0.05)' },
+                    { pos: [-640, 160, -420], scale: 720, core: 'rgba(192, 132, 252, 0.28)', mid: 'rgba(236, 72, 153, 0.14)', edge: 'rgba(59, 130, 246, 0.05)' },
+                    { pos: [210, -240, 620], scale: 650, core: 'rgba(251, 146, 60, 0.24)', mid: 'rgba(168, 85, 247, 0.14)', edge: 'rgba(56, 189, 248, 0.05)' }
+                ];
+
+                nearNebulaClusters.forEach((cfg, idx) => {
+                    const mat = new THREE.SpriteMaterial({
+                        map: createNebulaCloudTexture(cfg.core, cfg.mid, cfg.edge),
+                        transparent: true,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false
+                    });
+                    const sprite = new THREE.Sprite(mat);
+                    sprite.position.set(...cfg.pos);
+                    sprite.scale.set(cfg.scale, cfg.scale * 0.76, 1);
+                    galaxyGroup.add(sprite);
+                    nearNebulaSprites.push({ sprite, baseScale: cfg.scale, phase: idx * 1.3 });
+                });
+            }
+            createMilkyWayAndStars();
+
+            const sunLight = new THREE.PointLight(0xfff4dc, 2.4, 3200, 0.35);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.width = 2048;
+            sunLight.shadow.mapSize.height = 2048;
+            scene.add(sunLight);
+
+            const ambientLight = new THREE.AmbientLight(0x1e293b, 0.55);
+            scene.add(ambientLight);
+            const hemiLight = new THREE.HemisphereLight(0x60a5fa, 0x0f172a, 0.35);
+            scene.add(hemiLight);
+
+            const sunTex = makeNoiseCanvas(512, (ctx, s) => {
+                const grad = ctx.createRadialGradient(s / 2, s / 2, 10, s / 2, s / 2, s / 2);
+                grad.addColorStop(0, '#fffbeb');
+                grad.addColorStop(0.55, '#fde047');
+                grad.addColorStop(0.85, '#f97316');
+                grad.addColorStop(1, '#ea580c');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, s, s);
+                for (let i = 0; i < 650; i++) {
+                    ctx.fillStyle = Math.random() > 0.45 ? 'rgba(255,251,235,0.22)' : 'rgba(220,38,38,0.16)';
+                    ctx.beginPath();
+                    ctx.arc(Math.random() * s, Math.random() * s, 2 + Math.random() * 14, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            const sunMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(28, 64, 64),
+                new THREE.MeshBasicMaterial({ map: sunTex })
+            );
+            scene.add(sunMesh);
+
+            const sunInnerCorona = new THREE.Sprite(new THREE.SpriteMaterial({
+                map: createGlowSpriteTexture('rgba(255, 251, 235, 0.95)', 'rgba(251, 191, 36, 0.48)'),
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            }));
+            sunInnerCorona.scale.set(130, 130, 1);
+            sunMesh.add(sunInnerCorona);
+
+            const sunOuterCorona = new THREE.Sprite(new THREE.SpriteMaterial({
+                map: createGlowSpriteTexture('rgba(251, 146, 60, 0.35)', 'rgba(234, 88, 12, 0.12)'),
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            }));
+            sunOuterCorona.scale.set(235, 235, 1);
+            sunMesh.add(sunOuterCorona);
+            const planetDefs = [
+                {
+                    key: 'mercury', name: 'Sao Thủy', badge: 'Hành tinh đá', distText: '57.9 triệu km',
+                    radius: 3.6, distance: 56, speed: 0.42, tilt: 0.03,
+                    desc: 'Hành tinh nhỏ nhất và gần Mặt Trời nhất, bề mặt chằng chịt hố thiên thạch cổ đại với biên độ nhiệt ngày đêm khắc nghiệt.'
+                },
+                {
+                    key: 'venus', name: 'Sao Kim', badge: 'Khí quyển dày đặc', distText: '108.2 triệu km',
+                    radius: 5.4, distance: 82, speed: 0.31, tilt: 3.09, atmo: 0xfde68a,
+                    desc: 'Được bao phủ bởi lớp mây axit sunfuric dày đặc phản xạ ánh sáng rực rỡ, giữ nhiệt hiệu ứng nhà kính nóng nhất Hệ Mặt Trời.'
+                },
+                {
+                    key: 'earth', name: 'Trái Đất', badge: 'Hành tinh xanh', distText: '149.6 triệu km',
+                    radius: 6.0, distance: 114, speed: 0.24, tilt: 0.41, atmo: 0x38bdf8,
+                    desc: 'Ngôi nhà chung với đại dương xanh thẳm phản chiếu ánh nắng, các dãy núi lục địa nổi khối và lớp mây khí quyển chuyển động.'
+                },
+                {
+                    key: 'mars', name: 'Sao Hỏa', badge: 'Hành tinh Đỏ', distText: '227.9 triệu km',
+                    radius: 4.5, distance: 148, speed: 0.19, tilt: 0.44, atmo: 0xfb923c,
+                    desc: 'Nổi bật với bụi oxit sắt đỏ rực, hẻm núi khổng lồ Valles Marineris, núi lửa Olympus Mons và hai chỏm băng trắng ở hai cực.'
+                },
+                {
+                    key: 'jupiter', name: 'Sao Mộc', badge: 'Khí khổng lồ', distText: '778.5 triệu km',
+                    radius: 14.5, distance: 205, speed: 0.11, tilt: 0.05, atmo: 0xfed7aa,
+                    desc: 'Hành tinh lớn nhất Hệ Mặt Trời với các đới mây xoáy thuận đa tầng và cơn bão Vết Đỏ Lớn tồn tại hàng trăm năm.'
+                },
+                {
+                    key: 'saturn', name: 'Sao Thổ', badge: 'Viên ngọc vành đai', distText: '1.43 tỷ km',
+                    radius: 12.2, distance: 272, speed: 0.08, tilt: 0.47, atmo: 0xfef08a, hasRing: true,
+                    desc: 'Sở hữu hệ thống vành đai băng và đá bụi kỳ vĩ chia tách rõ bởi khe Cassini, tỏa sáng dịu dàng giữa không gian sâu thẳm.'
+                },
+                {
+                    key: 'uranus', name: 'Sao Thiên Vương', badge: 'Băng khổng lồ', distText: '2.87 tỷ km',
+                    radius: 8.6, distance: 334, speed: 0.055, tilt: 1.71, atmo: 0x67e8f9,
+                    desc: 'Hành tinh băng khí metan mang sắc xanh ngọc bích êm dịu, có trục tự quay nghiêng gần như nằm ngang trên quỹ đạo.'
+                },
+                {
+                    key: 'neptune', name: 'Sao Hải Vương', badge: 'Biên giới xanh thẳm', distText: '4.50 tỷ km',
+                    radius: 8.3, distance: 392, speed: 0.042, tilt: 0.49, atmo: 0x3b82f6,
+                    desc: 'Hành tinh xa Mặt Trời nhất với sắc xanh coban sâu thẳm và những cơn gió siêu thanh nhanh nhất trong Hệ Mặt Trời.'
+                }
+            ];
+
+            function buildPlanetMaps(key) {
+                const w = key === 'earth' ? 2048 : 1024;
+                const h = key === 'earth' ? 1024 : 512;
+                const colorCanvas = document.createElement('canvas');
+                const bumpCanvas = document.createElement('canvas');
+                const roughCanvas = document.createElement('canvas');
+                colorCanvas.width = bumpCanvas.width = roughCanvas.width = w;
+                colorCanvas.height = bumpCanvas.height = roughCanvas.height = h;
+
+                const cCtx = colorCanvas.getContext('2d');
+                const bCtx = bumpCanvas.getContext('2d');
+                const rCtx = roughCanvas.getContext('2d');
+
+                bCtx.fillStyle = '#808080';
+                bCtx.fillRect(0, 0, w, h);
+                rCtx.fillStyle = '#d8d8d8';
+                rCtx.fillRect(0, 0, w, h);
+
+                if (key === 'earth') {
+                    const seaGrad = cCtx.createLinearGradient(0, 0, 0, h);
+                    seaGrad.addColorStop(0.0, '#092244');
+                    seaGrad.addColorStop(0.22, '#062c5c');
+                    seaGrad.addColorStop(0.5, '#043873');
+                    seaGrad.addColorStop(0.78, '#062c5c');
+                    seaGrad.addColorStop(1.0, '#092244');
+                    cCtx.fillStyle = seaGrad;
+                    cCtx.fillRect(0, 0, w, h);
+
+                    bCtx.fillStyle = '#181818';
+                    bCtx.fillRect(0, 0, w, h);
+                    rCtx.fillStyle = '#1e1e1e';
+                    rCtx.fillRect(0, 0, w, h);
+
+                    function traceOrganicContinent(ctx, lonLatPts, subdiv = 3, jitter = 0.012) {
+                        let pts = lonLatPts.map(([lon, lat]) => [
+                            ((lon + 180) / 360) * w,
+                            ((90 - lat) / 180) * h
+                        ]);
+                        for (let s = 0; s < subdiv; s++) {
+                            const next = [];
+                            const amp = (jitter * w) / Math.pow(1.85, s);
+                            for (let i = 0; i < pts.length; i++) {
+                                const p1 = pts[i];
+                                const p2 = pts[(i + 1) % pts.length];
+                                next.push(p1);
+                                const mx = (p1[0] + p2[0]) * 0.5;
+                                const my = (p1[1] + p2[1]) * 0.5;
+                                const nx = -(p2[1] - p1[1]);
+                                const ny = p2[0] - p1[0];
+                                const len = Math.hypot(nx, ny) || 1;
+                                const hash = Math.sin(p1[0] * 0.071 + p2[1] * 0.113 + s * 3.7) * 0.65
+                                           + Math.cos(p2[0] * 0.053 - p1[1] * 0.089) * 0.35;
+                                next.push([mx + (nx / len) * hash * amp, my + (ny / len) * hash * amp]);
+                            }
+                            pts = next;
+                        }
+                        ctx.beginPath();
+                        pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])));
+                        ctx.closePath();
+                    }
+
+                    const worldLandmasses = [
+                        {
+                            coords: [
+                                [-166, 66], [-152, 70], [-132, 69], [-110, 73], [-85, 72], [-78, 63],
+                                [-62, 58], [-55, 48], [-67, 44], [-75, 36], [-81, 26], [-84, 30],
+                                [-90, 29], [-97, 26], [-96, 19], [-88, 21], [-84, 15], [-79, 9],
+                                [-86, 12], [-94, 16], [-105, 20], [-112, 28], [-115, 31], [-122, 37],
+                                [-124, 48], [-136, 57], [-150, 60], [-162, 56]
+                            ],
+                            biomes: [
+                                { lon: -112, lat: 37, r: 17, col: '#c89d6c' },
+                                { lon: -92, lat: 41, r: 22, col: '#3f7d32' },
+                                { lon: -105, lat: 57, r: 24, col: '#2d5e2e' },
+                                { lon: -100, lat: 68, r: 16, col: '#9ca3af' }
+                            ],
+                            mountains: [[-148, 62], [-130, 55], [-118, 46], [-112, 39], [-105, 28], [-98, 19]]
+                        },
+                        {
+                            coords: [[-58, 76], [-42, 82], [-20, 81], [-18, 72], [-36, 65], [-44, 60], [-52, 67], [-56, 73]],
+                            biomes: [{ lon: -40, lat: 73, r: 22, col: '#f1f5f9' }],
+                            mountains: [[-38, 72], [-42, 66]]
+                        },
+                        {
+                            coords: [
+                                [-78, 10], [-71, 12], [-61, 9], [-50, 1], [-38, -5], [-35, -10],
+                                [-39, -18], [-42, -23], [-52, -33], [-62, -40], [-67, -53], [-74, -52],
+                                [-73, -40], [-71, -28], [-76, -15], [-81, -5], [-79, 3]
+                            ],
+                            biomes: [
+                                { lon: -61, lat: -5, r: 24, col: '#1f5e24' },
+                                { lon: -47, lat: -15, r: 18, col: '#4d7c2c' },
+                                { lon: -64, lat: -34, r: 16, col: '#8d7b52' },
+                                { lon: -71, lat: -20, r: 12, col: '#b88b5a' }
+                            ],
+                            mountains: [[-76, 6], [-78, -4], [-75, -13], [-70, -22], [-70, -33], [-72, -45]]
+                        },
+                        {
+                            coords: [
+                                [-17, 15], [-13, 28], [-6, 35], [10, 37], [22, 33], [32, 31],
+                                [42, 12], [51, 11], [41, -3], [40, -15], [34, -25], [26, -33],
+                                [18, -34], [14, -22], [12, -6], [9, 4], [2, 6], [-8, 5], [-16, 11]
+                            ],
+                            biomes: [
+                                { lon: 14, lat: 23, r: 28, col: '#d6a972' },
+                                { lon: 22, lat: -2, r: 20, col: '#256327' },
+                                { lon: 26, lat: -19, r: 18, col: '#657c3a' },
+                                { lon: 44, lat: 6, r: 12, col: '#c29663' }
+                            ],
+                            mountains: [[-4, 32], [6, 35], [37, 8], [35, -4], [29, -29]]
+                        },
+                        {
+                            coords: [
+                                [-9, 37], [-9, 43], [-2, 48], [6, 53], [10, 58], [5, 61], [18, 69],
+                                [30, 70], [45, 67], [68, 72], [105, 76], [140, 72], [172, 66],
+                                [162, 56], [142, 52], [132, 42], [122, 39], [121, 25], [109, 20],
+                                [103, 2], [98, 16], [88, 22], [78, 8], [68, 24], [56, 26], [48, 30],
+                                [36, 35], [27, 40], [16, 41], [12, 44], [4, 43], [-5, 36]
+                            ],
+                            biomes: [
+                                { lon: 16, lat: 49, r: 24, col: '#3b732e' },
+                                { lon: 46, lat: 24, r: 18, col: '#d4a36a' },
+                                { lon: 68, lat: 42, r: 24, col: '#b89463' },
+                                { lon: 95, lat: 62, r: 34, col: '#2d572c' },
+                                { lon: 112, lat: 30, r: 22, col: '#38762c' },
+                                { lon: 78, lat: 21, r: 14, col: '#4d7c2b' }
+                            ],
+                            mountains: [[8, 46], [15, 47], [44, 42], [74, 36], [86, 29], [96, 32], [102, 36]]
+                        },
+                        {
+                            coords: [
+                                [114, -22], [122, -16], [132, -12], [142, -11], [149, -20], [153, -28],
+                                [148, -37], [138, -35], [130, -32], [116, -34], [114, -27]
+                            ],
+                            biomes: [
+                                { lon: 132, lat: -24, r: 16, col: '#c97a47' },
+                                { lon: 148, lat: -26, r: 11, col: '#3d742d' }
+                            ],
+                            mountains: [[149, -24], [148, -34]]
+                        }
+                    ];
+
+                    worldLandmasses.forEach(lm => {
+                        cCtx.save();
+                        traceOrganicContinent(cCtx, lm.coords, 4, 0.013);
+                        cCtx.fillStyle = '#36682b';
+                        cCtx.fill();
+                        cCtx.clip();
+
+                        lm.biomes.forEach(b => {
+                            const bx = ((b.lon + 180) / 360) * w;
+                            const by = ((90 - b.lat) / 180) * h;
+                            const br = (b.r / 360) * w;
+                            const g = cCtx.createRadialGradient(bx, by, br * 0.1, bx, by, br);
+                            g.addColorStop(0, b.col);
+                            g.addColorStop(0.7, b.col);
+                            g.addColorStop(1, 'rgba(54, 104, 43, 0)');
+                            cCtx.fillStyle = g;
+                            cCtx.beginPath();
+                            cCtx.arc(bx, by, br, 0, Math.PI * 2);
+                            cCtx.fill();
+                        });
+
+                        lm.mountains.forEach(([mlon, mlat]) => {
+                            const mx = ((mlon + 180) / 360) * w;
+                            const my = ((90 - mlat) / 180) * h;
+                            const mg = cCtx.createRadialGradient(mx, my, 1, mx, my, 24);
+                            mg.addColorStop(0, 'rgba(248, 250, 252, 0.92)');
+                            mg.addColorStop(0.45, 'rgba(168, 162, 158, 0.62)');
+                            mg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                            cCtx.fillStyle = mg;
+                            cCtx.beginPath();
+                            cCtx.arc(mx, my, 24, 0, Math.PI * 2);
+                            cCtx.fill();
+                        });
+                        cCtx.restore();
+
+                        bCtx.save();
+                        traceOrganicContinent(bCtx, lm.coords, 4, 0.013);
+                        bCtx.fillStyle = '#7e7e7e';
+                        bCtx.fill();
+                        bCtx.restore();
+
+                        rCtx.save();
+                        traceOrganicContinent(rCtx, lm.coords, 4, 0.013);
+                        rCtx.fillStyle = '#ebebeb';
+                        rCtx.fill();
+                        rCtx.restore();
+                    });
+
+                    const northIce = cCtx.createLinearGradient(0, 0, 0, h * 0.09);
+                    northIce.addColorStop(0, '#ffffff');
+                    northIce.addColorStop(1, 'rgba(241, 245, 249, 0)');
+                    cCtx.fillStyle = northIce;
+                    cCtx.fillRect(0, 0, w, h * 0.09);
+
+                    const southIce = cCtx.createLinearGradient(0, h * 0.89, 0, h);
+                    southIce.addColorStop(0, 'rgba(248, 250, 252, 0)');
+                    southIce.addColorStop(1, '#ffffff');
+                    cCtx.fillStyle = southIce;
+                    cCtx.fillRect(0, h * 0.89, w, h * 0.11);
+                } else if (key === 'mars') {
+                    const marsGrad = cCtx.createLinearGradient(0, 0, 0, h);
+                    marsGrad.addColorStop(0.0, '#c2410c');
+                    marsGrad.addColorStop(0.5, '#ea580c');
+                    marsGrad.addColorStop(1.0, '#7c2d12');
+                    cCtx.fillStyle = marsGrad;
+                    cCtx.fillRect(0, 0, w, h);
+                    for (let i = 0; i < 320; i++) {
+                        cCtx.fillStyle = Math.random() > 0.45 ? 'rgba(67, 20, 7, 0.24)' : 'rgba(253, 186, 116, 0.2)';
+                        cCtx.beginPath();
+                        cCtx.ellipse(Math.random() * w, 30 + Math.random() * (h - 60), 10 + Math.random() * 55, 6 + Math.random() * 28, 0, 0, Math.PI * 2);
+                        cCtx.fill();
+                    }
+                } else if (key === 'jupiter' || key === 'saturn') {
+                    const bands = key === 'jupiter'
+                        ? ['#d6c5b3', '#b45309', '#f3e8d2', '#9a3412', '#e7d5be', '#7c2d12', '#dfd0bc', '#a16207', '#f5ebe0']
+                        : ['#fef3c7', '#eab308', '#fde68a', '#ca8a04', '#fef9c3', '#d97706', '#fef08a'];
+                    const bandH = h / bands.length;
+                    bands.forEach((col, idx) => {
+                        cCtx.fillStyle = col;
+                        cCtx.fillRect(0, idx * bandH, w, bandH + 2);
+                    });
+                } else if (key === 'mercury') {
+                    cCtx.fillStyle = '#78716c';
+                    cCtx.fillRect(0, 0, w, h);
+                } else if (key === 'venus') {
+                    const vGrad = cCtx.createLinearGradient(0, 0, 0, h);
+                    vGrad.addColorStop(0, '#f59e0b');
+                    vGrad.addColorStop(0.5, '#fde68a');
+                    vGrad.addColorStop(1, '#d97706');
+                    cCtx.fillStyle = vGrad;
+                    cCtx.fillRect(0, 0, w, h);
+                } else {
+                    const iceCol = key === 'uranus' ? ['#67e8f9', '#22d3ee', '#a5f3fc'] : ['#1d4ed8', '#2563eb', '#3b82f6'];
+                    const g = cCtx.createLinearGradient(0, 0, 0, h);
+                    g.addColorStop(0, iceCol[0]);
+                    g.addColorStop(0.5, iceCol[1]);
+                    g.addColorStop(1, iceCol[2]);
+                    cCtx.fillStyle = g;
+                    cCtx.fillRect(0, 0, w, h);
+                }
+
+                return {
+                    map: new THREE.CanvasTexture(colorCanvas),
+                    bumpMap: new THREE.CanvasTexture(bumpCanvas),
+                    roughnessMap: new THREE.CanvasTexture(roughCanvas)
+                };
+            }
+
+            const planetObjects = {};
+            const orbitLines = [];
+            const labelElements = [];
+            const labelsContainer = document.getElementById('labelsContainer');
+
+            planetDefs.forEach((def, index) => {
+                const orbitPts = [];
+                for (let s = 0; s <= 160; s++) {
+                    const a = (s / 160) * Math.PI * 2;
+                    orbitPts.push(new THREE.Vector3(Math.cos(a) * def.distance, 0, Math.sin(a) * def.distance));
+                }
+                const orbitGeo = new THREE.BufferGeometry().setFromPoints(orbitPts);
+                const orbitLine = new THREE.Line(orbitGeo, new THREE.LineBasicMaterial({
+                    color: 0x60a5fa,
+                    transparent: true,
+                    opacity: 0.22
+                }));
+                scene.add(orbitLine);
+                orbitLines.push(orbitLine);
+
+                const holder = new THREE.Group();
+                scene.add(holder);
+
+                const maps = buildPlanetMaps(def.key);
+                const mat = new THREE.MeshStandardMaterial({
+                    map: maps.map,
+                    bumpMap: maps.bumpMap,
+                    bumpScale: 0.35,
+                    roughnessMap: maps.roughnessMap,
+                    roughness: def.key === 'earth' ? 0.65 : 0.88,
+                    metalness: 0.04
+                });
+
+                const mesh = new THREE.Mesh(new THREE.SphereGeometry(def.radius, 72, 72), mat);
+                mesh.rotation.z = def.tilt;
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                holder.add(mesh);
+
+                if (def.atmo) {
+                    holder.add(createAtmosphereMesh(def.radius, def.atmo, def.key === 'earth' ? 0.88 : 0.62, 3.1));
+                }
+
+                let cloudMesh = null;
+                let moonPivot = null;
+
+                if (def.key === 'earth') {
+                    const cloudTex = makeNoiseCanvas(512, (ctx, s) => {
+                        ctx.clearRect(0, 0, s, s);
+                        for (let i = 0; i < 240; i++) {
+                            const cx = Math.random() * s;
+                            const cy = Math.random() * s;
+                            const rx = 8 + Math.random() * 28;
+                            const ry = 2 + Math.random() * 8;
+                            const grad = ctx.createRadialGradient(cx, cy, 1, cx, cy, rx);
+                            grad.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+                            grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                            ctx.fillStyle = grad;
+                            ctx.beginPath();
+                            ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    });
+                    cloudMesh = new THREE.Mesh(
+                        new THREE.SphereGeometry(def.radius * 1.016, 48, 48),
+                        new THREE.MeshStandardMaterial({
+                            map: cloudTex,
+                            transparent: true,
+                            opacity: 0.86,
+                            depthWrite: false,
+                            roughness: 0.9
+                        })
+                    );
+                    cloudMesh.rotation.z = def.tilt;
+                    holder.add(cloudMesh);
+
+                    moonPivot = new THREE.Group();
+                    holder.add(moonPivot);
+                    const moonMesh = new THREE.Mesh(
+                        new THREE.SphereGeometry(1.55, 32, 32),
+                        new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.94 })
+                    );
+                    moonMesh.position.set(12.5, 1.2, 0);
+                    moonPivot.add(moonMesh);
+                }
+
+                if (def.hasRing) {
+                    const ringTex = makeNoiseCanvas(512, (ctx, s) => {
+                        const grad = ctx.createLinearGradient(0, 0, s, 0);
+                        grad.addColorStop(0.0, 'rgba(254, 243, 199, 0.05)');
+                        grad.addColorStop(0.18, 'rgba(253, 230, 138, 0.78)');
+                        grad.addColorStop(0.46, 'rgba(234, 179, 8, 0.85)');
+                        grad.addColorStop(0.51, 'rgba(15, 23, 42, 0.06)');
+                        grad.addColorStop(0.56, 'rgba(254, 240, 138, 0.72)');
+                        grad.addColorStop(0.92, 'rgba(217, 119, 6, 0.45)');
+                        grad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+                        ctx.fillStyle = grad;
+                        ctx.fillRect(0, 0, s, s);
+                    }, false);
+
+                    const ringGeo = new THREE.RingGeometry(def.radius * 1.38, def.radius * 2.38, 80);
+                    const ringMesh = new THREE.Mesh(
+                        ringGeo,
+                        new THREE.MeshStandardMaterial({
+                            map: ringTex,
+                            side: THREE.DoubleSide,
+                            transparent: true,
+                            roughness: 0.7
+                        })
+                    );
+                    ringMesh.rotation.x = Math.PI / 2 - 0.36;
+                    holder.add(ringMesh);
+                }
+
+                const el = document.createElement('div');
+                el.className = 'absolute top-0 left-0 px-2 py-0.5 rounded-full text-[10px] font-semibold text-sky-100 bg-slate-950/65 border border-sky-400/35 whitespace-nowrap transition-opacity duration-200';
+                el.textContent = def.name;
+                labelsContainer.appendChild(el);
+                labelElements.push({ holder, el, radius: def.radius });
+
+                planetObjects[def.key] = {
+                    def,
+                    holder,
+                    mesh,
+                    cloudMesh,
+                    moonPivot,
+                    angle: index * 0.85 + 0.4
+                };
+            });
+
+            const asteroidBelt = new THREE.Group();
+            scene.add(asteroidBelt);
+            const beltCount = 650;
+            const beltPos = new Float32Array(beltCount * 3);
+            for (let i = 0; i < beltCount; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const r = 170 + (Math.random() - 0.5) * 16;
+                beltPos[i * 3] = Math.cos(a) * r;
+                beltPos[i * 3 + 1] = (Math.random() - 0.5) * 5;
+                beltPos[i * 3 + 2] = Math.sin(a) * r;
+            }
+            const beltGeo = new THREE.BufferGeometry();
+            beltGeo.setAttribute('position', new THREE.BufferAttribute(beltPos, 3));
+            asteroidBelt.add(new THREE.Points(beltGeo, new THREE.PointsMaterial({
+                color: 0xcbd5e1,
+                size: 1.4,
+                map: starPointTex,
+                transparent: true,
+                opacity: 0.72,
+                depthWrite: false
+            })));
+
+            const shootingStars = [];
+            for (let i = 0; i < 4; i++) {
+                const sMesh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.05, 0.45, 28, 8),
+                    new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0 })
+                );
+                sMesh.rotation.z = Math.PI / 2.6;
+                scene.add(sMesh);
+                shootingStars.push({
+                    mesh: sMesh,
+                    active: false,
+                    life: 0,
+                    timer: 2 + i * 3.5,
+                    vel: new THREE.Vector3()
+                });
+            }
+
+            let activeTarget = 'galaxyOverview';
+            let camYaw = 0.42;
+            let camPitch = 0.36;
+            let camDistance = 495;
+            let targetDistance = 495;
+            let isDragging = false;
+            let prevPointer = { x: 0, y: 0 };
+            let timeSpeed = 0.6;
+            let isPaused = false;
+            let showOrbits = true;
+            let showLabels = true;
+            let showInfoCard = false;
+            let isTopToolsOpen = true;
+            let isBottomWingsOpen = true;
+
+            const toggleTopToolsBtn = document.getElementById('toggleTopToolsBtn');
+            const topToolsBar = document.getElementById('topToolsBar');
+            const earthBtnDot = document.getElementById('earthBtnDot');
+            const toggleBottomGalaxyMenuBtn = document.getElementById('toggleBottomGalaxyMenuBtn');
+            const bottomLeftWing = document.getElementById('bottomLeftWing');
+            const bottomRightWing = document.getElementById('bottomRightWing');
+
+            toggleTopToolsBtn.addEventListener('click', () => {
+                isTopToolsOpen = !isTopToolsOpen;
+                topToolsBar.classList.toggle('hidden', !isTopToolsOpen);
+                earthBtnDot.classList.replace(isTopToolsOpen ? 'bg-slate-500' : 'bg-emerald-400', isTopToolsOpen ? 'bg-emerald-400' : 'bg-slate-500');
+            });
+
+            toggleBottomGalaxyMenuBtn.addEventListener('click', () => {
+                isBottomWingsOpen = !isBottomWingsOpen;
+                [bottomLeftWing, bottomRightWing].forEach(w => {
+                    w.style.maxWidth = isBottomWingsOpen ? '44vw' : '0px';
+                    w.style.opacity = isBottomWingsOpen ? '1' : '0';
+                });
+                bottomLeftWing.style.paddingRight = isBottomWingsOpen ? '0.5rem' : '0px';
+                bottomRightWing.style.paddingLeft = isBottomWingsOpen ? '0.5rem' : '0px';
+            });
+
+            const cameraModeLabel = document.getElementById('cameraModeLabel');
+            const infoCard = document.getElementById('infoCard');
+            const toggleInfoBtn = document.getElementById('toggleInfoBtn');
+            const infoBadge = document.getElementById('infoBadge');
+            const infoDist = document.getElementById('infoDist');
+            const infoTitle = document.getElementById('infoTitle');
+            const infoDesc = document.getElementById('infoDesc');
+            const planetChips = document.querySelectorAll('.planet-chip');
+
+            function selectViewTarget(targetKey) {
+                activeTarget = targetKey;
+                planetChips.forEach(chip => chip.classList.toggle('active', chip.dataset.target === targetKey));
+
+                if (targetKey === 'galaxyOverview') {
+                    targetDistance = 495;
+                    camPitch = 0.36;
+                    cameraModeLabel.textContent = 'Góc nhìn: Trôi giữa dải Ngân Hà ngắm trọn Hệ Mặt Trời dịu êm';
+                    infoBadge.textContent = 'Toàn cảnh vũ trụ';
+                    infoDist.textContent = 'Milky Way';
+                    infoTitle.textContent = 'Lưng Chừng Dải Ngân Hà';
+                    infoDesc.textContent = 'Bạn đang trôi lơ lửng giữa khoảng không tĩnh lặng của dải Ngân Hà, ngắm nhìn các cụm tinh vân phát sáng ở cự ly gần, vô vàn vì sao lấp lánh và 8 hành tinh xoay quanh Mặt Trời.';
+                } else if (targetKey === 'nebulaClose') {
+                    targetDistance = 165;
+                    camPitch = 0.14;
+                    cameraModeLabel.textContent = 'Góc nhìn: Đắm mình giữa cụm tinh vân đa sắc & biển sao lấp lánh';
+                    infoBadge.textContent = 'Vùng sinh sao';
+                    infoDist.textContent = 'Orion & Carina';
+                    infoTitle.textContent = 'Tinh Vân Cận Cảnh';
+                    infoDesc.textContent = 'Những đám mây khí hydro, heli và bụi vũ trụ phát sáng rực rỡ dưới ánh bức xạ của các ngôi sao trẻ đang hình thành xung quanh bạn.';
+                } else if (targetKey === 'sun') {
+                    targetDistance = 115;
+                    camPitch = 0.22;
+                    cameraModeLabel.textContent = 'Góc nhìn: Quan sát trực diện Mặt Trời & quầng nhật hoa';
+                    infoBadge.textContent = 'Ngôi sao trung tâm';
+                    infoDist.textContent = '0 km (Tâm hệ)';
+                    infoTitle.textContent = 'Mặt Trời';
+                    infoDesc.textContent = 'Ngôi sao lùn vàng chiếm 99,86% tổng khối lượng Hệ Mặt Trời, tỏa ánh sáng ấm áp nuôi dưỡng và giữ 8 hành tinh trên quỹ đạo ổn định.';
+                } else if (planetObjects[targetKey]) {
+                    const def = planetObjects[targetKey].def;
+                    targetDistance = Math.max(24, def.radius * 4.4);
+                    camPitch = 0.24;
+                    cameraModeLabel.textContent = `Góc nhìn: Bay đồng hành cùng ${def.name}`;
+                    infoBadge.textContent = def.badge;
+                    infoDist.textContent = def.distText;
+                    infoTitle.textContent = def.name;
+                    infoDesc.textContent = def.desc;
+                }
+            }
+
+            planetChips.forEach(chip => chip.addEventListener('click', () => selectViewTarget(chip.dataset.target)));
+            document.getElementById('resetGalaxyViewBtn').addEventListener('click', () => selectViewTarget('galaxyOverview'));
+
+            toggleInfoBtn.addEventListener('click', () => {
+                showInfoCard = !showInfoCard;
+                infoCard.classList.toggle('hidden', !showInfoCard);
+                toggleInfoBtn.textContent = `ℹ️ Thông Tin: ${showInfoCard ? 'Bật' : 'Ẩn'}`;
+            });
+
+            const toggleOrbitsBtn = document.getElementById('toggleOrbitsBtn');
+            toggleOrbitsBtn.addEventListener('click', () => {
+                showOrbits = !showOrbits;
+                orbitLines.forEach(l => (l.visible = showOrbits));
+                toggleOrbitsBtn.textContent = `🪐 Quỹ Đạo: ${showOrbits ? 'Bật' : 'Tắt'}`;
+            });
+
+            const toggleLabelsBtn = document.getElementById('toggleLabelsBtn');
+            toggleLabelsBtn.addEventListener('click', () => {
+                showLabels = !showLabels;
+                labelsContainer.style.display = showLabels ? 'block' : 'none';
+                toggleLabelsBtn.textContent = `🏷️ Tên Hành Tinh: ${showLabels ? 'Bật' : 'Ẩn'}`;
+            });
+
+            const pausePlayBtn = document.getElementById('pausePlayBtn');
+            pausePlayBtn.addEventListener('click', () => {
+                isPaused = !isPaused;
+                pausePlayBtn.textContent = isPaused ? '▶' : '⏸';
+            });
+
+            const speedSlider = document.getElementById('speedSlider');
+            const speedValue = document.getElementById('speedValue');
+            speedSlider.addEventListener('input', e => {
+                timeSpeed = parseFloat(e.target.value);
+                speedValue.textContent = `${timeSpeed.toFixed(1)}x`;
+            });
+
+            canvas.addEventListener('pointerdown', e => {
+                isDragging = true;
+                prevPointer = { x: e.clientX, y: e.clientY };
+            });
+            window.addEventListener('pointermove', e => {
+                if (!isDragging) return;
+                const dx = e.clientX - prevPointer.x;
+                const dy = e.clientY - prevPointer.y;
+                prevPointer = { x: e.clientX, y: e.clientY };
+                camYaw -= dx * 0.0055;
+                camPitch = Math.max(-1.25, Math.min(1.25, camPitch + dy * 0.0055));
+            });
+            window.addEventListener('pointerup', () => { isDragging = false; });
+            canvas.addEventListener('wheel', e => {
+                e.preventDefault();
+                targetDistance = Math.max(14, Math.min(1200, targetDistance + e.deltaY * 0.35));
+            }, { passive: false });
+
+            // HỎI ĐÁP THIÊN VĂN HỌC
+            const qaPanel = document.getElementById('qaPanel');
+            const toggleQaBtn = document.getElementById('toggleQaBtn');
+            const closeQaBtn = document.getElementById('closeQaBtn');
+            const qaForm = document.getElementById('qaForm');
+            const qaInput = document.getElementById('qaInput');
+            const qaMessages = document.getElementById('qaMessages');
+
+            toggleQaBtn.addEventListener('click', () => qaPanel.classList.toggle('hidden'));
+            closeQaBtn.addEventListener('click', () => qaPanel.classList.add('hidden'));
+
+            document.querySelectorAll('.qa-suggest').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    qaInput.value = btn.textContent.trim();
+                    qaForm.dispatchEvent(new Event('submit'));
+                });
+            });
+
+            function appendQaBubble(sender, text, isUser = false) {
+                const wrap = document.createElement('div');
+                wrap.className = isUser
+                    ? 'ml-8 bg-sky-600/35 border border-sky-300/40 rounded-2xl p-3 text-white'
+                    : 'bg-slate-900/75 border border-amber-300/25 rounded-2xl p-3 text-slate-100';
+                wrap.innerHTML = `
+                    <div class="text-[11px] font-semibold ${isUser ? 'text-sky-200 text-right' : 'text-amber-300'} mb-1">${sender}</div>
+                    <div class="text-slate-100/95 whitespace-pre-line">${text}</div>
+                `;
+                qaMessages.appendChild(wrap);
+                qaMessages.scrollTop = qaMessages.scrollHeight;
+                return wrap;
+            }
+
+            function getLocalAstronomyAnswer(questionText) {
+                const text = questionText.toLowerCase();
+                if (text.includes('sao thổ') || text.includes('vành đai')) {
+                    return 'Vành đai của Sao Thổ cấu tạo từ hàng tỷ mảnh băng tinh khiết và bụi đá, hình thành khi lực thủy triều của Sao Thổ xé nhỏ các thiên thể băng giá vượt qua giới hạn Roche.';
+                }
+                if (text.includes('tinh vân') || text.includes('nebula')) {
+                    return 'Tinh vân là những đám mây khí hydro, heli và bụi liên sao phát sáng khi các ngôi sao trẻ nóng bỏng chiếu bức xạ tử ngoại kích thích khí phát sáng.';
+                }
+                if (text.includes('quay quanh') || text.includes('rơi vào') || text.includes('quỹ đạo')) {
+                    return 'Các hành tinh không rơi vào Mặt Trời nhờ sự cân bằng giữa lực hấp dẫn kéo vào tâm và vận tốc chuyển động tiếp tuyến tạo thành quỹ đạo ổn định.';
+                }
+                return `Về câu hỏi "${questionText.trim()}":\n\nTrong thiên văn học, các thiên thể chuyển động và tiến hóa dưới tác động của lực hấp dẫn, bức xạ và nhiệt hạch từ sau vụ nổ Big Bang (~13,8 tỷ năm trước).`;
+            }
+
+            qaForm.addEventListener('submit', e => {
+                e.preventDefault();
+                const q = qaInput.value.trim();
+                if (!q) return;
+                qaInput.value = '';
+                appendQaBubble('Bạn', q, true);
+                appendQaBubble('✨ Nhà Thiên Văn AI', getLocalAstronomyAnswer(q));
+            });
+            // TÊN LỬA MANG THƯ & CHAT REAL-TIME
+            const cosmicLetterForm = document.getElementById('cosmicLetterForm');
+            const cosmicLetterInput = document.getElementById('cosmicLetterInput');
+
+            function createMessageRocket(messageText) {
+                const group = new THREE.Group();
+                const rocketPivot = new THREE.Group();
+                group.add(rocketPivot);
+
+                const bodyMesh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.68, 0.92, 4.4, 24),
+                    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.55 })
+                );
+                rocketPivot.add(bodyMesh);
+
+                const noseMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.32, metalness: 0.35 });
+                const noseMesh = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.85, 24), noseMat);
+                noseMesh.position.y = 3.12;
+                rocketPivot.add(noseMesh);
+
+                const flameCore = new THREE.Mesh(
+                    new THREE.ConeGeometry(0.45, 2.5, 16),
+                    new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.95 })
+                );
+                flameCore.rotation.x = Math.PI;
+                flameCore.position.y = -3.75;
+                rocketPivot.add(flameCore);
+
+                const flameGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+                    map: createGlowSpriteTexture('rgba(254, 240, 138, 0.95)', 'rgba(249, 115, 22, 0.45)'),
+                    transparent: true,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                }));
+                flameGlow.position.y = -3.6;
+                flameGlow.scale.set(7.5, 9.5, 1);
+                rocketPivot.add(flameGlow);
+
+                rocketPivot.rotation.z = -Math.PI / 2;
+
+                const bannerCanvas = document.createElement('canvas');
+                bannerCanvas.width = 1024;
+                bannerCanvas.height = 160;
+                const bCtx = bannerCanvas.getContext('2d');
+                bCtx.fillStyle = '#f0f9ff';
+                bCtx.shadowColor = 'rgba(56, 189, 248, 0.95)';
+                bCtx.shadowBlur = 16;
+                bCtx.textAlign = 'center';
+                bCtx.textBaseline = 'middle';
+                const fontSize = messageText.length > 52 ? 38 : (messageText.length > 34 ? 44 : 54);
+                bCtx.font = `700 ${fontSize}px "Dancing Script", cursive, sans-serif`;
+                bCtx.fillText(`✦ ${messageText} ✦`, 512, 80, 960);
+
+                const bannerSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+                    map: new THREE.CanvasTexture(bannerCanvas),
+                    transparent: true,
+                    depthTest: false,
+                    depthWrite: false
+                }));
+                bannerSprite.position.set(0, 3.35, 0);
+                bannerSprite.scale.set(22.0, 3.45, 1);
+                group.add(bannerSprite);
+
+                const starFlash = new THREE.Sprite(new THREE.SpriteMaterial({
+                    map: sparkleStarTex,
+                    color: 0xfef08a,
+                    transparent: true,
+                    opacity: 0,
+                    blending: THREE.AdditiveBlending,
+                    depthTest: false,
+                    depthWrite: false
+                }));
+                starFlash.scale.set(1, 1, 1);
+                group.add(starFlash);
+
+                scene.add(group);
+                return {
+                    group, rocketPivot, flameCore, flameGlow, bannerSprite, starFlash,
+                    state: 'entering',
+                    progress: 0, dropProgress: 0, diveProgress: 0, flashProgress: 0,
+                    ndcX: -1.35, ndcY: 0.66, startNdcX: -1.35, startNdcY: 0.66,
+                    dropStartNdcX: 0, dropStartNdcY: 0.45, dropTargetNdcX: 0.80, dropTargetNdcY: 0.58,
+                    diveStartPos: new THREE.Vector3(), diveDir: new THREE.Vector3(), lastWorldPos: new THREE.Vector3(),
+                    scaleVal: 1.0, slotIndex: 0
+                };
+            }
+
+            let activeLetterRocket = null;
+            const departingRockets = [];
+            const leftBehindBanners = [];
+            const MAX_STORED_LETTERS = 9;
+
+            function getNextVerticalSlotIndex() {
+                const usedSlots = new Set(leftBehindBanners.map(b => b.slotIndex));
+                for (let s = 0; s < MAX_STORED_LETTERS; s++) {
+                    if (!usedSlots.has(s)) return s;
+                }
+                return 0;
+            }
+
+            function sendCosmicLetter(text) {
+                const cleanText = String(text || '').trim();
+                if (!cleanText) return;
+
+                if (activeLetterRocket) {
+                    const prev = activeLetterRocket;
+                    prev.state = 'toDropPoint';
+                    prev.dropProgress = 0;
+                    prev.dropStartNdcX = prev.ndcX;
+                    prev.dropStartNdcY = prev.ndcY;
+
+                    if (leftBehindBanners.length >= MAX_STORED_LETTERS) {
+                        const oldest = leftBehindBanners.shift();
+                        scene.remove(oldest.sprite);
+                        oldest.sprite.material.map.dispose();
+                        oldest.sprite.material.dispose();
+                    }
+
+                    const slotIndex = getNextVerticalSlotIndex();
+                    prev.slotIndex = slotIndex;
+                    prev.dropTargetNdcX = 0.80;
+                    prev.dropTargetNdcY = 0.58 - slotIndex * 0.13;
+                    departingRockets.push(prev);
+                }
+
+                activeLetterRocket = createMessageRocket(cleanText);
+            }
+
+            function triggerSendCosmicLetter(text) {
+                const cleanText = String(text || '').trim();
+                if (!cleanText) return;
+                if (socket && socket.connected) {
+                    socket.emit('galaxy action', { type: 'letter', text: cleanText });
+                } else {
+                    sendCosmicLetter(cleanText);
+                }
+            }
+
+            cosmicLetterForm.addEventListener('submit', e => {
+                e.preventDefault();
+                const val = cosmicLetterInput.value.trim();
+                if (!val) return;
+                triggerSendCosmicLetter(val);
+                cosmicLetterInput.value = '';
+            });
+
+            function updateLetterRockets(dt, elapsed) {
+                const forward = new THREE.Vector3();
+                const right = new THREE.Vector3();
+                const up = new THREE.Vector3();
+                camera.getWorldDirection(forward);
+                right.crossVectors(forward, camera.up).normalize();
+                up.crossVectors(right, forward).normalize();
+
+                const distFromCam = 78;
+                function getWorldPosFromNdc(ndcX, ndcY) {
+                    const hh = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * distFromCam;
+                    const hw = hh * camera.aspect;
+                    return camera.position.clone()
+                        .addScaledVector(forward, distFromCam)
+                        .addScaledVector(right, ndcX * hw)
+                        .addScaledVector(up, ndcY * hh);
+                }
+
+                function placeAtNdc(item, ndcX, ndcY, scale) {
+                    item.group.position.copy(getWorldPosFromNdc(ndcX, ndcY));
+                    item.group.scale.setScalar(scale);
+                    item.group.quaternion.copy(camera.quaternion);
+                }
+
+                if (activeLetterRocket) {
+                    const r = activeLetterRocket;
+                    const flicker = 0.88 + Math.sin(elapsed * 28) * 0.16;
+                    r.flameCore.scale.set(1, flicker, 1);
+                    r.flameGlow.scale.set(7.5 * flicker, 9.5 * flicker, 1);
+
+                    if (r.state === 'entering') {
+                        r.progress = Math.min(1, r.progress + dt * 0.72);
+                        const ease = 1 - Math.pow(1 - r.progress, 3);
+                        r.ndcX = r.startNdcX + (0 - r.startNdcX) * ease;
+                        r.ndcY = r.startNdcY + (0.45 - r.startNdcY) * ease;
+                        r.scaleVal = 0.55 + 0.45 * ease;
+                        if (r.progress >= 1) r.state = 'hovering';
+                    } else if (r.state === 'hovering') {
+                        r.ndcX = Math.sin(elapsed * 0.9) * 0.014;
+                        r.ndcY = 0.45 + Math.cos(elapsed * 1.4) * 0.01;
+                        r.scaleVal = 1.0;
+                    }
+
+                    placeAtNdc(r, r.ndcX, r.ndcY, r.scaleVal);
+                    r.rocketPivot.rotation.x = Math.sin(elapsed * 1.6) * 0.25;
+                    r.rocketPivot.rotation.z = -Math.PI / 2 + Math.cos(elapsed * 1.2) * 0.05;
+                }
+
+                for (let b = leftBehindBanners.length - 1; b >= 0; b--) {
+                    const item = leftBehindBanners[b];
+                    const bobY = Math.sin(elapsed * 1.1 + item.slotIndex * 0.6) * 0.004;
+                    item.sprite.position.copy(getWorldPosFromNdc(item.ndcX, item.ndcY + bobY));
+                }
+
+                for (let i = departingRockets.length - 1; i >= 0; i--) {
+                    const d = departingRockets[i];
+                    if (d.state === 'toDropPoint') {
+                        d.dropProgress = Math.min(1, d.dropProgress + dt * 0.95);
+                        const ease = d.dropProgress < 0.5
+                            ? 2 * d.dropProgress * d.dropProgress
+                            : 1 - Math.pow(-2 * d.dropProgress + 2, 2) / 2;
+
+                        d.ndcX = d.dropStartNdcX + (d.dropTargetNdcX - d.dropStartNdcX) * ease;
+                        d.ndcY = d.dropStartNdcY + (d.dropTargetNdcY - d.dropStartNdcY) * ease;
+                        placeAtNdc(d, d.ndcX, d.ndcY, 0.95);
+                        d.rocketPivot.rotation.set(0, 0, -Math.PI / 2);
+
+                        if (d.dropProgress >= 1) {
+                            const droppedSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+                                map: d.bannerSprite.material.map.clone(),
+                                transparent: true,
+                                depthTest: false,
+                                depthWrite: false
+                            }));
+                            droppedSprite.material.map.needsUpdate = true;
+                            droppedSprite.scale.set(18.5, 2.9, 1);
+                            scene.add(droppedSprite);
+                            leftBehindBanners.push({
+                                sprite: droppedSprite,
+                                slotIndex: d.slotIndex ?? 0,
+                                ndcX: d.ndcX,
+                                ndcY: d.ndcY + 0.045
+                            });
+
+                            d.bannerSprite.visible = false;
+                            d.state = 'divingAway';
+                            d.diveProgress = 0;
+                            d.diveStartPos.copy(d.group.position);
+                            d.diveDir.copy(forward).multiplyScalar(0.88)
+                                .addScaledVector(right, -0.68)
+                                .addScaledVector(up, -0.52)
+                                .normalize();
+                        }
+                    } else if (d.state === 'divingAway') {
+                        d.diveProgress = Math.min(1, d.diveProgress + dt * 0.55);
+                        const t = d.diveProgress;
+                        const easeFly = t * t * (1.85 - 0.85 * t);
+                        const targetPos = d.diveStartPos.clone().addScaledVector(d.diveDir, easeFly * 660);
+                        d.group.position.copy(targetPos);
+                        d.lastWorldPos.copy(targetPos);
+
+                        const targetQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.diveDir);
+                        d.group.quaternion.slerp(targetQuat, 0.22);
+                        d.group.scale.setScalar(Math.max(0.04, 0.95 - t * 0.9));
+
+                        if (d.diveProgress >= 1) {
+                            d.state = 'flash';
+                            d.flashProgress = 0;
+                            d.rocketPivot.visible = false;
+                            d.group.position.copy(d.lastWorldPos);
+                            d.group.scale.setScalar(1);
+                            d.starFlash.material.opacity = 1;
+                        }
+                    } else if (d.state === 'flash') {
+                        d.flashProgress = Math.min(1, d.flashProgress + dt * 1.45);
+                        const pulse = Math.sin(d.flashProgress * Math.PI);
+                        const flashSize = 2.0 + pulse * 36.0;
+                        d.starFlash.scale.set(flashSize, flashSize, 1);
+                        d.starFlash.material.opacity = Math.max(0, 1 - Math.pow(d.flashProgress, 1.5));
+
+                        if (d.flashProgress >= 1) {
+                            scene.remove(d.group);
+                            d.bannerSprite.material.map.dispose();
+                            d.bannerSprite.material.dispose();
+                            departingRockets.splice(i, 1);
+                        }
+                    }
+                }
+            }
+
+            // PHÁO HOA 10 KIỂU & ĐÈN TRỜI
+            const fireworkBtn = document.getElementById('fireworkBtn');
+            const fwDropdownBtn = document.getElementById('fwDropdownBtn');
+            const fwDropdownMenu = document.getElementById('fwDropdownMenu');
+            const selectedFwLabel = document.getElementById('selectedFwLabel');
+            const fwOptions = document.querySelectorAll('.fw-option');
+            const toggleFwAudioBtn = document.getElementById('toggleFwAudioBtn');
+            const fwVolumeSlider = document.getElementById('fwVolumeSlider');
+            const skyLanternBtn = document.getElementById('skyLanternBtn');
+
+            let selectedFireworkType = 'random';
+            let fwMuted = false;
+            let fwVolumePercent = 80;
+            const allFwTypes = [
+                'chrysanthemum', 'peony', 'willow', 'palm', 'pistil',
+                'strobe', 'horsetail', 'comet_mine', 'pattern', 'crackle'
+            ];
+
+            toggleFwAudioBtn.addEventListener('click', () => {
+                fwMuted = !fwMuted;
+                toggleFwAudioBtn.textContent = fwMuted ? '🔇' : '🔊';
+            });
+
+            fwVolumeSlider.addEventListener('input', e => {
+                fwVolumePercent = parseInt(e.target.value, 10);
+                if (fwVolumePercent > 0 && fwMuted) {
+                    fwMuted = false;
+                    toggleFwAudioBtn.textContent = '🔊';
+                } else if (fwVolumePercent === 0) {
+                    toggleFwAudioBtn.textContent = '🔇';
+                }
+            });
+
+            fwDropdownBtn.addEventListener('click', e => {
+                e.stopPropagation();
+                fwDropdownMenu.classList.toggle('hidden');
+            });
+
+            fwOptions.forEach(opt => {
+                opt.addEventListener('click', e => {
+                    e.stopPropagation();
+                    selectedFireworkType = opt.dataset.fw;
+                    selectedFwLabel.textContent = opt.textContent.trim();
+                    fwOptions.forEach(o => {
+                        o.classList.toggle('text-amber-200', o === opt);
+                        o.classList.toggle('bg-amber-500/25', o === opt);
+                        o.classList.toggle('font-semibold', o === opt);
+                        o.classList.toggle('text-sky-100', o !== opt);
+                    });
+                    fwDropdownMenu.classList.add('hidden');
+                });
+            });
+
+            function createCrispSparkTexture() {
+                const c = document.createElement('canvas');
+                c.width = 64;
+                c.height = 64;
+                const ctx = c.getContext('2d');
+                const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+                g.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+                g.addColorStop(0.28, 'rgba(255, 255, 255, 0.92)');
+                g.addColorStop(0.55, 'rgba(255, 255, 255, 0.25)');
+                g.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, 64, 64);
+                return new THREE.CanvasTexture(c);
+            }
+            const crispSparkTex = createCrispSparkTexture();
+
+            const activeRocketsShells = [];
+            const activeFireworkBursts = [];
+            const activeSkyLanterns = [];
+
+            const fwPalettes = [
+                [0xff2a55, 0xffd000, 0xffffff],
+                [0x00e5ff, 0x9d4edd, 0xff70a6],
+                [0x00f59b, 0xffe600, 0x38bdf8],
+                [0xff6b00, 0xff1e56, 0xfff3b0],
+                [0xd946ef, 0x22d3ee, 0xffffff]
+            ];
+
+            let fwAudioReady = false;
+            let fwWhistleOsc = null;
+            let fwWhistleNoise = null;
+            let fwWhistleFilter = null;
+            let fwBoomSub = null;
+            let fwBoomPunch = null;
+            let fwBoomAir = null;
+            let fwCrackleNoise = null;
+            let fwMasterGain = null;
+
+            async function initFireworkAudio() {
+                if (fwAudioReady) return;
+                await initCosmicAudio();
+                fwMasterGain = new Tone.Gain(0.85).toDestination();
+                const fwReverb = new Tone.Reverb({ decay: 2.4, wet: 0.28 }).connect(fwMasterGain);
+
+                fwWhistleFilter = new Tone.Filter({ type: 'bandpass', frequency: 1400, Q: 14 }).connect(fwReverb);
+                fwWhistleOsc = new Tone.Synth({
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.04, decay: 0.25, sustain: 0.65, release: 0.14 }
+                }).connect(fwReverb);
+
+                fwWhistleNoise = new Tone.NoiseSynth({
+                    noise: { type: 'white' },
+                    envelope: { attack: 0.05, decay: 0.55, sustain: 0.25, release: 0.15 }
+                }).connect(fwWhistleFilter);
+
+                const boomLowpass = new Tone.Filter({ type: 'lowpass', frequency: 420, rolloff: -24 }).connect(fwReverb);
+                fwBoomSub = new Tone.MembraneSynth({
+                    pitchDecay: 0.12,
+                    octaves: 5.0,
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.005, decay: 0.78, sustain: 0, release: 0.45 }
+                }).connect(boomLowpass);
+
+                fwBoomPunch = new Tone.MembraneSynth({
+                    pitchDecay: 0.06,
+                    octaves: 3.5,
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.003, decay: 0.32, sustain: 0, release: 0.25 }
+                }).connect(boomLowpass);
+
+                const airBandpass = new Tone.Filter({ type: 'bandpass', frequency: 280, Q: 0.75 }).connect(fwReverb);
+                fwBoomAir = new Tone.NoiseSynth({
+                    noise: { type: 'brown' },
+                    envelope: { attack: 0.008, decay: 0.68, sustain: 0, release: 0.4 }
+                }).connect(airBandpass);
+
+                const crackleFilter = new Tone.Filter({ type: 'bandpass', frequency: 1850, Q: 1.5 }).connect(fwReverb);
+                fwCrackleNoise = new Tone.NoiseSynth({
+                    noise: { type: 'pink' },
+                    envelope: { attack: 0.004, decay: 0.075, sustain: 0 }
+                }).connect(crackleFilter);
+
+                fwAudioReady = true;
+            }
+
+            function getFireworkGainLinear() {
+                if (fwMuted || fwVolumePercent <= 0) return 0;
+                return (fwVolumePercent / 100) * 1.25;
+            }
+
+            async function playFireworkWhistle(durationSec = 0.85) {
+                const gainVal = getFireworkGainLinear();
+                if (gainVal <= 0) return;
+                try {
+                    await initFireworkAudio();
+                    fwMasterGain.gain.rampTo(gainVal, 0.03);
+                    const now = Tone.now();
+                    const startFreq = 1080 + Math.random() * 180;
+                    const peakFreq = 2750 + Math.random() * 350;
+                    fwWhistleOsc.volume.value = -16;
+                    fwWhistleOsc.frequency.setValueAtTime(startFreq, now);
+                    fwWhistleOsc.triggerAttack(startFreq, now);
+                    fwWhistleOsc.frequency.exponentialRampToValueAtTime(peakFreq, now + durationSec * 0.85);
+                    fwWhistleOsc.triggerRelease(now + durationSec * 0.88);
+                    fwWhistleNoise.volume.value = -13;
+                    fwWhistleNoise.triggerAttackRelease(durationSec * 0.85, now);
+                } catch (e) {}
+            }
+
+            async function playFireworkBoom(isCrackle = false) {
+                const gainVal = getFireworkGainLinear();
+                if (gainVal <= 0) return;
+                try {
+                    await initFireworkAudio();
+                    fwMasterGain.gain.rampTo(gainVal, 0.02);
+                    const now = Tone.now();
+                    fwBoomSub.volume.value = -2;
+                    fwBoomPunch.volume.value = -5;
+                    fwBoomAir.volume.value = -5;
+                    fwBoomSub.triggerAttackRelease('F1', '2n', now);
+                    fwBoomPunch.triggerAttackRelease('C2', '8n', now);
+                    fwBoomAir.triggerAttackRelease('2n', now);
+                    if (isCrackle) {
+                        fwCrackleNoise.volume.value = -10;
+                        for (let c = 0; c < 8; c++) {
+                            setTimeout(() => {
+                                if (fwCrackleNoise && getFireworkGainLinear() > 0) {
+                                    fwCrackleNoise.triggerAttackRelease('32n');
+                                }
+                            }, 300 + c * 85);
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            function spawnFireworkBurst(centerPos, type, rightVec, upVec) {
+                const palette = fwPalettes[Math.floor(Math.random() * fwPalettes.length)];
+                const mainColor = new THREE.Color(palette[0]);
+                const secColor = new THREE.Color(palette[1]);
+                const tipColor = new THREE.Color(palette[2]);
+
+                playFireworkBoom(type === 'crackle');
+
+                const particles = [];
+                const addParticle = (vel, col, life, size, drag = 0.955, grav = -7.5, hasTrail = false, strobe = false, crackle = false) => {
+                    particles.push({
+                        pos: centerPos.clone(), vel, color: col.clone(),
+                        life, maxLife: life, size, drag, grav, hasTrail, strobe, crackle, crackleDone: false
+                    });
+                };
+
+                if (type === 'willow') {
+                    for (let i = 0; i < 200; i++) {
+                        const theta = Math.random() * Math.PI * 2;
+                        const phi = Math.acos(2 * Math.random() - 1);
+                        const dir = new THREE.Vector3(Math.sin(phi) * Math.cos(theta), Math.abs(Math.cos(phi)) * 0.85 + 0.12, Math.sin(phi) * Math.sin(theta)).normalize();
+                        addParticle(dir.multiplyScalar(64 + Math.random() * 14), i % 2 === 0 ? new THREE.Color(0xfef08a) : new THREE.Color(0xf59e0b), 3.5, 4.0, 0.95, -13.5, true);
+                    }
+                } else if (type === 'pattern') {
+                    const isHeart = Math.random() > 0.45;
+                    const shapeCol = isHeart ? new THREE.Color(0xff2a55) : new THREE.Color(0xfef08a);
+                    for (let i = 0; i < 160; i++) {
+                        const t = (i / 160) * Math.PI * 2;
+                        let px = 0, py = 0;
+                        if (isHeart) {
+                            px = 16 * Math.pow(Math.sin(t), 3);
+                            py = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+                        } else {
+                            const r = (i % 2 === 0) ? 18.0 : 7.5;
+                            px = r * Math.cos(t + Math.PI / 2);
+                            py = r * Math.sin(t + Math.PI / 2);
+                        }
+                        addParticle(rightVec.clone().multiplyScalar(px * 3.1).addScaledVector(upVec, py * 3.1), shapeCol, 2.5, 4.8, 0.955, -5.0, false);
+                    }
+                } else {
+                    const count = 220;
+                    for (let i = 0; i < count; i++) {
+                        const theta = Math.random() * Math.PI * 2;
+                        const phi = Math.acos(2 * Math.random() - 1);
+                        const speed = (type === 'peony' && i < 85) ? (38 + Math.random() * 4) : (76 + Math.random() * 8);
+                        const dir = new THREE.Vector3(Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta));
+                        const col = i % 3 === 0 ? tipColor : (i % 2 === 0 ? mainColor : secColor);
+                        addParticle(dir.multiplyScalar(speed), col, 2.3 + Math.random() * 0.4, 4.2, 0.955, -8.5, type !== 'peony', type === 'strobe', type === 'crackle');
+                    }
+                }
+
+                const ptsPerParticle = 6;
+                const positions = new Float32Array(particles.length * ptsPerParticle * 3);
+                const colors = new Float32Array(particles.length * ptsPerParticle * 3);
+                const geo = new THREE.BufferGeometry();
+                geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+                const pointsMesh = new THREE.Points(geo, new THREE.PointsMaterial({
+                    size: 4.2, map: crispSparkTex, vertexColors: true, transparent: true, opacity: 0.95,
+                    blending: THREE.AdditiveBlending, depthWrite: false
+                }));
+                scene.add(pointsMesh);
+
+                const linePositions = new Float32Array(particles.length * 2 * 3);
+                const lineColors = new Float32Array(particles.length * 2 * 3);
+                const lineGeo = new THREE.BufferGeometry();
+                lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+                lineGeo.setAttribute('color', new THREE.BufferAttribute(lineColors, 3));
+                const lineMesh = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({
+                    vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false
+                }));
+                scene.add(lineMesh);
+
+                const flashSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+                    map: crispSparkTex, color: 0xffffff, transparent: true, opacity: 0.85,
+                    blending: THREE.AdditiveBlending, depthWrite: false
+                }));
+                flashSprite.position.copy(centerPos);
+                flashSprite.scale.set(10, 10, 1);
+                scene.add(flashSprite);
+
+                activeFireworkBursts.push({
+                    particles, ptsPerParticle, geo, pointsMesh, lineGeo, lineMesh, flashSprite,
+                    flashLife: 0.07, rightVec: rightVec.clone(), upVec: upVec.clone()
+                });
+            }
+
+            function launchCosmicFirework(requestedType = 'random') {
+                const chosenType = requestedType === 'random'
+                    ? allFwTypes[Math.floor(Math.random() * allFwTypes.length)]
+                    : requestedType;
+
+                const forward = new THREE.Vector3();
+                const right = new THREE.Vector3();
+                const up = new THREE.Vector3();
+                camera.getWorldDirection(forward);
+                right.crossVectors(forward, camera.up).normalize();
+                up.crossVectors(right, forward).normalize();
+
+                const depth = 165 + Math.random() * 45;
+                const spreadX = (Math.random() - 0.5) * 115;
+
+                const horizonPos = camera.position.clone()
+                    .addScaledVector(forward, depth)
+                    .addScaledVector(right, spreadX)
+                    .addScaledVector(up, -26);
+
+                const burstPos = camera.position.clone()
+                    .addScaledVector(forward, depth)
+                    .addScaledVector(right, spreadX + (Math.random() - 0.5) * 14)
+                    .addScaledVector(up, 34 + Math.random() * 20);
+
+                if (chosenType === 'comet_mine') {
+                    spawnFireworkBurst(horizonPos, 'comet_mine', right, up);
+                    return;
+                }
+
+                playFireworkWhistle(0.86);
+
+                const shellSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+                    map: crispSparkTex, color: 0xfef08a, transparent: true,
+                    blending: THREE.AdditiveBlending, depthWrite: false
+                }));
+                shellSprite.position.copy(horizonPos);
+                shellSprite.scale.set(16, 16, 1);
+                scene.add(shellSprite);
+
+                const trailGeo = new THREE.BufferGeometry().setFromPoints([horizonPos.clone(), horizonPos.clone()]);
+                const trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({
+                    color: 0xfef08a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending
+                }));
+                scene.add(trailLine);
+
+                activeRocketsShells.push({
+                    sprite: shellSprite, trailLine, trailGeo,
+                    startPos: horizonPos, targetPos: burstPos, progress: 0,
+                    type: chosenType, rightVec: right.clone(), upVec: up.clone()
+                });
+            }
+
+            function createSkyLantern() {
+                const forward = new THREE.Vector3();
+                const right = new THREE.Vector3();
+                const up = new THREE.Vector3();
+                camera.getWorldDirection(forward);
+                right.crossVectors(forward, camera.up).normalize();
+                up.crossVectors(right, forward).normalize();
+
+                const lanternGroup = new THREE.Group();
+                const bodyMesh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.75, 1.15, 3.4, 16, 1, true),
+                    new THREE.MeshBasicMaterial({ color: 0xff9e2c, transparent: true, opacity: 0.88, side: THREE.DoubleSide })
+                );
+                lanternGroup.add(bodyMesh);
+
+                const warmHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+                    map: createGlowSpriteTexture('rgba(254, 240, 138, 0.9)', 'rgba(249, 115, 22, 0.35)'),
+                    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+                }));
+                warmHalo.scale.set(16, 16, 1);
+                lanternGroup.add(warmHalo);
+
+                const startDepth = 68 + Math.random() * 45;
+                const startX = (Math.random() - 0.5) * 75;
+                lanternGroup.position.copy(
+                    camera.position.clone()
+                        .addScaledVector(forward, startDepth)
+                        .addScaledVector(right, startX)
+                        .addScaledVector(up, -34)
+                );
+                scene.add(lanternGroup);
+
+                activeSkyLanterns.push({
+                    group: lanternGroup, warmHalo, age: 0, maxAge: 22 + Math.random() * 8,
+                    upDir: up.clone(),
+                    driftDir: forward.clone().multiplyScalar(0.35).addScaledVector(right, (Math.random() - 0.5) * 0.35),
+                    swayPhase: Math.random() * Math.PI * 2,
+                    riseSpeed: 4.5 + Math.random() * 2.2
+                });
+            }
+
+            function triggerFireworkSalvo(fwType) {
+                launchCosmicFirework(fwType);
+                setTimeout(() => launchCosmicFirework(fwType), 260);
+            }
+
+            function triggerLanternSalvo() {
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => createSkyLantern(), i * 240);
+                }
+            }
+
+            fireworkBtn.addEventListener('click', () => {
+                if (socket && socket.connected) {
+                    socket.emit('galaxy action', { type: 'firework', fwType: selectedFireworkType });
+                } else {
+                    triggerFireworkSalvo(selectedFireworkType);
+                }
+            });
+
+            skyLanternBtn.addEventListener('click', () => {
+                if (socket && socket.connected) {
+                    socket.emit('galaxy action', { type: 'lantern' });
+                } else {
+                    triggerLanternSalvo();
+                }
+            });
+
+            if (socket) {
+                socket.on('galaxy init', state => {
+                    if (!state || !Array.isArray(state.letters)) return;
+                    state.letters.slice(-3).forEach((txt, idx) => {
+                        setTimeout(() => sendCosmicLetter(txt), idx * 450);
+                    });
+                });
+
+                socket.on('galaxy action', payload => {
+                    if (!payload || !payload.type) return;
+                    if (payload.type === 'letter' && payload.text) {
+                        sendCosmicLetter(payload.text);
+                    } else if (payload.type === 'firework') {
+                        triggerFireworkSalvo(payload.fwType || 'random');
+                    } else if (payload.type === 'lantern') {
+                        triggerLanternSalvo();
+                    }
+                });
+            }
+            function updateFireworksAndLanterns(dt, elapsed) {
+                for (let i = activeRocketsShells.length - 1; i >= 0; i--) {
+                    const s = activeRocketsShells[i];
+                    s.progress += dt * 1.16;
+                    const t = Math.min(1, s.progress);
+                    const ease = 1 - Math.pow(1 - t, 2.0);
+                    s.sprite.position.lerpVectors(s.startPos, s.targetPos, ease);
+
+                    if (s.trailGeo) {
+                        const tailT = Math.max(0, ease - 0.28);
+                        const tailPos = new THREE.Vector3().lerpVectors(s.startPos, s.targetPos, tailT);
+                        const posArr = s.trailGeo.attributes.position.array;
+                        posArr[0] = tailPos.x; posArr[1] = tailPos.y; posArr[2] = tailPos.z;
+                        posArr[3] = s.sprite.position.x; posArr[4] = s.sprite.position.y; posArr[5] = s.sprite.position.z;
+                        s.trailGeo.attributes.position.needsUpdate = true;
+                    }
+
+                    if (s.progress >= 1) {
+                        spawnFireworkBurst(s.targetPos, s.type, s.rightVec, s.upVec);
+                        scene.remove(s.sprite);
+                        s.sprite.material.dispose();
+                        if (s.trailLine) {
+                            scene.remove(s.trailLine);
+                            s.trailGeo.dispose();
+                            s.trailLine.material.dispose();
+                        }
+                        activeRocketsShells.splice(i, 1);
+                    }
+                }
+
+                for (let b = activeFireworkBursts.length - 1; b >= 0; b--) {
+                    const burst = activeFireworkBursts[b];
+                    if (burst.flashLife > 0) {
+                        burst.flashLife -= dt;
+                        burst.flashSprite.material.opacity = Math.max(0, burst.flashLife / 0.07) * 0.85;
+                    } else {
+                        burst.flashSprite.visible = false;
+                    }
+
+                    const posAttr = burst.geo.attributes.position;
+                    const colAttr = burst.geo.attributes.color;
+                    const linePosAttr = burst.lineGeo.attributes.position;
+                    const lineColAttr = burst.lineGeo.attributes.color;
+                    const stepCount = burst.ptsPerParticle || 6;
+                    let aliveCount = 0;
+
+                    for (let p = 0; p < burst.particles.length; p++) {
+                        const pt = burst.particles[p];
+                        const baseIdx = p * stepCount;
+                        const lineIdx = p * 2;
+                        if (pt.life <= 0) {
+                            for (let k = 0; k < stepCount; k++) posAttr.setXYZ(baseIdx + k, 0, -99999, 0);
+                            linePosAttr.setXYZ(lineIdx, 0, -99999, 0);
+                            linePosAttr.setXYZ(lineIdx + 1, 0, -99999, 0);
+                            continue;
+                        }
+
+                        aliveCount++;
+                        pt.life -= dt;
+                        pt.vel.multiplyScalar(pt.drag);
+                        pt.vel.addScaledVector(burst.upVec, pt.grav * dt);
+                        pt.pos.addScaledVector(pt.vel, dt);
+
+                        if (pt.crackle && !pt.crackleDone && pt.life < pt.maxLife * 0.32) {
+                            pt.crackleDone = true;
+                            pt.color.setHex(0xffffff);
+                            pt.strobe = true;
+                        }
+
+                        const ratio = Math.max(0, pt.life / pt.maxLife);
+                        let alpha = Math.pow(ratio, 0.55);
+                        if (pt.strobe) alpha *= (Math.sin(elapsed * 48 + p * 3.1) > 0 ? 1.0 : 0.12);
+
+                        posAttr.setXYZ(baseIdx, pt.pos.x, pt.pos.y, pt.pos.z);
+                        colAttr.setXYZ(baseIdx, pt.color.r * alpha, pt.color.g * alpha, pt.color.b * alpha);
+
+                        const trailStep = pt.hasTrail ? 0.036 : 0.01;
+                        for (let t = 1; t < stepCount; t++) {
+                            const tx = pt.pos.x - pt.vel.x * trailStep * t;
+                            const ty = pt.pos.y - pt.vel.y * trailStep * t;
+                            const tz = pt.pos.z - pt.vel.z * trailStep * t;
+                            const tAlpha = alpha * Math.max(0, 1 - t * (0.95 / stepCount));
+                            posAttr.setXYZ(baseIdx + t, tx, ty, tz);
+                            colAttr.setXYZ(baseIdx + t, pt.color.r * tAlpha, pt.color.g * tAlpha, pt.color.b * tAlpha);
+                        }
+
+                        const rayLength = pt.hasTrail ? 0.26 : 0.06;
+                        linePosAttr.setXYZ(lineIdx, pt.pos.x, pt.pos.y, pt.pos.z);
+                        linePosAttr.setXYZ(lineIdx + 1, pt.pos.x - pt.vel.x * rayLength, pt.pos.y - pt.vel.y * rayLength, pt.pos.z - pt.vel.z * rayLength);
+                        lineColAttr.setXYZ(lineIdx, pt.color.r * alpha, pt.color.g * alpha, pt.color.b * alpha);
+                        lineColAttr.setXYZ(lineIdx + 1, pt.color.r * alpha * 0.1, pt.color.g * alpha * 0.1, pt.color.b * alpha * 0.1);
+                    }
+
+                    posAttr.needsUpdate = true;
+                    colAttr.needsUpdate = true;
+                    linePosAttr.needsUpdate = true;
+                    lineColAttr.needsUpdate = true;
+
+                    if (aliveCount === 0) {
+                        scene.remove(burst.pointsMesh);
+                        scene.remove(burst.lineMesh);
+                        scene.remove(burst.flashSprite);
+                        burst.geo.dispose();
+                        burst.pointsMesh.material.dispose();
+                        burst.lineGeo.dispose();
+                        burst.lineMesh.material.dispose();
+                        burst.flashSprite.material.dispose();
+                        activeFireworkBursts.splice(b, 1);
+                    }
+                }
+
+                for (let l = activeSkyLanterns.length - 1; l >= 0; l--) {
+                    const lan = activeSkyLanterns[l];
+                    lan.age += dt;
+                    const progress = lan.age / lan.maxAge;
+                    lan.group.position.addScaledVector(lan.upDir, lan.riseSpeed * dt);
+                    lan.group.position.addScaledVector(lan.driftDir, 2.4 * dt);
+                    lan.group.position.x += Math.sin(elapsed * 1.4 + lan.swayPhase) * 0.05;
+                    lan.group.rotation.z = Math.sin(elapsed * 1.6 + lan.swayPhase) * 0.08;
+                    const flicker = 15 + Math.sin(elapsed * 9 + lan.swayPhase) * 2.2;
+                    lan.warmHalo.scale.set(flicker, flicker, 1);
+                    lan.group.scale.setScalar(Math.max(0.15, 1.0 - progress * 0.72));
+
+                    if (progress >= 1) {
+                        scene.remove(lan.group);
+                        activeSkyLanterns.splice(l, 1);
+                    }
+                }
+            }
+
+            // ÂM THANH VŨ TRỤ
+            const toggleMusicBtn = document.getElementById('toggleMusicBtn');
+            const musicDropdownBtn = document.getElementById('musicDropdownBtn');
+            const musicDropdownMenu = document.getElementById('musicDropdownMenu');
+            const selectedTrackLabel = document.getElementById('selectedTrackLabel');
+            const musicOptions = document.querySelectorAll('.music-option');
+            const toggleSpaceSoundBtn = document.getElementById('toggleSpaceSoundBtn');
+
+            const cosmicTracks = [
+                { name: '1. Ngân Hà Tĩnh Lặng', tempo: 56, chords: [['C3', 'G3', 'B3', 'D4'], ['A2', 'E3', 'G3', 'C4'], ['F2', 'C3', 'E3', 'A3'], ['G2', 'D3', 'F3', 'B3']], notes: ['E4', 'G4', 'B4', 'A4', 'G4', 'E4', 'D4', 'C4'] },
+                { name: '2. Ánh Sao Đêm Sâu', tempo: 52, chords: [['D3', 'A3', 'C4', 'F4'], ['Bb2', 'F3', 'A3', 'D4'], ['G2', 'D3', 'F3', 'Bb3'], ['A2', 'E3', 'G3', 'C4']], notes: ['F4', 'A4', 'G4', 'E4', 'D4', 'F4', 'E4', 'C4'] },
+                { name: '3. Tinh Vân Mơ Màng', tempo: 50, chords: [['F3', 'C4', 'E4', 'A4'], ['E3', 'B3', 'D4', 'G4'], ['D3', 'A3', 'C4', 'F4'], ['C3', 'G3', 'B3', 'E4']], notes: ['A4', 'G4', 'E4', 'F4', 'E4', 'D4', 'C4', 'B3'] },
+                { name: '4. Nhịp Đập Hành Tinh', tempo: 58, chords: [['A2', 'E3', 'B3', 'C4'], ['F2', 'C3', 'G3', 'A3'], ['C3', 'G3', 'D4', 'E4'], ['G2', 'D3', 'A3', 'B3']], notes: ['C4', 'E4', 'G4', 'B4', 'A4', 'G4', 'E4', 'D4'] },
+                { name: '5. Dòng Chảy Thời Gian', tempo: 48, chords: [['G2', 'D3', 'F#3', 'B3'], ['E2', 'B2', 'D3', 'G3'], ['C3', 'G3', 'B3', 'E4'], ['D3', 'A3', 'C4', 'F#4']], notes: ['B3', 'D4', 'F#4', 'G4', 'E4', 'D4', 'B3', 'A3'] }
+            ];
+
+            let audioInitialized = false, isMusicPlaying = false, isSpaceSoundPlaying = false, currentTrackIndex = 0;
+            let musicLoop = null, padSynth = null, warmNoteSynth = null, spaceNoise = null, spaceDrone = null, spaceLfo = null;
+
+            async function initCosmicAudio() {
+                if (audioInitialized) return;
+                await Tone.start();
+                const warmLowpass = new Tone.Filter({ type: 'lowpass', frequency: 720, rolloff: -24 }).toDestination();
+                const softReverb = new Tone.Reverb({ decay: 6.5, wet: 0.55 }).connect(warmLowpass);
+
+                padSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 2.2, decay: 1.5, sustain: 0.7, release: 3.5 }
+                }).connect(softReverb);
+                padSynth.volume.value = -20;
+
+                warmNoteSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.6, decay: 1.2, sustain: 0.3, release: 2.8 }
+                }).connect(softReverb);
+                warmNoteSynth.volume.value = -17;
+
+                const spaceFilter = new Tone.Filter({ type: 'lowpass', frequency: 240, Q: 2.2 }).toDestination();
+                spaceNoise = new Tone.Noise('brown').connect(spaceFilter);
+                spaceNoise.volume.value = -24;
+                spaceDrone = new Tone.Oscillator({ type: 'sine', frequency: 55 }).connect(spaceFilter);
+                spaceDrone.volume.value = -28;
+                spaceLfo = new Tone.LFO({ frequency: 0.08, min: 140, max: 320 }).connect(spaceFilter.frequency);
+                audioInitialized = true;
+            }
+
+            function startCurrentMusicTrack() {
+                if (musicLoop) { musicLoop.stop(); musicLoop.dispose(); musicLoop = null; }
+                const track = cosmicTracks[currentTrackIndex];
+                selectedTrackLabel.textContent = track.name;
+                musicOptions.forEach((opt, idx) => {
+                    opt.classList.toggle('text-amber-200', idx === currentTrackIndex);
+                    opt.classList.toggle('bg-sky-500/25', idx === currentTrackIndex);
+                    opt.classList.toggle('font-semibold', idx === currentTrackIndex);
+                    opt.classList.toggle('text-sky-100', idx !== currentTrackIndex);
+                });
+                Tone.Transport.bpm.value = track.tempo;
+                let stepIdx = 0;
+                musicLoop = new Tone.Loop(time => {
+                    if (stepIdx % 4 === 0) padSynth.triggerAttackRelease(track.chords[Math.floor(stepIdx / 4) % track.chords.length], '1m', time);
+                    warmNoteSynth.triggerAttackRelease(track.notes[stepIdx % track.notes.length], '2n', time);
+                    stepIdx++;
+                }, '2n').start(0);
+                if (Tone.Transport.state !== 'started') Tone.Transport.start();
+            }
+
+            toggleMusicBtn.addEventListener('click', async () => {
+                await initCosmicAudio();
+                isMusicPlaying = !isMusicPlaying;
+                if (isMusicPlaying) {
+                    startCurrentMusicTrack();
+                    toggleMusicBtn.textContent = '🎵 Nhạc: Bật';
+                    toggleMusicBtn.classList.add('text-amber-300');
+                } else {
+                    if (musicLoop) musicLoop.stop();
+                    padSynth.releaseAll();
+                    warmNoteSynth.releaseAll();
+                    toggleMusicBtn.textContent = '🎵 Nhạc: Tắt';
+                    toggleMusicBtn.classList.remove('text-amber-300');
+                }
+            });
+
+            musicDropdownBtn.addEventListener('click', e => { e.stopPropagation(); musicDropdownMenu.classList.toggle('hidden'); });
+            window.addEventListener('click', () => { musicDropdownMenu.classList.add('hidden'); fwDropdownMenu.classList.add('hidden'); });
+
+            musicOptions.forEach(opt => {
+                opt.addEventListener('click', async e => {
+                    e.stopPropagation();
+                    await initCosmicAudio();
+                    currentTrackIndex = parseInt(opt.dataset.track, 10);
+                    isMusicPlaying = true;
+                    toggleMusicBtn.textContent = '🎵 Nhạc: Bật';
+                    toggleMusicBtn.classList.add('text-amber-300');
+                    startCurrentMusicTrack();
+                    musicDropdownMenu.classList.add('hidden');
+                });
+            });
+
+            toggleSpaceSoundBtn.addEventListener('click', async () => {
+                await initCosmicAudio();
+                isSpaceSoundPlaying = !isSpaceSoundPlaying;
+                if (isSpaceSoundPlaying) {
+                    spaceNoise.start(); spaceDrone.start(); spaceLfo.start();
+                    toggleSpaceSoundBtn.textContent = '🌌 Tiếng Vũ Trụ: Bật';
+                    toggleSpaceSoundBtn.classList.add('text-cyan-300');
+                } else {
+                    spaceNoise.stop(); spaceDrone.stop(); spaceLfo.stop();
+                    toggleSpaceSoundBtn.textContent = '🌌 Tiếng Vũ Trụ: Tắt';
+                    toggleSpaceSoundBtn.classList.remove('text-cyan-300');
+                }
+            });
+
+            const clock = new THREE.Clock();
+            const focusCenter = new THREE.Vector3(0, 0, 0);
+            const desiredFocus = new THREE.Vector3(0, 0, 0);
+            const projVec = new THREE.Vector3();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                const dt = Math.min(clock.getDelta(), 0.05);
+                const elapsed = clock.getElapsedTime();
+                const step = isPaused ? 0 : dt * timeSpeed;
+
+                galaxyGroup.rotation.y += dt * 0.0035;
+                if (twinklingStarsMatA && twinklingStarsMatB) {
+                    twinklingStarsMatA.opacity = 0.68 + Math.sin(elapsed * 2.1) * 0.28;
+                    twinklingStarsMatB.opacity = 0.65 + Math.cos(elapsed * 1.7 + 1.1) * 0.30;
+                }
+                nearNebulaSprites.forEach(item => {
+                    const s = item.baseScale * (1 + Math.sin(elapsed * 0.55 + item.phase) * 0.035);
+                    item.sprite.scale.set(s, s * 0.76, 1);
+                });
+                sunMesh.rotation.y += step * 0.16;
+                const coronaPulse = 235 + Math.sin(elapsed * 1.6) * 12;
+                sunOuterCorona.scale.set(coronaPulse, coronaPulse, 1);
+                asteroidBelt.rotation.y += step * 0.035;
+
+                shootingStars.forEach(s => {
+                    if (!s.active) {
+                        s.timer -= dt;
+                        if (s.timer <= 0) {
+                            s.active = true; s.life = 1.0;
+                            s.mesh.position.set((Math.random() - 0.5) * 900, 220 + Math.random() * 260, -450 - Math.random() * 400);
+                            s.vel.set(140 + Math.random() * 90, -55 - Math.random() * 40, 60);
+                        }
+                    } else {
+                        s.life -= dt * 0.85;
+                        s.mesh.position.addScaledVector(s.vel, dt);
+                        s.mesh.material.opacity = Math.sin(Math.max(0, s.life) * Math.PI) * 0.75;
+                        if (s.life <= 0) {
+                            s.active = false; s.mesh.material.opacity = 0; s.timer = 6 + Math.random() * 9;
+                        }
+                    }
+                });
+
+                Object.keys(planetObjects).forEach(key => {
+                    const p = planetObjects[key];
+                    p.angle += step * p.def.speed;
+                    p.holder.position.set(Math.cos(p.angle) * p.def.distance, 0, Math.sin(p.angle) * p.def.distance);
+                    p.mesh.rotation.y += step * 0.78;
+                    if (p.cloudMesh) p.cloudMesh.rotation.y += step * 0.25;
+                    if (p.moonPivot) p.moonPivot.rotation.y += step * 2.1;
+                });
+
+                if (activeTarget === 'galaxyOverview' || activeTarget === 'sun') {
+                    desiredFocus.set(0, 0, 0);
+                } else if (activeTarget === 'nebulaClose') {
+                    desiredFocus.set(360, 95, -390);
+                } else if (planetObjects[activeTarget]) {
+                    planetObjects[activeTarget].holder.getWorldPosition(desiredFocus);
+                }
+
+                focusCenter.lerp(desiredFocus, 0.08);
+                camDistance += (targetDistance - camDistance) * 0.08;
+
+                if (!isDragging && (activeTarget === 'galaxyOverview' || activeTarget === 'nebulaClose')) {
+                    camYaw += dt * 0.018;
+                }
+                const floatOffsetY = Math.sin(elapsed * 0.35) * ((activeTarget === 'galaxyOverview' || activeTarget === 'nebulaClose') ? 6 : 0.4);
+                camera.position.set(
+                    focusCenter.x + camDistance * Math.cos(camPitch) * Math.sin(camYaw),
+                    focusCenter.y + camDistance * Math.sin(camPitch) + floatOffsetY,
+                    focusCenter.z + camDistance * Math.cos(camPitch) * Math.cos(camYaw)
+                );
+                camera.lookAt(focusCenter);
+
+                updateLetterRockets(dt, elapsed);
+                updateFireworksAndLanterns(dt, elapsed);
+
+                if (showLabels) {
+                    const w = window.innerWidth;
+                    const h = window.innerHeight;
+                    labelElements.forEach(item => {
+                        item.holder.getWorldPosition(projVec);
+                        projVec.y += item.radius + 3.2;
+                        projVec.project(camera);
+                        if (projVec.z > 1) {
+                            item.el.style.opacity = '0';
+                        } else {
+                            const sx = (projVec.x * 0.5 + 0.5) * w;
+                            const sy = (-projVec.y * 0.5 + 0.5) * h;
+                            item.el.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -100%)`;
+                            item.el.style.opacity = '0.92';
+                        }
+                    });
+                }
+
+                renderer.render(scene, camera);
+            }
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            window.onload = function () {
+                animate();
+            };
+        })();
+    </script>
+</body>
+</html>

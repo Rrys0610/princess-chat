@@ -809,8 +809,8 @@ app.get('/api/friends', async (req, res) => {
     const me = await User.findOne({ memberId: payload.memberId }).lean();
     const [friendsRaw, requestsRaw, sentRaw] = await Promise.all([
       User.find({ memberId: { $in: me.friends || [] } }).select('memberId username nickname avatar gender role mood lastActiveAt').lean(),
-      User.find({ memberId: { $in: me.friendRequests || [] } }).select('memberId username nickname avatar gender role lastActiveAt').lean(),
-      User.find({ friendRequests: payload.memberId }).select('memberId username nickname avatar gender role lastActiveAt').lean()
+      User.find({ memberId: { $in: me.friendRequests || [] } }).select('memberId username nickname avatar gender role mood lastActiveAt').lean(),
+      User.find({ friendRequests: payload.memberId }).select('memberId username nickname avatar gender role mood lastActiveAt').lean()
     ]);
     const decorate = (list) => list.map(u => ({ ...u, username: u.nickname || u.username, isOnline: isMemberVisiblyOnline(u.memberId) }));
     res.json({ friends: decorate(friendsRaw), requests: decorate(requestsRaw), sent: decorate(sentRaw) });
@@ -1018,6 +1018,7 @@ app.get('/bien-dem', (req, res) => res.sendFile(path.join(__dirname, 'bien-dem.h
 app.get('/cuc-quang', (req, res) => res.sendFile(path.join(__dirname, 'cuc-quang.html')));
 app.get('/thao-nguyen-xanh', (req, res) => res.sendFile(path.join(__dirname, 'thao-nguyen-xanh.html')));
 app.get('/dinh-doi-thao-nguyen', (req, res) => res.sendFile(path.join(__dirname, 'dinh-doi-thao-nguyen.html')));
+app.get('/lung-chung-thien-ha', (req, res) => res.sendFile(path.join(__dirname, 'lung-chung-thien-ha.html')));
 app.get('/online', (req, res) => res.sendFile(path.join(__dirname, 'online.html')));
 app.get('/feed', (req, res) => res.sendFile(path.join(__dirname, 'feed.html')));
 app.get('/users/feed', (req, res) => res.sendFile(path.join(__dirname, 'feed.html')));
@@ -1040,6 +1041,8 @@ const auroraRoomState = { presetIdx: 0, waveEnabled: false, wishes: [], firework
 const meadowRoomState = { skyIdx: 0, animalEnabled: true, musicTrack: 'sunflower', wishes: [] };
 const seaRoomState = { sceneKey: 'cyan', moonPhase: 'full', wishes: [] };
 const hilltopRoomState = { themeMode: 'auto', rainLevel: 'light', thunderOn: true, fogOn: false, waveOn: true, wishes: [] };
+const galaxyRoomState = { letters: [] };
+
 io.use(async (socket, next) => {
   const token = socket.handshake.auth && socket.handshake.auth.token;
   const user = verifyToken(token);
@@ -1095,7 +1098,8 @@ io.on('connection', (socket) => {
       'bien-dem': 'Ngắm biển đêm',
       'cuc-quang': 'Ngắm cực quang',
       'thao-nguyen-xanh': 'Thảo nguyên xanh',
-      'dinh-doi-thao-nguyen': 'Đỉnh đồi thảo nguyên'
+      'dinh-doi-thao-nguyen': 'Đỉnh đồi thảo nguyên',
+      'lung-chung-thien-ha': 'Lưng chừng thiên hà'
     };
     if (!locNames[roomKey]) return;
     const info = onlineUsers.get(socket.id);
@@ -1113,6 +1117,7 @@ io.on('connection', (socket) => {
     if (roomKey === 'thao-nguyen-xanh') socket.emit('meadow init', meadowRoomState);
     if (roomKey === 'bien-dem') socket.emit('sea init', seaRoomState);
     if (roomKey === 'dinh-doi-thao-nguyen') socket.emit('hilltop init', hilltopRoomState);
+    if (roomKey === 'lung-chung-thien-ha') socket.emit('galaxy init', galaxyRoomState);
   });
 
   socket.on('chill message', (payload) => {
@@ -1182,7 +1187,8 @@ io.on('connection', (socket) => {
       socket.broadcast.to(roomName).emit('meadow action', { ...payload, senderId: socket.id });
     }
   });
-socket.on('sea action', (payload) => {
+
+  socket.on('sea action', (payload) => {
     if (!payload || !payload.action) return;
     const roomName = 'chill:bien-dem';
     if (!socket.rooms.has(roomName)) socket.join(roomName);
@@ -1224,6 +1230,7 @@ socket.on('sea action', (payload) => {
       if (rockets.length) io.to(roomName).emit('sea action', { action: 'firework', rockets });
     }
   });
+
   socket.on('hilltop action', (payload) => {
     if (!payload || !payload.action) return;
     const roomName = 'chill:dinh-doi-thao-nguyen';
@@ -1274,6 +1281,41 @@ socket.on('sea action', (payload) => {
       });
     }
   });
+
+  socket.on('galaxy action', (payload) => {
+    if (!payload || !payload.type) return;
+    const roomName = 'chill:lung-chung-thien-ha';
+    if (!socket.rooms.has(roomName)) socket.join(roomName);
+    const act = payload.type;
+
+    if (act === 'letter') {
+      const text = String(payload.text || '').trim().slice(0, 85);
+      if (!text) return;
+      galaxyRoomState.letters.push(text);
+      if (galaxyRoomState.letters.length > 9) galaxyRoomState.letters.shift();
+      io.to(roomName).emit('galaxy action', {
+        type: 'letter',
+        text,
+        senderId: socket.id
+      });
+    } else if (act === 'firework') {
+      const validFw = ['chrysanthemum', 'peony', 'willow', 'palm', 'pistil', 'strobe', 'horsetail', 'comet_mine', 'pattern', 'crackle'];
+      const fwType = validFw.includes(payload.fwType)
+        ? payload.fwType
+        : validFw[Math.floor(Math.random() * validFw.length)];
+      io.to(roomName).emit('galaxy action', {
+        type: 'firework',
+        fwType,
+        senderId: socket.id
+      });
+    } else if (act === 'lantern') {
+      io.to(roomName).emit('galaxy action', {
+        type: 'lantern',
+        senderId: socket.id
+      });
+    }
+  });
+
   socket.on('chat message', async (payload) => {
     const room = VALID_ROOMS.includes(payload.room) ? payload.room : 'Chat room';
     const text = String(payload.text || '').trim().slice(0, 500);
@@ -1319,6 +1361,7 @@ socket.on('sea action', (payload) => {
     } catch {}
   });
 });
+
 // Đồng bộ tiếng sấm, chim hót, gà gáy cho phòng Đỉnh đồi thảo nguyên (chỉ chạy khi có người trong phòng)
 let lastHilltopThunder = 0, lastHilltopBird = 0, lastHilltopRooster = 0;
 function getVietnamHilltopTheme() {
@@ -1370,6 +1413,7 @@ setInterval(() => {
     }
   }
 }, 2500);
+
 const PORT = process.env.PORT || 3000;
 app.get('/ping', (req, res) => {
   res.status(200).send('ok');
