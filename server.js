@@ -1041,7 +1041,8 @@ const auroraRoomState = { presetIdx: 0, waveEnabled: false, wishes: [], firework
 const meadowRoomState = { skyIdx: 0, animalEnabled: true, musicTrack: 'sunflower', wishes: [] };
 const seaRoomState = { sceneKey: 'cyan', moonPhase: 'full', wishes: [] };
 const hilltopRoomState = { themeMode: 'auto', rainLevel: 'light', thunderOn: true, fogOn: false, waveOn: true, wishes: [] };
-const galaxyRoomState = { letters: [] };
+const GALAXY_FW_TYPES = ['chrysanthemum', 'peony', 'willow', 'palm', 'pistil', 'strobe', 'horsetail', 'comet_mine', 'pattern', 'crackle'];
+const galaxyRoomState = { letters: [], autoShow: false, autoFwType: 'random' };
 
 io.use(async (socket, next) => {
   const token = socket.handshake.auth && socket.handshake.auth.token;
@@ -1313,6 +1314,20 @@ io.on('connection', (socket) => {
         type: 'lantern',
         senderId: socket.id
       });
+      } else if (act === 'auto-toggle') {
+      galaxyRoomState.autoShow = !!payload.enabled;
+      if (typeof payload.fwType === 'string') galaxyRoomState.autoFwType = payload.fwType;
+      io.to(roomName).emit('galaxy action', {
+        type: 'auto-toggle',
+        enabled: galaxyRoomState.autoShow
+      });
+      if (galaxyRoomState.autoShow) {
+        const fwType = GALAXY_FW_TYPES.includes(galaxyRoomState.autoFwType)
+          ? galaxyRoomState.autoFwType
+          : GALAXY_FW_TYPES[Math.floor(Math.random() * GALAXY_FW_TYPES.length)];
+        io.to(roomName).emit('galaxy action', { type: 'firework', fwType, auto: true });
+        io.to(roomName).emit('galaxy action', { type: 'lantern', auto: true });
+      }
     }
   });
 
@@ -1413,7 +1428,24 @@ setInterval(() => {
     }
   }
 }, 2500);
+// Tự động bắn pháo hoa & thả đèn trời đồng bộ cho phòng Lưng chừng thiên hà
+let galaxyAutoTick = 0;
+setInterval(() => {
+  if (!galaxyRoomState.autoShow) return;
+  const roomName = 'chill:lung-chung-thien-ha';
+  const roomClients = io.sockets.adapter.rooms.get(roomName);
+  if (!roomClients || roomClients.size === 0) return;
 
+  galaxyAutoTick++;
+  const fwType = GALAXY_FW_TYPES.includes(galaxyRoomState.autoFwType)
+    ? galaxyRoomState.autoFwType
+    : GALAXY_FW_TYPES[Math.floor(Math.random() * GALAXY_FW_TYPES.length)];
+  io.to(roomName).emit('galaxy action', { type: 'firework', fwType, auto: true });
+
+  if (galaxyAutoTick % 2 === 1) {
+    io.to(roomName).emit('galaxy action', { type: 'lantern', auto: true });
+  }
+}, 3200);
 const PORT = process.env.PORT || 3000;
 app.get('/ping', (req, res) => {
   res.status(200).send('ok');

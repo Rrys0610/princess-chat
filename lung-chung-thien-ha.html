@@ -89,6 +89,21 @@
         .bottom-wing {
             transition: max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, padding 0.35s ease;
         }
+        #topToolsBar button:not(.music-option):not(.fw-option) {
+            font-size: 11px;
+            padding: 4px 9px;
+            line-height: 1.25;
+        }
+        #topToolsBar > div {
+            padding: 3px 6px;
+            gap: 4px;
+        }
+        #topToolsBar #fwVolumeSlider {
+            width: 48px;
+        }
+        #infoCard {
+            top: 5.75rem;
+        }
     </style>
 </head>
 <body>
@@ -96,8 +111,8 @@
     <canvas id="universeCanvas"></canvas>
 
     <!-- THANH ĐIỀU KHIỂN TRÊN CÙNG -->
-    <header class="fixed top-0 left-0 right-0 z-20 p-3 sm:p-4 flex flex-col gap-2.5 pointer-events-none">
-        <div class="flex items-center gap-2.5 pointer-events-auto self-start flex-wrap">
+     <header class="fixed top-0 left-0 right-0 z-20 p-2.5 sm:p-3 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-2 pointer-events-none">
+        <div class="flex items-center gap-2 pointer-events-auto self-start shrink-0 flex-wrap">
             <a href="/home" class="hud-glass rounded-2xl px-3.5 py-2 text-xs font-bold text-sky-100 hover:border-sky-300 transition flex items-center gap-1.5">
                 🏠 Về Trang chủ
             </a>
@@ -134,7 +149,7 @@
             </button>
         </div>
 
-        <div id="topToolsBar" class="toolbar-collapsible flex flex-wrap items-center gap-2 pointer-events-auto origin-top">
+        <div id="topToolsBar" class="toolbar-collapsible flex-1 min-w-0 flex flex-wrap items-center justify-start lg:justify-end gap-1.5 pointer-events-auto origin-top-right">
             <button id="toggleQaBtn" class="bg-gradient-to-r from-amber-500/90 to-orange-600/90 border border-amber-300/80 text-white rounded-full px-3.5 py-2 text-xs font-bold shadow-lg hover:brightness-110 cursor-pointer transition flex items-center gap-1.5">
                 🔭 Mười Vạn Câu Hỏi Vì Sao
             </button>
@@ -197,6 +212,9 @@
             </div>
             <button id="skyLanternBtn" class="bg-gradient-to-r from-orange-500 to-amber-600 border border-amber-200/80 text-white rounded-full px-3.5 py-2 text-xs font-bold shadow-lg hover:brightness-110 active:scale-95 cursor-pointer transition">
                 🏮 Thả Đèn Trời
+            </button>
+            <button id="autoShowBtn" class="hud-glass rounded-full px-3.5 py-2 text-xs font-bold text-sky-100 border border-sky-300/40 hover:border-emerald-300 active:scale-95 cursor-pointer transition" title="Bật/tắt chế độ tự động bắn pháo hoa và thả đèn trời">
+                ✨ Tự động: Tắt
             </button>
             <button id="resetGalaxyViewBtn" class="bg-gradient-to-r from-sky-600 to-indigo-600 border border-sky-300 text-white rounded-full px-3.5 py-2 text-xs font-bold shadow-lg hover:brightness-110 cursor-pointer transition">
                 🌌 Về Lưng Chừng Thiên Hà
@@ -2026,9 +2044,48 @@
                 }
             });
 
+            const autoShowBtn = document.getElementById('autoShowBtn');
+            let isAutoShowOn = false;
+            let localAutoTimer = null;
+
+            function syncAutoShowUI(enabled) {
+                isAutoShowOn = !!enabled;
+                autoShowBtn.textContent = isAutoShowOn ? '✨ Tự động: Bật' : '✨ Tự động: Tắt';
+                autoShowBtn.classList.toggle('bg-gradient-to-r', isAutoShowOn);
+                autoShowBtn.classList.toggle('from-emerald-500', isAutoShowOn);
+                autoShowBtn.classList.toggle('to-teal-500', isAutoShowOn);
+                autoShowBtn.classList.toggle('border-emerald-200', isAutoShowOn);
+                autoShowBtn.classList.toggle('text-white', isAutoShowOn);
+            }
+
+            function stopLocalAutoLoop() {
+                if (localAutoTimer) { clearInterval(localAutoTimer); localAutoTimer = null; }
+            }
+
+            autoShowBtn.addEventListener('click', () => {
+                const nextState = !isAutoShowOn;
+                if (socket && socket.connected) {
+                    stopLocalAutoLoop();
+                    socket.emit('galaxy action', { type: 'auto-toggle', enabled: nextState, fwType: selectedFireworkType });
+                } else {
+                    syncAutoShowUI(nextState);
+                    stopLocalAutoLoop();
+                    if (nextState) {
+                        triggerFireworkSalvo(selectedFireworkType);
+                        createSkyLantern();
+                        localAutoTimer = setInterval(() => {
+                            triggerFireworkSalvo(selectedFireworkType);
+                            if (Math.random() < 0.6) createSkyLantern();
+                        }, 3200);
+                    }
+                }
+            });
+
             if (socket) {
                 socket.on('galaxy init', state => {
-                    if (!state || !Array.isArray(state.letters)) return;
+                    if (!state) return;
+                    syncAutoShowUI(!!state.autoShow);
+                    if (!Array.isArray(state.letters)) return;
                     state.letters.slice(-3).forEach((txt, idx) => {
                         setTimeout(() => sendCosmicLetter(txt), idx * 450);
                     });
@@ -2041,7 +2098,15 @@
                     } else if (payload.type === 'firework') {
                         triggerFireworkSalvo(payload.fwType || 'random');
                     } else if (payload.type === 'lantern') {
-                        triggerLanternSalvo();
+                        if (payload.auto) {
+                            createSkyLantern();
+                            setTimeout(() => createSkyLantern(), 450);
+                        } else {
+                            triggerLanternSalvo();
+                        }
+                    } else if (payload.type === 'auto-toggle') {
+                        stopLocalAutoLoop();
+                        syncAutoShowUI(!!payload.enabled);
                     }
                 });
             }
